@@ -400,7 +400,10 @@
       if (ov?.status === "CLOSED_HOLIDAY") return { code: "CLOSED", label: ov.reason || "Cerrado / Festivo", bookable: false };
       if ((d.getDay() === 0 || d.getDay() === 6) && ov?.status !== "OPEN_EXTRA") return { code: "WEEKEND", label: "Cerrado (Fin de semana)", bookable: false };
       if (d > h.maxDate && ov?.status !== "OPEN_EXTRA") return { code: "LOCKED", label: "Semana aún no abierta", bookable: false, nextUnlock: h.nextUnlock };
-      const free = getDaySlots(dateStr, now, 30).filter((s) => s.status === "AVAILABLE").length;
+      const slots = getDaySlots(dateStr, now, 30);
+      const free = slots.filter((s) => s.status === "AVAILABLE").length;
+      const futureBooked = slots.filter((s) => s.status === "BOOKED" && combineDateTime(dateStr, s.time) > now).length;
+      if (free === 0 && futureBooked === 0) return { code: "PAST", label: "Jornada finalizada", bookable: false };
       if (free === 0) return { code: "FULL", label: "Completo", count: 0, bookable: true };
       return { code: "AVAIL", label: `${free} libres`, count: free, bookable: true };
     }
