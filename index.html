@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Patillo's Barber" />
+  <title>Patillo's Barber — Reservas Online</title>
+
+  <!-- Icono vectorial dorado de tijeras para pantalla de inicio iOS / Android -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23d97706' stroke-width='16'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      padding-bottom: 64px;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1080px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex; align-items: center; justify-content: center; color: #09090b;
+      flex-shrink: 0;
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17px; font-weight: 700; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+    .subtitle { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-dark {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-dark:hover { border-color: #3f3f46; }
+    .btn-amber {
+      background: var(--amber-dark); color: #09090b;
+      padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-amber:hover { background: var(--amber); }
+    .btn-amber:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
+    .step-label {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber); margin-bottom: 2px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .srv-btn {
+      text-align: left; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .srv-btn.active { background: rgba(217, 119, 6, 0.15); border-color: var(--amber); }
+    .srv-price { font-size: 18px; font-weight: 800; color: #fbbf24; }
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 860px) {
+      .main-grid { grid-template-columns: 7fr 5fr; }
+    }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-nav { display: flex; gap: 6px; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekdays div { text-align: center; font-size: 11px; font-weight: 600; color: #71717a; padding: 4px 0; }
+    .day-cell {
+      height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px;
+    }
+    .day-cell.selected { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); background: rgba(217, 119, 6, 0.12); }
+    .day-cell.avail { border-color: rgba(16, 185, 129, 0.35); }
+    .day-cell.full { border-color: rgba(239, 68, 68, 0.35); }
+    .day-cell.muted { opacity: 0.4; }
+    .day-num { font-size: 12px; font-weight: 700; }
+    .day-num.today {
+      background: var(--amber); color: #09090b; width: 20px; height: 20px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .day-tag { font-size: 10px; font-weight: 600; }
+    .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .slot-free {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .slot-free:hover { border-color: var(--amber); background: rgba(217, 119, 6, 0.12); }
+    .slot-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 14px; }
+    .badge-free { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .slot-booked {
+      background: rgba(15, 17, 21, 0.65); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .slot-mine { background: rgba(217, 119, 6, 0.16); border-color: rgba(245, 158, 11, 0.45); }
+    .slot-disabled {
+      background: rgba(15, 17, 21, 0.35); border: 1px solid #1e1e22; border-radius: 12px;
+      padding: 11px 12px; display: flex; justify-content: space-between; opacity: 0.45; font-size: 12px;
+    }
+    .wait-btn {
+      width: 100%; padding: 5px; border-radius: 8px; background: #27272a;
+      font-size: 11px; font-weight: 600; color: #d4d4d8;
+    }
+    .wait-btn:hover { background: rgba(217, 119, 6, 0.25); color: #fcd34d; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;
+    }
+    .input {
+      width: 100%; background: var(--bg); border: 1px solid #3f3f46;
+      border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-top: 4px;
+    }
+    .input:focus { outline: none; border-color: var(--amber); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: var(--card); border: 1px solid #3f3f46; border-radius: 18px;
+      width: 100%; max-width: 420px; padding: 18px;
+    }
+    .toast-box {
+      position: fixed; bottom: 16px; right: 16px; left: 16px; max-width: 380px; margin-left: auto;
+      z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: #18181b; border: 1px solid #3f3f46;
+      border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); font-size: 12px;
+    }
+    .toast.err { background: #450a0a; border-color: #ef4444; }
+    .toast.ok { background: #064e3b; border-color: #10b981; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .tab { padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; }
+    .tab.active { background: var(--amber-dark); color: #09090b; border-color: var(--amber-dark); }
+    .banner-install {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
+    }
+    .banner-alert {
+      background: linear-gradient(90deg, rgba(217,119,6,0.28), var(--card));
+      border: 1px solid var(--amber); border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+      <div class="logo-box" style="width:54px;height:54px;margin-bottom:14px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
+        </svg>
+      </div>
+      <h2 style="font-size:18px;font-weight:700;">Patillo's Barber</h2>
+      <p id="boot-status" style="font-size:13px;color:#a1a1aa;margin-top:6px;">Conectando agenda en tiempo real...</p>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-box"></div>
+
+  <script>
+    // Manifiesto PWA dinámico para instalación en pantalla de inicio
+    (function () {
+      try {
+        var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E";
+        var manifest = {
+          name: "Patillo's Barber — Reservas",
+          short_name: "Patillo's",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#0f1115",
+          theme_color: "#0f1115",
+          icons: [
+            { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        var link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, collection, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDiuiCQf1_nPNf1Il7MMOAVME3XqrAkhEc",
+      authDomain: "patillo-barber.firebaseapp.com",
+      projectId: "patillo-barber",
+      storageBucket: "patillo-barber.firebasestorage.app",
+      messagingSenderId: "528318993268",
+      appId: "1:528318993268:web:c0b4aac9c5434815321221",
+      measurementId: "G-Z8XNX0SDKP"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const APP_ID = "patillos-barber-live";
+    const PROFILE_KEY = "patillos_client_profile_v2";
+
+    const getCol = (name) => collection(db, "artifacts", APP_ID, "public", "data", name);
+    const getDocRef = (name, id) => doc(db, "artifacts", APP_ID, "public", "data", name, id);
+
+    const MORNING_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"];
+    const AFTERNOON_SLOTS = ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
+
+    const state = {
+      uid: null,
+      role: "CLIENT",
+      hostTab: "BOOKINGS",
+      settings: { adminPin: "8064", extraWeeksUnlocked: 0, shopName: "Patillo's Barber" },
+      services: [
+        { id: "srv_corte", name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 },
+        { id: "srv_corte_barba", name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 }
+      ],
+      bookings: [],
+      waitlist: [],
+      overrides: {},
+      notifications: [],
+      selectedServiceId: "srv_corte",
+      selectedDateStr: "",
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      clientProfile: (() => {
+        try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || { name: "", phone: "" }; }
+        catch { return { name: "", phone: "" }; }
+      })(),
+      modal: null,
+      filterDate: "",
+      editingServiceId: null,
+      overrideDate: "",
+      holidayReason: "Festivo / Cierre",
+      hideInstallBanner: window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone),
+      knownBookingIds: null,
+      knownNotifIds: null
+    };
+
+    function toDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function parseDateStr(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+    function addDays(d, days) {
+      const c = new Date(d.getTime());
+      c.setDate(c.getDate() + days);
+      return c;
+    }
+    function timeToMins(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+    function minsToTime(m) {
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    }
+    function combineDateTime(dateStr, timeStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const [hh, mm] = timeStr.split(":").map(Number);
+      return new Date(y, m - 1, d, hh, mm, 0, 0);
+    }
+    function normPhone(p) {
+      return String(p || "").replace(/[^\d]/g, "");
+    }
+    function formatHumanDate(dateStr) {
+      if (!dateStr) return "";
+      return parseDateStr(dateStr).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+    }
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    (function initSelectedDate() {
+      const now = new Date();
+      if (now.getDay() === 6) state.selectedDateStr = toDateStr(addDays(now, 2));
+      else if (now.getDay() === 0) state.selectedDateStr = toDateStr(addDays(now, 1));
+      else state.selectedDateStr = toDateStr(now);
+      state.overrideDate = toDateStr(addDays(now, 2));
+    })();
+
+    function showToast(title, message, kind = "") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `toast ${kind}`;
+      el.innerHTML = `<strong>${esc(title)}</strong><div style="opacity:.9;margin-top:3px;">${esc(message)}</div>`;
+      box.prepend(el);
+      setTimeout(() => el.remove(), 5500);
+    }
+
+    function sendPush(title, body) {
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body });
+        }
+      } catch {}
+    }
+
+    function getHorizon(now) {
+      const minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      const day = minDate.getDay();
+      const monday = addDays(minDate, day === 0 ? -6 : 1 - day);
+      const sunAfter20 = now.getDay() === 0 && now.getHours() >= 20;
+      const totalWeeks = 4 + (sunAfter20 ? 1 : 0) + (state.settings.extraWeeksUnlocked || 0);
+      const maxDate = addDays(addDays(monday, (totalWeeks - 1) * 7), 4);
+      const daysUntilSun = now.getDay() === 0 ? 0 : 7 - now.getDay();
+      const sun = addDays(minDate, daysUntilSun);
+      const nextUnlock = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate(), 20, 0, 0, 0);
+      if (nextUnlock <= now) nextUnlock.setDate(nextUnlock.getDate() + 7);
+      return { minDate, maxDate, totalWeeks, nextUnlock };
+    }
+
+    function getDaySlots(dateStr, now, reqDuration = 30, ignoreId = null) {
+      const d = parseDateStr(dateStr);
+      const ov = state.overrides[dateStr];
+      const monMorningClosed = d.getDay() === 1 && !ov?.allowMondayMorning;
+      const dayBks = state.bookings.filter((b) => b.date === dateStr && b.status === "CONFIRMED" && b.id !== ignoreId);
+      const occ = {};
+      dayBks.forEach((bk) => {
+        const s = timeToMins(bk.startTime);
+        const blocks = Math.ceil((bk.durationMinutes || 30) / 30);
+        for (let i = 0; i < blocks; i++) occ[minsToTime(s + i * 30)] = bk;
+      });
+      const needed = Math.ceil(reqDuration / 30);
+
+      const make = (time, shift) => {
+        const start = combineDateTime(dateStr, time);
+        const bk = occ[time] || null;
+        const wl = state.waitlist.filter((w) => w.date === dateStr && w.startTime === time && w.status === "WAITING");
+        if (shift === "MORNING" && monMorningClosed) return { time, shift, status: "DISABLED" };
+        if (bk) return { time, shift, status: "BOOKED", booking: bk, waitlist: wl };
+        if (start <= now) return { time, shift, status: "PAST" };
+        if (needed > 1) {
+          const arr = shift === "MORNING" ? MORNING_SLOTS : AFTERNOON_SLOTS;
+          const idx = arr.indexOf(time);
+          if (idx === -1 || idx + needed > arr.length) return { time, shift, status: "DISABLED" };
+          for (let i = 1; i < needed; i++) if (occ[arr[idx + i]]) return { time, shift, status: "DISABLED" };
+        }
+        return { time, shift, status: "AVAILABLE", waitlist: wl };
+      };
+
+      return [
+        ...MORNING_SLOTS.map((t) => make(t, "MORNING")),
+        ...AFTERNOON_SLOTS.map((t) => make(t, "AFTERNOON"))
+      ];
+    }
+
+    function getDayStatus(dateStr, now) {
+      const d = parseDateStr(dateStr);
+      const ov = state.overrides[dateStr];
+      const h = getHorizon(now);
+      if (d < h.minDate) return { code: "PAST", label: "Fecha pasada", bookable: false };
+      if (ov?.status === "CLOSED_HOLIDAY") return { code: "CLOSED", label: ov.reason || "Cerrado / Festivo", bookable: false };
+      if ((d.getDay() === 0 || d.getDay() === 6) && ov?.status !== "OPEN_EXTRA") return { code: "WEEKEND", label: "Cerrado (Fin de semana)", bookable: false };
+      if (d > h.maxDate && ov?.status !== "OPEN_EXTRA") return { code: "LOCKED", label: "Semana aún no abierta", bookable: false, nextUnlock: h.nextUnlock };
+      const free = getDaySlots(dateStr, now, 30).filter((s) => s.status === "AVAILABLE").length;
+      if (free === 0) return { code: "FULL", label: "Completo", count: 0, bookable: true };
+      return { code: "AVAIL", label: `${free} libres`, count: free, bookable: true };
+    }
+
+    function saveProfile(name, phone) {
+      state.clientProfile = { name: name.trim(), phone: phone.trim() };
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.clientProfile)); } catch {}
+    }
+
+    async function confirmBooking({ date, time, serviceId, name, phone }) {
+      const cleanName = (name || state.clientProfile.name).trim();
+      const cleanPhone = (phone || state.clientProfile.phone).trim();
+      if (!cleanName || normPhone(cleanPhone).length < 6) {
+        showToast("Datos incompletos", "Introduce tu nombre y teléfono válido.", "err");
+        return;
+      }
+      const srv = state.services.find((s) => s.id === serviceId) || state.services[0];
+      saveProfile(cleanName, cleanPhone);
+      const np = normPhone(cleanPhone);
+
+      const dup = state.bookings.some(
+        (b) => b.date === date && b.status === "CONFIRMED" && (normPhone(b.clientPhone) === np || b.authUid === state.uid)
+      );
+      if (dup) {
+        showToast("Ya tienes cita este día", "Cancela tu cita actual si deseas cambiar de hora.", "err");
+        return;
+      }
+
+      try {
+        const blocks = Math.ceil((srv.durationMinutes || 30) / 30);
+        const startMins = timeToMins(time);
+        const lockIds = [];
+        for (let i = 0; i < blocks; i++) lockIds.push(`${date}_${minsToTime(startMins + i * 30).replace(":", "-")}`);
+
+        const newBkRef = doc(getCol("bookings"));
+        await runTransaction(db, async (tx) => {
+          const refs = lockIds.map((id) => getDocRef("slotLocks", id));
+          const snaps = await Promise.all(refs.map((r) => tx.get(r)));
+          for (const s of snaps) {
+            if (s.exists() && s.data().status === "LOCKED") {
+              throw new Error("Este hueco acaba de ser reservado por otra persona.");
+            }
+          }
+          refs.forEach((r) => tx.set(r, { status: "LOCKED", bookingId: newBkRef.id, date, time }));
+          tx.set(newBkRef, {
+            date, startTime: time, durationMinutes: srv.durationMinutes || 30,
+            serviceId: srv.id, serviceName: srv.name, servicePrice: srv.price,
+            clientName: cleanName, clientPhone: cleanPhone, authUid: state.uid,
+            status: "CONFIRMED", createdAt: new Date().toISOString()
+          });
+        });
+
+        const wMatch = state.waitlist.find(
+          (w) => w.date === date && w.startTime === time && w.status === "WAITING" && (normPhone(w.clientPhone) === np || w.authUid === state.uid)
+        );
+        if (wMatch) await updateDoc(getDocRef("waitlist", wMatch.id), { status: "CLAIMED" });
+
+        state.modal = null;
+        render();
+        showToast("¡Cita confirmada!", `${formatHumanDate(date)} a las ${time} (${srv.name}).`, "ok");
+      } catch (e) {
+        showToast("No se pudo reservar", e.message, "err");
+      }
+    }
+
+    async function cancelBooking(bk, isHost = false) {
+      try {
+        if (!isHost) {
+          const mins = (combineDateTime(bk.date, bk.startTime).getTime() - Date.now()) / 60000;
+          if (mins <= 60) throw new Error("No puedes cancelar con menos de 1 hora de antelación.");
+        }
+        await updateDoc(getDocRef("bookings", bk.id), {
+          status: "CANCELLED", cancelledAt: new Date().toISOString(), cancelledBy: isHost ? "HOST" : "CLIENT"
+        });
+        const blocks = Math.ceil((bk.durationMinutes || 30) / 30);
+        const startMins = timeToMins(bk.startTime);
+        for (let i = 0; i < blocks; i++) {
+          await deleteDoc(getDocRef("slotLocks", `${bk.date}_${minsToTime(startMins + i * 30).replace(":", "-")}`));
+        }
+        const waiting = state.waitlist.filter((w) => w.date === bk.date && w.startTime === bk.startTime && w.status === "WAITING");
+        for (const w of waiting) {
+          await addDoc(getCol("notifications"), {
+            type: "WAITLIST_OPENED", title: "¡Hueco liberado en lista de espera!",
+            message: `Se ha liberado el turno del ${formatHumanDate(bk.date)} a las ${bk.startTime}.`,
+            slotDate: bk.date, slotTime: bk.startTime, serviceId: w.serviceId || state.selectedServiceId,
+            targetPhone: w.clientPhone, targetUid: w.authUid || "", dismissed: false, createdAt: new Date().toISOString()
+          });
+        }
+        showToast(isHost ? "Cita eliminada" : "Cita cancelada", waiting.length ? `Avisadas ${waiting.length} persona(s) en espera.` : "Hueco liberado.");
+      } catch (e) {
+        showToast("Aviso", e.message, "err");
+      }
+    }
+
+    async function joinWaitlist({ date, time, name, phone }) {
+      const cleanName = (name || state.clientProfile.name).trim();
+      const cleanPhone = (phone || state.clientProfile.phone).trim();
+      if (!cleanName || normPhone(cleanPhone).length < 6) {
+        showToast("Datos necesarios", "Introduce tu nombre y teléfono.", "err");
+        return;
+      }
+      saveProfile(cleanName, cleanPhone);
+      const np = normPhone(cleanPhone);
+      if (state.waitlist.some((w) => w.date === date && w.startTime === time && w.status === "WAITING" && (normPhone(w.clientPhone) === np || w.authUid === state.uid))) {
+        showToast("Ya estás apuntado", "Ya figuras en la lista de espera de esta hora.", "err");
+        return;
+      }
+      await addDoc(getCol("waitlist"), {
+        date, startTime: time, clientName: cleanName, clientPhone: cleanPhone,
+        authUid: state.uid, serviceId: state.selectedServiceId, status: "WAITING", createdAt: new Date().toISOString()
+      });
+      state.modal = null;
+      render();
+      showToast("En lista de espera", `Te avisaremos si se libera el ${formatHumanDate(date)} a las ${time}.`, "ok");
+    }
+
+    function render() {
+      const now = new Date();
+      const root = document.getElementById("app");
+      const np = normPhone(state.clientProfile.phone);
+
+      const myBookings = state.bookings
+        .filter((b) => b.status === "CONFIRMED" && ((np.length >= 6 && normPhone(b.clientPhone) === np) || b.authUid === state.uid))
+        .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+
+      const myWaits = state.waitlist.filter(
+        (w) => w.status === "WAITING" && ((np.length >= 6 && normPhone(w.clientPhone) === np) || w.authUid === state.uid)
+      );
+
+      const myNotifs = state.notifications.filter(
+        (n) => (np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid
+      );
+
+      const releasedAlert = myNotifs.find(
+        (n) => n.type === "WAITLIST_OPENED" && !n.dismissed && getDaySlots(n.slotDate, now, 30).some((s) => s.time === n.slotTime && s.status === "AVAILABLE")
+      );
+
+      const activeServices = state.services.filter((s) => s.active !== false);
+      const selectedSrv = activeServices.find((s) => s.id === state.selectedServiceId) || activeServices[0];
+      const horizon = getHorizon(now);
+      const dayStatus = getDayStatus(state.selectedDateStr, now);
+      const daySlots = getDaySlots(state.selectedDateStr, now, selectedSrv?.durationMinutes || 30);
+      const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
+
+      let html = `
+        <header>
+          <div class="header-inner">
+            <div class="brand">
+              <div class="logo-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
+                </svg>
+              </div>
+              <div>
+                <div class="title-row">
+                  <h1>${esc(state.settings.shopName)}</h1>
+                  <span class="live-pill"><span class="live-dot"></span>En vivo</span>
+                </div>
+                <p class="subtitle">Reservas online · Lunes a Viernes</p>
+              </div>
+            </div>
+            <div class="header-actions">
+              ${notifPerm !== "granted" ? `<button class="btn-dark" data-action="req-notif" style="color:#fcd34d;border-color:rgba(245,158,11,0.35);">🔔 Avisos</button>` : ""}
+              ${state.role === "CLIENT" ? `
+                <button class="btn-dark" data-action="open-notifs">Avisos${releasedAlert ? " (!)" : ""}</button>
+                <button class="btn-dark" data-action="open-pin">Host</button>
+              ` : `
+                <button class="btn-amber" data-action="exit-host">Vista Cliente</button>
+              `}
+            </div>
+          </div>
+        </header>
+        <div class="container">
+      `;
+
+      if (!state.hideInstallBanner) {
+        html += `
+          <div class="banner-install">
+            <div>
+              <strong>📲 Instala Patillo's Barber como App</strong>
+              <div style="color:#a1a1aa;margin-top:2px;">Pulsa <strong>Compartir</strong> en Safari → <strong>"Añadir a pantalla de inicio"</strong> para abrirla a pantalla completa y recibir notificaciones.</div>
+            </div>
+            <button data-action="close-install" style="color:#71717a;font-size:18px;padding:4px;">✕</button>
+          </div>
+        `;
+      }
+
+      if (state.role === "CLIENT") {
+        if (releasedAlert) {
+          html += `
+            <div class="banner-alert">
+              <div>
+                <span class="step-label">Aviso Lista de Espera</span>
+                <strong>¡Hueco libre el ${esc(formatHumanDate(releasedAlert.slotDate))} a las ${esc(releasedAlert.slotTime)}!</strong>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-amber" data-action="claim-slot" data-date="${esc(releasedAlert.slotDate)}" data-time="${esc(releasedAlert.slotTime)}" data-srv="${esc(releasedAlert.serviceId || selectedSrv.id)}">Reclamar ahora</button>
+                <button class="btn-dark" data-action="dismiss-notif" data-id="${esc(releasedAlert.id)}">✕</button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="card row-between">
+            <div>
+              ${state.clientProfile.name
+                ? `<strong>Hola, ${esc(state.clientProfile.name)}</strong><div class="subtitle">Tel: ${esc(state.clientProfile.phone)}</div>`
+                : `<strong>Bienvenido a ${esc(state.settings.shopName)}</strong><div class="subtitle">Elige tarifa, día y hora libre para reservar.</div>`}
+            </div>
+            <button class="btn-dark" data-action="open-profile">${state.clientProfile.name ? "Cambiar mis datos" : "Mis datos / Ver mis citas"}</button>
+          </div>
+        `;
+
+        if (myBookings.length > 0 || myWaits.length > 0) {
+          html += `<div class="card">`;
+          if (myBookings.length > 0) {
+            html += `<h2 class="section-title" style="margin-bottom:8px;">Mis Citas Confirmadas (${myBookings.length})</h2>`;
+            myBookings.forEach((bk) => {
+              const mins = (combineDateTime(bk.date, bk.startTime).getTime() - now.getTime()) / 60000;
+              const locked = mins > 0 && mins <= 60;
+              html += `
+                <div class="list-item">
+                  <div>
+                    <strong style="color:#fbbf24;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
+                    <div style="font-size:12px;color:#d4d4d8;margin-top:2px;">${esc(bk.serviceName)} (${bk.servicePrice} €)</div>
+                    ${locked ? `<div style="font-size:11px;color:#f59e0b;margin-top:2px;">Falta ≤ 1h: contacta con la barbería.</div>` : ""}
+                  </div>
+                  ${mins > 0 ? `<button class="btn-danger" ${locked ? "disabled" : ""} data-action="cancel-bk" data-id="${esc(bk.id)}">Cancelar</button>` : ""}
+                </div>
+              `;
+            });
+          }
+          if (myWaits.length > 0) {
+            html += `<h2 class="section-title" style="margin-top:14px;margin-bottom:8px;">En Lista de Espera (${myWaits.length})</h2>`;
+            myWaits.forEach((w) => {
+              html += `
+                <div class="list-item">
+                  <div style="font-size:12px;"><strong>${esc(formatHumanDate(w.date))} a las ${esc(w.startTime)}</strong></div>
+                  <button class="btn-dark" data-action="leave-wait" data-id="${esc(w.id)}">Salir</button>
+                </div>
+              `;
+            });
+          }
+          html += `</div>`;
+        }
+
+        html += `
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <span class="step-label">Paso 1 · Elige tu tarifa</span>
+                <h2 class="section-title">Servicios de Barbería</h2>
+              </div>
+              <span class="subtitle">Abierto hasta <strong>${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></span>
+            </div>
+            <div class="services-grid">
+              ${activeServices.map((srv) => `
+                <button class="srv-btn ${selectedSrv?.id === srv.id ? "active" : ""}" data-action="select-srv" data-id="${esc(srv.id)}">
+                  <div>
+                    <div style="font-weight:700;font-size:14px;">${esc(srv.name)}</div>
+                    <div class="subtitle" style="margin-top:3px;">⏱ ${srv.durationMinutes || 30} min</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="srv-price">${srv.price} €</div>
+                    ${selectedSrv?.id === srv.id ? `<div style="font-size:10px;color:#fcd34d;font-weight:700;">✓ Elegido</div>` : ""}
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        const monthTitle = new Date(state.viewYear, state.viewMonth, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+        const firstDay = new Date(state.viewYear, state.viewMonth, 1);
+        const offset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const todayStr = toDateStr(now);
+
+        let cellsHtml = "";
+        for (let i = 0; i < offset; i++) cellsHtml += `<div></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = toDateStr(new Date(state.viewYear, state.viewMonth, d));
+          const st = getDayStatus(ds, now);
+          const sel = ds === state.selectedDateStr ? "selected" : "";
+          const cls = st.code === "AVAIL" ? "avail" : st.code === "FULL" ? "full" : "muted";
+          const tag = st.code === "AVAIL" ? `<span class="day-tag" style="color:#34d399;">${st.count}</span>`
+            : st.code === "FULL" ? `<span class="day-tag" style="color:#f87171;">Lleno</span>`
+            : st.code === "CLOSED" ? `<span class="day-tag" style="color:#f87171;">Cerrado</span>`
+            : st.code === "LOCKED" ? `<span class="day-tag">🔒</span>` : "";
+          cellsHtml += `
+            <button class="day-cell ${cls} ${sel}" data-action="select-day" data-date="${ds}">
+              <span class="day-num ${ds === todayStr ? "today" : ""}">${d}</span>
+              ${tag}
+            </button>
+          `;
+        }
+
+        html += `
+          <div class="main-grid">
+            <div class="card">
+              <div class="cal-header">
+                <div>
+                  <span class="step-label">Paso 2 · Selecciona el día</span>
+                  <h2 class="section-title" style="text-transform:capitalize;">${esc(monthTitle)}</h2>
+                </div>
+                <div class="cal-nav">
+                  <button class="btn-dark" data-action="prev-month">◀</button>
+                  <button class="btn-dark" data-action="today-month">Hoy</button>
+                  <button class="btn-dark" data-action="next-month">▶</button>
+                </div>
+              </div>
+              <div class="cal-weekdays"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+              <div class="cal-days">${cellsHtml}</div>
+            </div>
+
+            <div class="card">
+              <span class="step-label">Paso 3 · Elige la hora</span>
+              <h2 class="section-title" style="text-transform:capitalize;">${esc(formatHumanDate(state.selectedDateStr))}</h2>
+              <p class="subtitle" style="margin-bottom:12px;">${esc(dayStatus.label)}</p>
+              ${!dayStatus.bookable ? `
+                <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+                  <div style="font-weight:700;font-size:14px;">${esc(dayStatus.label)}</div>
+                  <div class="subtitle" style="margin-top:4px;">
+                    ${dayStatus.code === "LOCKED"
+                      ? `Se abre el domingo a las 20:00 (${dayStatus.nextUnlock.toLocaleDateString("es-ES", { day: "numeric", month: "short" })}).`
+                      : "Selecciona otro día laborable en el calendario."}
+                  </div>
+                </div>
+              ` : `
+                <div style="margin-bottom:14px;">
+                  <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Mañana (10:00 – 14:00)</div>
+                  ${parseDateStr(state.selectedDateStr).getDay() === 1 && !state.overrides[state.selectedDateStr]?.allowMondayMorning
+                    ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Lunes mañana cerrado</div>`
+                    : `<div class="slots-grid">${daySlots.filter((s) => s.shift === "MORNING").map((s) => renderSlot(s, np)).join("")}</div>`}
+                </div>
+                <div>
+                  <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Tarde (16:00 – 20:00)</div>
+                  <div class="slots-grid">${daySlots.filter((s) => s.shift === "AFTERNOON").map((s) => renderSlot(s, np)).join("")}</div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      } else {
+        html += renderHostPanel(now, horizon);
+      }
+
+      html += `</div>`;
+      if (state.modal) html += renderModal(selectedSrv, now);
+      root.innerHTML = html;
+    }
+
+    function renderSlot(slot, np) {
+      if (slot.status === "AVAILABLE") {
+        return `
+          <button class="slot-free" data-action="open-book" data-time="${slot.time}">
+            <span class="slot-time">${slot.time}</span>
+            <span class="badge-free">Libre</span>
+          </button>
+        `;
+      }
+      if (slot.status === "BOOKED") {
+        const isMine = (np.length >= 6 && normPhone(slot.booking?.clientPhone) === np) || slot.booking?.authUid === state.uid;
+        if (isMine) {
+          return `<div class="slot-free slot-mine"><span class="slot-time" style="color:#fcd34d;">${slot.time}</span><span style="font-size:11px;font-weight:700;color:#fbbf24;">Tu cita</span></div>`;
+        }
+        const inWait = slot.waitlist?.some((w) => (np.length >= 6 && normPhone(w.clientPhone) === np) || w.authUid === state.uid);
+        return `
+          <div class="slot-booked">
+            <div class="row-between">
+              <span class="slot-time" style="font-size:12px;color:#71717a;text-decoration:line-through;">${slot.time}</span>
+              <span style="font-size:10px;background:#27272a;padding:2px 6px;border-radius:6px;color:#a1a1aa;">Reservado</span>
+            </div>
+            ${inWait
+              ? `<span style="font-size:10px;color:#fbbf24;text-align:center;">En lista espera ✓</span>`
+              : `<button class="wait-btn" data-action="open-wait" data-time="${slot.time}">+ Lista espera</button>`}
+          </div>
+        `;
+      }
+      return `<div class="slot-disabled"><span class="slot-time" style="font-size:12px;">${slot.time}</span><span>No disp.</span></div>`;
+    }
+
+    function renderHostPanel(now, horizon) {
+      const shareUrl = window.location.href.split("#")[0];
+      const confirmed = state.bookings
+        .filter((b) => b.status === "CONFIRMED" && (!state.filterDate || b.date === state.filterDate))
+        .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+      const waits = state.waitlist
+        .filter((w) => w.status === "WAITING")
+        .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+
+      let out = `
+        <div class="card" style="border-color:rgba(245,158,11,0.35);">
+          <div class="row-between">
+            <div>
+              <span class="step-label">Panel Barbero / Host</span>
+              <h2 class="section-title">Enlace Público para Clientes</h2>
+            </div>
+            <button class="btn-amber" data-action="copy-link">Copiar Enlace</button>
+          </div>
+          <input class="input" readonly value="${esc(shareUrl)}" style="font-family:monospace;font-size:12px;margin-top:10px;" />
+        </div>
+        <div class="tabs">
+          <button class="tab ${state.hostTab === "BOOKINGS" ? "active" : ""}" data-action="host-tab" data-tab="BOOKINGS">Agenda (${confirmed.length})</button>
+          <button class="tab ${state.hostTab === "SERVICES" ? "active" : ""}" data-action="host-tab" data-tab="SERVICES">Tarifas (${state.services.length})</button>
+          <button class="tab ${state.hostTab === "CALENDAR" ? "active" : ""}" data-action="host-tab" data-tab="CALENDAR">Calendario y PIN</button>
+        </div>
+      `;
+
+      if (state.hostTab === "BOOKINGS") {
+        out += `
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <h3 class="section-title">Citas Confirmadas</h3>
+              <input type="date" class="input" style="width:auto;margin:0;" value="${esc(state.filterDate)}" data-action="filter-date" />
+            </div>
+            ${confirmed.length === 0 ? `<p class="subtitle">No hay citas confirmadas.</p>` : confirmed.map((bk) => `
+              <div class="list-item">
+                <div>
+                  <strong style="color:#fbbf24;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
+                  <div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(bk.clientName)} · <a href="tel:${esc(bk.clientPhone)}" style="color:#fbbf24;">${esc(bk.clientPhone)}</a></div>
+                  <div class="subtitle">${esc(bk.serviceName)} (${bk.servicePrice} €)</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-dark" data-action="open-resched" data-id="${esc(bk.id)}">Mover</button>
+                  <button class="btn-danger" data-action="host-del-bk" data-id="${esc(bk.id)}">Eliminar</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:8px;">Lista de Espera (${waits.length})</h3>
+            ${waits.length === 0 ? `<p class="subtitle">Nadie en lista de espera.</p>` : waits.map((w) => {
+              const clean = normPhone(w.clientPhone);
+              const wp = clean.startsWith("34") || clean.length > 9 ? clean : `34${clean}`;
+              const msg = encodeURIComponent(`Hola ${w.clientName}, soy de ${state.settings.shopName}. ¡Se acaba de liberar el turno del ${formatHumanDate(w.date)} a las ${w.startTime}! Resérvalo aquí: ${shareUrl}`);
+              return `
+                <div class="list-item">
+                  <div style="font-size:12px;">
+                    <strong style="color:#fbbf24;">${esc(formatHumanDate(w.date))} · ${esc(w.startTime)}</strong>
+                    <div>${esc(w.clientName)} (${esc(w.clientPhone)})</div>
+                  </div>
+                  <a href="https://wa.me/${wp}?text=${msg}" target="_blank" class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);">WhatsApp</a>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (state.hostTab === "SERVICES") {
+        out += `
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:8px;">Tarifas Activas</h3>
+            ${state.services.map((s) => `
+              <div class="list-item">
+                <div><strong>${esc(s.name)}</strong><div class="subtitle">${s.price} € · ${s.durationMinutes || 30} min</div></div>
+                <button class="btn-danger" data-action="del-srv" data-id="${esc(s.id)}">Eliminar</button>
+              </div>
+            `).join("")}
+            <form data-form="new-srv" style="margin-top:14px;display:grid;gap:8px;">
+              <input name="name" class="input" placeholder="Nuevo servicio (ej. Barba)" required />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <input name="price" type="number" step="0.5" class="input" value="10" required />
+                <select name="dur" class="input"><option value="30">30 min</option><option value="60">60 min</option></select>
+              </div>
+              <button type="submit" class="btn-amber">Añadir Tarifa</button>
+            </form>
+          </div>
+        `;
+      } else {
+        out += `
+          <div class="card">
+            <h3 class="section-title">Ventana de Reserva</h3>
+            <p class="subtitle" style="margin:6px 0 10px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-amber" data-action="add-week">+1 semana extra</button>
+              ${(state.settings.extraWeeksUnlocked || 0) > 0 ? `<button class="btn-dark" data-action="sub-week">-1 semana</button>` : ""}
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:8px;">Festivos o Aperturas Especiales</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
+              <input type="text" class="input" value="${esc(state.holidayReason)}" data-action="ov-reason" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-dark" style="color:#34d399;" data-action="ov-open">Habilitar día completo</button>
+              <button class="btn-danger" data-action="ov-close">Bloquear día (Festivo)</button>
+              ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar</button>` : ""}
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom:8px;">PIN Administrador</h3>
+            <form data-form="save-pin" style="display:flex;gap:8px;">
+              <input name="pin" class="input" style="max-width:140px;margin:0;" value="${esc(state.settings.adminPin || "8064")}" maxlength="8" required />
+              <button type="submit" class="btn-amber">Guardar PIN</button>
+            </form>
+          </div>
+        `;
+      }
+      return out;
+    }
+
+    function renderModal(selectedSrv, now) {
+      const m = state.modal;
+      let inner = "";
+      if (m.type === "BOOK" || m.type === "WAITLIST") {
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="section-title">${m.type === "BOOK" ? "Confirmar tu Cita" : "Unirse a Lista de Espera"}</h3>
+            <button data-action="close-modal">✕</button>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;margin-bottom:12px;">
+            <div>Día y hora: <strong style="color:#fbbf24;">${esc(formatHumanDate(state.selectedDateStr))} · ${esc(m.time)}</strong></div>
+            ${m.type === "BOOK" && selectedSrv ? `<div style="margin-top:4px;">Servicio: <strong>${esc(selectedSrv.name)} (${selectedSrv.price} €)</strong></div>` : ""}
+          </div>
+          <form data-form="${m.type === "BOOK" ? "confirm-book" : "confirm-wait"}" data-time="${esc(m.time)}">
+            <label style="font-size:12px;">Tu Nombre *</label>
+            <input name="name" class="input" required value="${esc(state.clientProfile.name)}" placeholder="Ej. Carlos Gómez" style="margin-bottom:10px;" />
+            <label style="font-size:12px;">Tu Teléfono (WhatsApp) *</label>
+            <input name="phone" type="tel" class="input" required value="${esc(state.clientProfile.phone)}" placeholder="Ej. 612 345 678" style="margin-bottom:14px;" />
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn-dark" data-action="close-modal">Cancelar</button>
+              <button type="submit" class="btn-amber">${m.type === "BOOK" ? `Confirmar (${selectedSrv?.price || 10} €)` : "Apuntarme"}</button>
+            </div>
+          </form>
+        `;
+      } else if (m.type === "PROFILE") {
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Tus Datos</h3><button data-action="close-modal">✕</button></div>
+          <form data-form="save-profile">
+            <input name="name" class="input" required value="${esc(state.clientProfile.name)}" placeholder="Tu nombre" style="margin-bottom:10px;" />
+            <input name="phone" type="tel" class="input" required value="${esc(state.clientProfile.phone)}" placeholder="Tu teléfono" style="margin-bottom:12px;" />
+            <button type="submit" class="btn-amber" style="width:100%;">Guardar</button>
+          </form>
+        `;
+      } else if (m.type === "PIN") {
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Acceso Barbero / Host</h3><button data-action="close-modal">✕</button></div>
+          <form data-form="check-pin">
+            <input name="pin" type="password" inputmode="numeric" maxlength="8" class="input" placeholder="••••" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:12px;" autofocus />
+            <button type="submit" class="btn-amber" style="width:100%;">Entrar</button>
+          </form>
+        `;
+      } else if (m.type === "RESCHEDULE") {
+        const bk = state.bookings.find((b) => b.id === m.bookingId);
+        const rDate = m.newDate || bk?.date || state.selectedDateStr;
+        const freeSlots = bk ? getDaySlots(rDate, now, bk.durationMinutes || 30, bk.id).filter((s) => s.status === "AVAILABLE") : [];
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Mover Cita</h3><button data-action="close-modal">✕</button></div>
+          <input type="date" class="input" value="${esc(rDate)}" data-action="resched-date" style="margin-bottom:10px;" />
+          <div class="slots-grid" style="max-height:180px;overflow-y:auto;">
+            ${freeSlots.map((s) => `<button class="btn-dark" data-action="do-resched" data-date="${esc(rDate)}" data-time="${esc(s.time)}">${s.time}</button>`).join("")}
+          </div>
+        `;
+      } else if (m.type === "NOTIFS") {
+        const np = normPhone(state.clientProfile.phone);
+        const list = state.notifications.filter((n) => (np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid);
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Avisos</h3><button data-action="close-modal">✕</button></div>
+          ${list.length === 0 ? `<p class="subtitle">No tienes avisos recientes.</p>` : list.map((n) => `
+            <div class="list-item"><div style="font-size:12px;"><strong style="color:#fbbf24;">${esc(n.title)}</strong><div>${esc(n.message)}</div></div></div>
+          `).join("")}
+        `;
+      }
+      return `<div class="modal-backdrop"><div class="modal">${inner}</div></div>`;
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const act = btn.dataset.action;
+
+      if (act === "req-notif") {
+        if (!("Notification" in window)) {
+          showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.");
+        } else {
+          const p = await Notification.requestPermission();
+          if (p === "granted") sendPush("Patillo's Barber", "¡Notificaciones activadas!");
+          render();
+        }
+      } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
+      else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
+      else if (act === "open-pin") { state.modal = { type: "PIN" }; render(); }
+      else if (act === "exit-host") { state.role = "CLIENT"; render(); }
+      else if (act === "open-profile") { state.modal = { type: "PROFILE" }; render(); }
+      else if (act === "close-modal") { state.modal = null; render(); }
+      else if (act === "select-srv") { state.selectedServiceId = btn.dataset.id; render(); }
+      else if (act === "select-day") { state.selectedDateStr = btn.dataset.date; render(); }
+      else if (act === "prev-month") { const d = new Date(state.viewYear, state.viewMonth - 1, 1); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
+      else if (act === "next-month") { const d = new Date(state.viewYear, state.viewMonth + 1, 1); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
+      else if (act === "today-month") { const d = new Date(); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
+      else if (act === "open-book") { state.modal = { type: "BOOK", time: btn.dataset.time }; render(); }
+      else if (act === "open-wait") { state.modal = { type: "WAITLIST", time: btn.dataset.time }; render(); }
+      else if (act === "cancel-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, false); }
+      else if (act === "host-del-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, true); }
+      else if (act === "leave-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Lista de espera", "Has salido de la lista."); }
+      else if (act === "claim-slot") { confirmBooking({ date: btn.dataset.date, time: btn.dataset.time, serviceId: btn.dataset.srv }); }
+      else if (act === "dismiss-notif") { await updateDoc(getDocRef("notifications", btn.dataset.id), { dismissed: true }); }
+      else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
+      else if (act === "copy-link") {
+        const u = window.location.href.split("#")[0];
+        if (navigator.share) { try { await navigator.share({ title: state.settings.shopName, url: u }); return; } catch {} }
+        try { await navigator.clipboard.writeText(u); showToast("Enlace copiado", "Compártelo por WhatsApp o Instagram.", "ok"); } catch {}
+      } else if (act === "del-srv") { await deleteDoc(getDocRef("services", btn.dataset.id)); showToast("Tarifa eliminada", "Servicio borrado."); }
+      else if (act === "add-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: (state.settings.extraWeeksUnlocked || 0) + 1 }, { merge: true }); }
+      else if (act === "sub-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true }); }
+      else if (act === "ov-open") { await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true }); showToast("Día habilitado", formatHumanDate(state.overrideDate), "ok"); }
+      else if (act === "ov-close") {
+        await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: state.holidayReason });
+        const aff = state.bookings.filter((b) => b.date === state.overrideDate && b.status === "CONFIRMED");
+        for (const bk of aff) await cancelBooking(bk, true);
+        showToast("Día bloqueado", formatHumanDate(state.overrideDate));
+      } else if (act === "ov-clear") { await deleteDoc(getDocRef("calendarOverrides", state.overrideDate)); showToast("Restaurado", "Horario normal aplicado."); }
+      else if (act === "open-resched") { state.modal = { type: "RESCHEDULE", bookingId: btn.dataset.id }; render(); }
+      else if (act === "do-resched") {
+        const bk = state.bookings.find((b) => b.id === state.modal.bookingId);
+        if (!bk) return;
+        const nd = btn.dataset.date, nt = btn.dataset.time;
+        await cancelBooking(bk, true);
+        await confirmBooking({ date: nd, time: nt, serviceId: bk.serviceId, name: bk.clientName, phone: bk.clientPhone });
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.action === "filter-date") { state.filterDate = el.value; render(); }
+      else if (el.dataset.action === "ov-date") { state.overrideDate = el.value; render(); }
+      else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
+      else if (el.dataset.action === "resched-date" && state.modal) { state.modal.newDate = el.value; render(); }
+    });
+
+    document.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const kind = form.dataset.form;
+      const fd = new FormData(form);
+      if (kind === "confirm-book") {
+        await confirmBooking({ date: state.selectedDateStr, time: form.dataset.time, serviceId: state.selectedServiceId, name: fd.get("name"), phone: fd.get("phone") });
+      } else if (kind === "confirm-wait") {
+        await joinWaitlist({ date: state.selectedDateStr, time: form.dataset.time, name: fd.get("name"), phone: fd.get("phone") });
+      } else if (kind === "save-profile") {
+        saveProfile(fd.get("name"), fd.get("phone"));
+        state.modal = null; render();
+        showToast("Datos guardados", "Tus citas activas ya están sincronizadas.", "ok");
+      } else if (kind === "check-pin") {
+        if (String(fd.get("pin")) === String(state.settings.adminPin || "8064")) {
+          state.role = "HOST"; state.modal = null; render();
+        } else {
+          showToast("PIN incorrecto", "Vuelve a intentarlo.", "err");
+        }
+      } else if (kind === "new-srv") {
+        await addDoc(getCol("services"), { name: fd.get("name"), price: Number(fd.get("price")), durationMinutes: Number(fd.get("dur")), active: true, order: state.services.length + 1 });
+        showToast("Tarifa creada", fd.get("name"), "ok");
+      } else if (kind === "save-pin") {
+        const p = String(fd.get("pin")).trim();
+        if (p.length >= 4) { await setDoc(getDocRef("config", "shopSettings"), { adminPin: p }, { merge: true }); showToast("PIN actualizado", "Nuevo PIN guardado.", "ok"); }
+      }
+    });
+
+    render();
+
+    signInAnonymously(auth).catch((err) => {
+      console.warn("Auth fallback:", err);
+      state.uid = "guest_device";
+      render();
+    });
+
+    onAuthStateChanged(auth, async (u) => {
+      if (!u) return;
+      state.uid = u.uid;
+
+      try {
+        const cfgRef = getDocRef("config", "shopSettings");
+        if (!(await getDoc(cfgRef)).exists()) {
+          await setDoc(cfgRef, { adminPin: "8064", extraWeeksUnlocked: 0, shopName: "Patillo's Barber" });
+        }
+        const s1 = getDocRef("services", "srv_corte");
+        if (!(await getDoc(s1)).exists()) {
+          await setDoc(s1, { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+        }
+        const s2 = getDocRef("services", "srv_corte_barba");
+        if (!(await getDoc(s2)).exists()) {
+          await setDoc(s2, { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
+        }
+      } catch (e) { console.error(e); }
+
+      onSnapshot(getDocRef("config", "shopSettings"), (snap) => {
+        if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
+        render();
+      });
+
+      onSnapshot(getCol("services"), (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 99) - (b.order || 99));
+        if (list.length > 0) state.services = list;
+        render();
+      });
+
+      onSnapshot(getCol("bookings"), (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.knownBookingIds && state.role === "HOST") {
+          list.forEach((bk) => {
+            if (bk.status === "CONFIRMED" && !state.knownBookingIds.has(bk.id)) {
+              sendPush(`Nueva cita: ${bk.clientName}`, `${formatHumanDate(bk.date)} a las ${bk.startTime}`);
+            }
+          });
+        }
+        state.knownBookingIds = new Set(list.map((b) => b.id));
+        state.bookings = list;
+        render();
+      });
+
+      onSnapshot(getCol("waitlist"), (snap) => {
+        state.waitlist = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        render();
+      });
+
+      onSnapshot(getCol("calendarOverrides"), (snap) => {
+        const m = {};
+        snap.docs.forEach((d) => { m[d.id] = d.data(); });
+        state.overrides = m;
+        render();
+      });
+
+      onSnapshot(getCol("notifications"), (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        if (state.knownNotifIds) {
+          const np = normPhone(state.clientProfile.phone);
+          list.forEach((n) => {
+            if (!state.knownNotifIds.has(n.id) && !n.dismissed) {
+              if ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid) {
+                sendPush(n.title, n.message);
+              }
+            }
+          });
+        }
+        state.knownNotifIds = new Set(list.map((n) => n.id));
+        state.notifications = list;
+        render();
+      });
+    });
+  </script>
+</body>
+</html>
