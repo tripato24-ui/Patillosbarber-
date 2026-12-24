@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Patillo's Barber" />
   <title>Patillo's Barber — Reservas Online</title>
 
-  <!-- Icono vectorial dorado de tijeras para pantalla de inicio iOS / Android -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23d97706' stroke-width='16'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
+  <!-- Icono vectorial azul de tijeras para pantalla de inicio iOS / Android -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%232563eb' stroke-width='16'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E" />
 
   <style>
     :root {
@@ -20,8 +20,8 @@
       --border: #27272a;
       --text: #f4f4f5;
       --muted: #a1a1aa;
-      --amber: #f59e0b;
-      --amber-dark: #d97706;
+      --amber: #3b82f6;
+      --amber-dark: #2563eb;
       --green: #10b981;
       --red: #ef4444;
     }
@@ -49,8 +49,8 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-box {
       width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      display: flex; align-items: center; justify-content: center; color: #09090b;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex; align-items: center; justify-content: center; color: #ffffff;
       flex-shrink: 0;
     }
     .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -70,7 +70,7 @@
     }
     .btn-dark:hover { border-color: #3f3f46; }
     .btn-amber {
-      background: var(--amber-dark); color: #09090b;
+      background: var(--amber-dark); color: #ffffff;
       padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
@@ -94,8 +94,8 @@
       text-align: left; background: var(--bg); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between;
     }
-    .srv-btn.active { background: rgba(217, 119, 6, 0.15); border-color: var(--amber); }
-    .srv-price { font-size: 18px; font-weight: 800; color: #fbbf24; }
+    .srv-btn.active { background: rgba(37, 99, 235, 0.16); border-color: var(--amber); }
+    .srv-price { font-size: 18px; font-weight: 800; color: #60a5fa; }
     .main-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 860px) {
       .main-grid { grid-template-columns: 7fr 5fr; }
@@ -108,13 +108,13 @@
       height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
       display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px;
     }
-    .day-cell.selected { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); background: rgba(217, 119, 6, 0.12); }
+    .day-cell.selected { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); background: rgba(37, 99, 235, 0.14); }
     .day-cell.avail { border-color: rgba(16, 185, 129, 0.35); }
     .day-cell.full { border-color: rgba(239, 68, 68, 0.35); }
     .day-cell.muted { opacity: 0.4; }
     .day-num { font-size: 12px; font-weight: 700; }
     .day-num.today {
-      background: var(--amber); color: #09090b; width: 20px; height: 20px;
+      background: var(--amber); color: #ffffff; width: 20px; height: 20px;
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
     }
     .day-tag { font-size: 10px; font-weight: 600; }
@@ -123,14 +123,14 @@
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 11px 12px; display: flex; align-items: center; justify-content: space-between;
     }
-    .slot-free:hover { border-color: var(--amber); background: rgba(217, 119, 6, 0.12); }
+    .slot-free:hover { border-color: var(--amber); background: rgba(37, 99, 235, 0.14); }
     .slot-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 14px; }
     .badge-free { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(16, 185, 129, 0.15); color: #34d399; }
     .slot-booked {
       background: rgba(15, 17, 21, 0.65); border: 1px solid var(--border); border-radius: 12px;
       padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
     }
-    .slot-mine { background: rgba(217, 119, 6, 0.16); border-color: rgba(245, 158, 11, 0.45); }
+    .slot-mine { background: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.5); }
     .slot-disabled {
       background: rgba(15, 17, 21, 0.35); border: 1px solid #1e1e22; border-radius: 12px;
       padding: 11px 12px; display: flex; justify-content: space-between; opacity: 0.45; font-size: 12px;
@@ -139,7 +139,7 @@
       width: 100%; padding: 5px; border-radius: 8px; background: #27272a;
       font-size: 11px; font-weight: 600; color: #d4d4d8;
     }
-    .wait-btn:hover { background: rgba(217, 119, 6, 0.25); color: #fcd34d; }
+    .wait-btn:hover { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .list-item {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
@@ -170,13 +170,13 @@
     .toast.ok { background: #064e3b; border-color: #10b981; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
     .tab { padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; }
-    .tab.active { background: var(--amber-dark); color: #09090b; border-color: var(--amber-dark); }
+    .tab.active { background: var(--amber-dark); color: #ffffff; border-color: var(--amber-dark); }
     .banner-install {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
     }
     .banner-alert {
-      background: linear-gradient(90deg, rgba(217,119,6,0.28), var(--card));
+      background: linear-gradient(90deg, rgba(37,99,235,0.28), var(--card));
       border: 1px solid var(--amber); border-radius: 14px; padding: 14px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
@@ -198,10 +198,9 @@
   <div id="toast-container" class="toast-box"></div>
 
   <script>
-    // Manifiesto PWA dinámico para instalación en pantalla de inicio
     (function () {
       try {
-        var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E";
+        var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E";
         var manifest = {
           name: "Patillo's Barber — Reservas",
           short_name: "Patillo's",
@@ -277,43 +276,65 @@
       filterDate: "",
       editingServiceId: null,
       overrideDate: "",
-      holidayReason: "Festivo / Cierre",
+      holidayReason: "",
+      manualBookDate: "",
+      manualBookServiceId: "srv_corte",
       hideInstallBanner: window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone),
       knownBookingIds: null,
-      knownNotifIds: null
+      knownNotifIds: null,
+      remindedBookingIds: (() => {
+        try { return new Set(JSON.parse(localStorage.getItem("patillos_reminded_v1") || "[]")); }
+        catch { return new Set(); }
+      })()
     };
 
-    function toDateStr(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function markBookingReminded(id) {
+      state.remindedBookingIds.add(id);
+      try { localStorage.setItem("patillos_reminded_v1", JSON.stringify([...state.remindedBookingIds])); } catch {}
     }
+
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
     function parseDateStr(str) {
       const [y, m, d] = str.split("-").map(Number);
       return new Date(y, m - 1, d, 0, 0, 0, 0);
     }
+
     function addDays(d, days) {
       const c = new Date(d.getTime());
       c.setDate(c.getDate() + days);
       return c;
     }
+
     function timeToMins(t) {
       const [h, m] = t.split(":").map(Number);
       return h * 60 + m;
     }
+
     function minsToTime(m) {
       return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     }
+
     function combineDateTime(dateStr, timeStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
       const [hh, mm] = timeStr.split(":").map(Number);
       return new Date(y, m - 1, d, hh, mm, 0, 0);
     }
+
     function normPhone(p) {
       return String(p || "").replace(/[^\d]/g, "");
     }
+
     function formatHumanDate(dateStr) {
       if (!dateStr) return "";
       return parseDateStr(dateStr).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
     }
+
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
@@ -324,6 +345,7 @@
       else if (now.getDay() === 0) state.selectedDateStr = toDateStr(addDays(now, 1));
       else state.selectedDateStr = toDateStr(now);
       state.overrideDate = toDateStr(addDays(now, 2));
+      state.manualBookDate = state.selectedDateStr;
     })();
 
     function showToast(title, message, kind = "") {
@@ -343,25 +365,49 @@
       } catch {}
     }
 
+    function checkUpcomingReminders() {
+      if (!state.uid) return;
+      const now = Date.now();
+      const np = normPhone(state.clientProfile.phone);
+      state.bookings.forEach((bk) => {
+        if (bk.status !== "CONFIRMED" || state.remindedBookingIds.has(bk.id)) return;
+        const isMine = (np.length >= 6 && normPhone(bk.clientPhone) === np) || bk.authUid === state.uid;
+        if (!isMine) return;
+        const minsLeft = (combineDateTime(bk.date, bk.startTime).getTime() - now) / 60000;
+        if (minsLeft > 0 && minsLeft <= 60) {
+          markBookingReminded(bk.id);
+          const title = "⏰ Recordatorio de cita en 1 hora";
+          const body = `Tu cita en ${state.settings.shopName} es hoy a las ${bk.startTime} (${bk.serviceName}).`;
+          showToast(title, body, "ok");
+          sendPush(title, body);
+        }
+      });
+    }
+    setInterval(checkUpcomingReminders, 30000);
+
     function getHorizon(now) {
       const minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
       const day = minDate.getDay();
-      const monday = addDays(minDate, day === 0 ? -6 : 1 - day);
-      const sunAfter20 = now.getDay() === 0 && now.getHours() >= 20;
-      const totalWeeks = 4 + (sunAfter20 ? 1 : 0) + (state.settings.extraWeeksUnlocked || 0);
-      const maxDate = addDays(addDays(monday, (totalWeeks - 1) * 7), 4);
-      const daysUntilSun = now.getDay() === 0 ? 0 : 7 - now.getDay();
-      const sun = addDays(minDate, daysUntilSun);
-      const nextUnlock = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate(), 20, 0, 0, 0);
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const currentWeekMonday = addDays(minDate, diffToMonday);
+      const isSundayAfter20 = now.getDay() === 0 && now.getHours() >= 20;
+      const totalWeeks = 4 + (isSundayAfter20 ? 1 : 0) + (state.settings.extraWeeksUnlocked || 0);
+      const lastWeekMonday = addDays(currentWeekMonday, (totalWeeks - 1) * 7);
+      const maxDate = addDays(lastWeekMonday, 4);
+      const daysUntilSunday = now.getDay() === 0 ? 0 : 7 - now.getDay();
+      const nextSunday = addDays(minDate, daysUntilSunday);
+      const nextUnlock = new Date(nextSunday.getFullYear(), nextSunday.getMonth(), nextSunday.getDate(), 20, 0, 0, 0);
       if (nextUnlock <= now) nextUnlock.setDate(nextUnlock.getDate() + 7);
       return { minDate, maxDate, totalWeeks, nextUnlock };
     }
 
-    function getDaySlots(dateStr, now, reqDuration = 30, ignoreId = null) {
+    function getDaySlots(dateStr, now, reqDuration = 30, ignoreBookingId = null) {
       const d = parseDateStr(dateStr);
       const ov = state.overrides[dateStr];
       const monMorningClosed = d.getDay() === 1 && !ov?.allowMondayMorning;
-      const dayBks = state.bookings.filter((b) => b.date === dateStr && b.status === "CONFIRMED" && b.id !== ignoreId);
+      const dayBks = state.bookings.filter(
+        (b) => b.date === dateStr && b.status === "CONFIRMED" && b.id !== ignoreBookingId
+      );
       const occ = {};
       dayBks.forEach((bk) => {
         const s = timeToMins(bk.startTime);
@@ -413,23 +459,25 @@
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.clientProfile)); } catch {}
     }
 
-    async function confirmBooking({ date, time, serviceId, name, phone }) {
+    async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false }) {
       const cleanName = (name || state.clientProfile.name).trim();
       const cleanPhone = (phone || state.clientProfile.phone).trim();
-      if (!cleanName || normPhone(cleanPhone).length < 6) {
-        showToast("Datos incompletos", "Introduce tu nombre y teléfono válido.", "err");
+      if (!cleanName || (!isHostManual && normPhone(cleanPhone).length < 6)) {
+        showToast("Datos incompletos", isHostManual ? "Introduce el nombre del cliente." : "Introduce tu nombre y teléfono válido.", "err");
         return;
       }
       const srv = state.services.find((s) => s.id === serviceId) || state.services[0];
-      saveProfile(cleanName, cleanPhone);
+      if (!isHostManual) saveProfile(cleanName, cleanPhone);
       const np = normPhone(cleanPhone);
 
-      const dup = state.bookings.some(
-        (b) => b.date === date && b.status === "CONFIRMED" && (normPhone(b.clientPhone) === np || b.authUid === state.uid)
-      );
-      if (dup) {
-        showToast("Ya tienes cita este día", "Cancela tu cita actual si deseas cambiar de hora.", "err");
-        return;
+      if (!isHostManual) {
+        const dup = state.bookings.some(
+          (b) => b.date === date && b.status === "CONFIRMED" && (normPhone(b.clientPhone) === np || b.authUid === state.uid)
+        );
+        if (dup) {
+          showToast("Ya tienes cita este día", "Cancela tu cita actual si deseas cambiar de hora.", "err");
+          return;
+        }
       }
 
       try {
@@ -451,13 +499,14 @@
           tx.set(newBkRef, {
             date, startTime: time, durationMinutes: srv.durationMinutes || 30,
             serviceId: srv.id, serviceName: srv.name, servicePrice: srv.price,
-            clientName: cleanName, clientPhone: cleanPhone, authUid: state.uid,
+            clientName: cleanName, clientPhone: cleanPhone || "Sin teléfono",
+            authUid: isHostManual ? "HOST_MANUAL" : state.uid,
             status: "CONFIRMED", createdAt: new Date().toISOString()
           });
         });
 
         const wMatch = state.waitlist.find(
-          (w) => w.date === date && w.startTime === time && w.status === "WAITING" && (normPhone(w.clientPhone) === np || w.authUid === state.uid)
+          (w) => w.date === date && w.startTime === time && w.status === "WAITING" && ((np.length >= 6 && normPhone(w.clientPhone) === np) || (!isHostManual && w.authUid === state.uid))
         );
         if (wMatch) await updateDoc(getDocRef("waitlist", wMatch.id), { status: "CLAIMED" });
 
@@ -566,7 +615,7 @@
               </div>
             </div>
             <div class="header-actions">
-              ${notifPerm !== "granted" ? `<button class="btn-dark" data-action="req-notif" style="color:#fcd34d;border-color:rgba(245,158,11,0.35);">🔔 Avisos</button>` : ""}
+              ${notifPerm !== "granted" ? `<button class="btn-dark" data-action="req-notif" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">🔔 Avisos</button>` : ""}
               ${state.role === "CLIENT" ? `
                 <button class="btn-dark" data-action="open-notifs">Avisos${releasedAlert ? " (!)" : ""}</button>
                 <button class="btn-dark" data-action="open-pin">Host</button>
@@ -628,9 +677,9 @@
               html += `
                 <div class="list-item">
                   <div>
-                    <strong style="color:#fbbf24;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
+                    <strong style="color:#60a5fa;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
                     <div style="font-size:12px;color:#d4d4d8;margin-top:2px;">${esc(bk.serviceName)} (${bk.servicePrice} €)</div>
-                    ${locked ? `<div style="font-size:11px;color:#f59e0b;margin-top:2px;">Falta ≤ 1h: contacta con la barbería.</div>` : ""}
+                    ${locked ? `<div style="font-size:11px;color:#60a5fa;margin-top:2px;">Falta ≤ 1h: contacta con la barbería.</div>` : ""}
                   </div>
                   ${mins > 0 ? `<button class="btn-danger" ${locked ? "disabled" : ""} data-action="cancel-bk" data-id="${esc(bk.id)}">Cancelar</button>` : ""}
                 </div>
@@ -669,7 +718,7 @@
                   </div>
                   <div style="text-align:right;">
                     <div class="srv-price">${srv.price} €</div>
-                    ${selectedSrv?.id === srv.id ? `<div style="font-size:10px;color:#fcd34d;font-weight:700;">✓ Elegido</div>` : ""}
+                    ${selectedSrv?.id === srv.id ? `<div style="font-size:10px;color:#93c5fd;font-weight:700;">✓ Elegido</div>` : ""}
                   </div>
                 </button>
               `).join("")}
@@ -769,7 +818,7 @@
       if (slot.status === "BOOKED") {
         const isMine = (np.length >= 6 && normPhone(slot.booking?.clientPhone) === np) || slot.booking?.authUid === state.uid;
         if (isMine) {
-          return `<div class="slot-free slot-mine"><span class="slot-time" style="color:#fcd34d;">${slot.time}</span><span style="font-size:11px;font-weight:700;color:#fbbf24;">Tu cita</span></div>`;
+          return `<div class="slot-free slot-mine"><span class="slot-time" style="color:#93c5fd;">${slot.time}</span><span style="font-size:11px;font-weight:700;color:#60a5fa;">Tu cita</span></div>`;
         }
         const inWait = slot.waitlist?.some((w) => (np.length >= 6 && normPhone(w.clientPhone) === np) || w.authUid === state.uid);
         return `
@@ -779,7 +828,7 @@
               <span style="font-size:10px;background:#27272a;padding:2px 6px;border-radius:6px;color:#a1a1aa;">Reservado</span>
             </div>
             ${inWait
-              ? `<span style="font-size:10px;color:#fbbf24;text-align:center;">En lista espera ✓</span>`
+              ? `<span style="font-size:10px;color:#60a5fa;text-align:center;">En lista espera ✓</span>`
               : `<button class="wait-btn" data-action="open-wait" data-time="${slot.time}">+ Lista espera</button>`}
           </div>
         `;
@@ -797,7 +846,7 @@
         .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
 
       let out = `
-        <div class="card" style="border-color:rgba(245,158,11,0.35);">
+        <div class="card" style="border-color:rgba(59,130,246,0.4);">
           <div class="row-between">
             <div>
               <span class="step-label">Panel Barbero / Host</span>
@@ -815,7 +864,47 @@
       `;
 
       if (state.hostTab === "BOOKINGS") {
+        const manualSrv = state.services.find((s) => s.id === state.manualBookServiceId) || state.services[0];
+        const manualFreeSlots = state.manualBookDate
+          ? getDaySlots(state.manualBookDate, now, manualSrv?.durationMinutes || 30).filter((s) => s.status === "AVAILABLE")
+          : [];
+
         out += `
+          <div class="card" style="border-color:rgba(59,130,246,0.35);">
+            <span class="step-label">Reserva Directa Host · Sin límite de fechas</span>
+            <h3 class="section-title" style="margin-bottom:10px;">Apuntar Cliente Manualmente</h3>
+            <form data-form="host-manual-book" style="display:grid;gap:8px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
+                  <input name="name" class="input" placeholder="Nombre del cliente" required />
+                </div>
+                <div>
+                  <label style="font-size:11px;color:#a1a1aa;">Teléfono (opcional)</label>
+                  <input name="phone" type="tel" class="input" placeholder="Ej. 612 345 678" />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label style="font-size:11px;color:#a1a1aa;">Día (cualquier fecha)</label>
+                  <input name="date" type="date" class="input" value="${esc(state.manualBookDate)}" data-action="manual-date" required />
+                </div>
+                <div>
+                  <label style="font-size:11px;color:#a1a1aa;">Servicio</label>
+                  <select name="serviceId" class="input" data-action="manual-srv">
+                    ${state.services.map((s) => `<option value="${esc(s.id)}" ${s.id === state.manualBookServiceId ? "selected" : ""}>${esc(s.name)} (${s.price} €)</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:11px;color:#a1a1aa;">Hora libre</label>
+                ${manualFreeSlots.length === 0
+                  ? `<div style="font-size:12px;color:#f87171;margin-top:4px;">No hay horas libres ese día (si es lunes mañana o finde, habilita el día en Calendario).</div>`
+                  : `<select name="time" class="input" required>${manualFreeSlots.map((s) => `<option value="${s.time}">${s.time}</option>`).join("")}</select>`}
+              </div>
+              <button type="submit" class="btn-amber" ${manualFreeSlots.length === 0 ? "disabled" : ""}>+ Apuntar Cita Ahora</button>
+            </form>
+          </div>
           <div class="card">
             <div class="row-between" style="margin-bottom:10px;">
               <h3 class="section-title">Citas Confirmadas</h3>
@@ -824,8 +913,8 @@
             ${confirmed.length === 0 ? `<p class="subtitle">No hay citas confirmadas.</p>` : confirmed.map((bk) => `
               <div class="list-item">
                 <div>
-                  <strong style="color:#fbbf24;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
-                  <div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(bk.clientName)} · <a href="tel:${esc(bk.clientPhone)}" style="color:#fbbf24;">${esc(bk.clientPhone)}</a></div>
+                  <strong style="color:#60a5fa;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
+                  <div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(bk.clientName)} · <a href="tel:${esc(bk.clientPhone)}" style="color:#60a5fa;">${esc(bk.clientPhone)}</a></div>
                   <div class="subtitle">${esc(bk.serviceName)} (${bk.servicePrice} €)</div>
                 </div>
                 <div style="display:flex;gap:6px;">
@@ -844,10 +933,13 @@
               return `
                 <div class="list-item">
                   <div style="font-size:12px;">
-                    <strong style="color:#fbbf24;">${esc(formatHumanDate(w.date))} · ${esc(w.startTime)}</strong>
+                    <strong style="color:#60a5fa;">${esc(formatHumanDate(w.date))} · ${esc(w.startTime)}</strong>
                     <div>${esc(w.clientName)} (${esc(w.clientPhone)})</div>
                   </div>
-                  <a href="https://wa.me/${wp}?text=${msg}" target="_blank" class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);">WhatsApp</a>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <a href="https://wa.me/${wp}?text=${msg}" target="_blank" class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);">WhatsApp</a>
+                    <button class="btn-danger" data-action="host-del-wait" data-id="${esc(w.id)}">Quitar</button>
+                  </div>
                 </div>
               `;
             }).join("")}
@@ -884,14 +976,21 @@
             </div>
           </div>
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:8px;">Festivos o Aperturas Especiales</h3>
+            <h3 class="section-title" style="margin-bottom:8px;">Días Sueltos, Festivos o Cierres</h3>
+            <p class="subtitle" style="margin-bottom:8px;">Abre un día suelto (incluso fuera de las 4 semanas) o bloquéalo indicando el motivo que prefieras.</p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-              <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
-              <input type="text" class="input" value="${esc(state.holidayReason)}" data-action="ov-reason" />
+              <div>
+                <label style="font-size:11px;color:#a1a1aa;">Fecha</label>
+                <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:#a1a1aa;">Motivo si bloqueas (opcional)</label>
+                <input type="text" class="input" value="${esc(state.holidayReason)}" placeholder="Ej. Festivo, Cierre, Vacaciones..." data-action="ov-reason" />
+              </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-dark" style="color:#34d399;" data-action="ov-open">Habilitar día completo</button>
-              <button class="btn-danger" data-action="ov-close">Bloquear día (Festivo)</button>
+              <button class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);" data-action="ov-open">Habilitar día suelto</button>
+              <button class="btn-danger" data-action="ov-close">Bloquear día</button>
               ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar</button>` : ""}
             </div>
           </div>
@@ -917,7 +1016,7 @@
             <button data-action="close-modal">✕</button>
           </div>
           <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;margin-bottom:12px;">
-            <div>Día y hora: <strong style="color:#fbbf24;">${esc(formatHumanDate(state.selectedDateStr))} · ${esc(m.time)}</strong></div>
+            <div>Día y hora: <strong style="color:#60a5fa;">${esc(formatHumanDate(state.selectedDateStr))} · ${esc(m.time)}</strong></div>
             ${m.type === "BOOK" && selectedSrv ? `<div style="margin-top:4px;">Servicio: <strong>${esc(selectedSrv.name)} (${selectedSrv.price} €)</strong></div>` : ""}
           </div>
           <form data-form="${m.type === "BOOK" ? "confirm-book" : "confirm-wait"}" data-time="${esc(m.time)}">
@@ -965,7 +1064,7 @@
         inner = `
           <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Avisos</h3><button data-action="close-modal">✕</button></div>
           ${list.length === 0 ? `<p class="subtitle">No tienes avisos recientes.</p>` : list.map((n) => `
-            <div class="list-item"><div style="font-size:12px;"><strong style="color:#fbbf24;">${esc(n.title)}</strong><div>${esc(n.message)}</div></div></div>
+            <div class="list-item"><div style="font-size:12px;"><strong style="color:#60a5fa;">${esc(n.title)}</strong><div>${esc(n.message)}</div></div></div>
           `).join("")}
         `;
       }
@@ -1001,6 +1100,7 @@
       else if (act === "cancel-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, false); }
       else if (act === "host-del-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, true); }
       else if (act === "leave-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Lista de espera", "Has salido de la lista."); }
+      else if (act === "host-del-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Eliminado", "Cliente quitado de la lista de espera."); }
       else if (act === "claim-slot") { confirmBooking({ date: btn.dataset.date, time: btn.dataset.time, serviceId: btn.dataset.srv }); }
       else if (act === "dismiss-notif") { await updateDoc(getDocRef("notifications", btn.dataset.id), { dismissed: true }); }
       else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
@@ -1011,12 +1111,13 @@
       } else if (act === "del-srv") { await deleteDoc(getDocRef("services", btn.dataset.id)); showToast("Tarifa eliminada", "Servicio borrado."); }
       else if (act === "add-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: (state.settings.extraWeeksUnlocked || 0) + 1 }, { merge: true }); }
       else if (act === "sub-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true }); }
-      else if (act === "ov-open") { await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true }); showToast("Día habilitado", formatHumanDate(state.overrideDate), "ok"); }
+      else if (act === "ov-open") { await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true }); showToast("Día suelto habilitado", formatHumanDate(state.overrideDate), "ok"); }
       else if (act === "ov-close") {
-        await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: state.holidayReason });
+        const cleanReason = (state.holidayReason || "").trim() || "Cerrado";
+        await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: cleanReason });
         const aff = state.bookings.filter((b) => b.date === state.overrideDate && b.status === "CONFIRMED");
         for (const bk of aff) await cancelBooking(bk, true);
-        showToast("Día bloqueado", formatHumanDate(state.overrideDate));
+        showToast("Día bloqueado", `${formatHumanDate(state.overrideDate)} (${cleanReason})`);
       } else if (act === "ov-clear") { await deleteDoc(getDocRef("calendarOverrides", state.overrideDate)); showToast("Restaurado", "Horario normal aplicado."); }
       else if (act === "open-resched") { state.modal = { type: "RESCHEDULE", bookingId: btn.dataset.id }; render(); }
       else if (act === "do-resched") {
@@ -1024,7 +1125,18 @@
         if (!bk) return;
         const nd = btn.dataset.date, nt = btn.dataset.time;
         await cancelBooking(bk, true);
-        await confirmBooking({ date: nd, time: nt, serviceId: bk.serviceId, name: bk.clientName, phone: bk.clientPhone });
+        await confirmBooking({ date: nd, time: nt, serviceId: bk.serviceId, name: bk.clientName, phone: bk.clientPhone, isHostManual: true });
+        await addDoc(getCol("notifications"), {
+          type: "HOST_RESCHEDULED",
+          title: "📅 Cambio de hora en tu cita",
+          message: `El barbero ha movido tu cita del ${formatHumanDate(bk.date)} (${bk.startTime}) al ${formatHumanDate(nd)} a las ${nt}.`,
+          slotDate: nd,
+          slotTime: nt,
+          targetPhone: bk.clientPhone,
+          targetUid: bk.authUid || "",
+          dismissed: false,
+          createdAt: new Date().toISOString()
+        });
       }
     });
 
@@ -1033,6 +1145,8 @@
       if (el.dataset.action === "filter-date") { state.filterDate = el.value; render(); }
       else if (el.dataset.action === "ov-date") { state.overrideDate = el.value; render(); }
       else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
+      else if (el.dataset.action === "manual-date") { state.manualBookDate = el.value; render(); }
+      else if (el.dataset.action === "manual-srv") { state.manualBookServiceId = el.value; render(); }
       else if (el.dataset.action === "resched-date" && state.modal) { state.modal.newDate = el.value; render(); }
     });
 
@@ -1043,6 +1157,8 @@
       const fd = new FormData(form);
       if (kind === "confirm-book") {
         await confirmBooking({ date: state.selectedDateStr, time: form.dataset.time, serviceId: state.selectedServiceId, name: fd.get("name"), phone: fd.get("phone") });
+      } else if (kind === "host-manual-book") {
+        await confirmBooking({ date: fd.get("date"), time: fd.get("time"), serviceId: fd.get("serviceId"), name: fd.get("name"), phone: fd.get("phone"), isHostManual: true });
       } else if (kind === "confirm-wait") {
         await joinWaitlist({ date: state.selectedDateStr, time: form.dataset.time, name: fd.get("name"), phone: fd.get("phone") });
       } else if (kind === "save-profile") {
@@ -1113,6 +1229,7 @@
         }
         state.knownBookingIds = new Set(list.map((b) => b.id));
         state.bookings = list;
+        checkUpcomingReminders();
         render();
       });
 
