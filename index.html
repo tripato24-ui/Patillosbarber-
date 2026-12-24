@@ -294,6 +294,8 @@
         } catch { return false; }
       })(),
       currentPushDocId: null,
+      lastFcmToken: "",
+      lastFcmError: "",
       selectedServiceId: "srv_corte",
       selectedDateStr: "",
       viewYear: new Date().getFullYear(),
@@ -392,7 +394,7 @@
       el.className = `toast ${kind}`;
       el.innerHTML = `<strong>${esc(title)}</strong><div style="opacity:.9;margin-top:3px;">${esc(message)}</div>`;
       box.prepend(el);
-      setTimeout(() => el.remove(), 5500);
+      setTimeout(() => el.remove(), 6500);
     }
 
     function sendPush(title, body) {
@@ -405,16 +407,20 @@
     }
 
     async function registerDevicePushToken(silent = false) {
-      if (!state.pushUserEnabled || !state.uid) return;
+      if (!state.pushUserEnabled || !state.uid) return null;
       const vapidKey = (state.settings.fcmVapidKey || "").trim();
       if (!messaging || !vapidKey) {
-        if (!silent) showToast("Notificaciones encendidas", "Avisos activos en este dispositivo.", "ok");
-        return;
+        state.lastFcmError = !vapidKey ? "Falta pegar la Clave VAPID en Host -> Calendario y PIN" : "Navegador no compatible (abre desde Pantalla de Inicio)";
+        if (!silent) showToast("Falta configurar VAPID", state.lastFcmError, "err");
+        return null;
       }
       try {
         const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        await navigator.serviceWorker.ready;
         const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
         if (token) {
+          state.lastFcmToken = token;
+          state.lastFcmError = "";
           const docId = `${state.uid}_${token.slice(0, 16)}`;
           state.currentPushDocId = docId;
           await setDoc(getDocRef("pushSubscriptions", docId), {
@@ -425,16 +431,20 @@
             role: state.role,
             updatedAt: new Date().toISOString()
           }, { merge: true });
-          if (!silent) showToast("Notificaciones encendidas", "Recibirás avisos incluso con el móvil bloqueado.", "ok");
+          if (!silent) showToast("Push conectado", "Dispositivo registrado para avisos con pantalla bloqueada.", "ok");
+          return token;
         }
       } catch (e) {
+        state.lastFcmError = e.message || String(e);
         console.warn("Error registrando FCM:", e);
-        if (!silent) showToast("Notificaciones encendidas", "Avisos activos en este dispositivo.", "ok");
+        if (!silent) showToast("Aviso FCM", state.lastFcmError, "err");
       }
+      return null;
     }
 
     async function disableDevicePushToken() {
       setPushPref(false);
+      state.lastFcmToken = "";
       try {
         if (state.currentPushDocId) {
           await deleteDoc(getDocRef("pushSubscriptions", state.currentPushDocId));
@@ -456,36 +466,44 @@
       render();
     }
 
-    async function dispatchBackgroundPush({ targetRole, targetPhone, targetName, targetUid, excludeUid, title, body }) {
+    async function dispatchBackgroundPush({ targetRole, targetPhone, targetName, targetUid, excludeUid, directTokens, title, body }) {
       const workerUrl = (state.settings.pushWorkerUrl || "").trim();
-      if (!workerUrl) return;
-      const np = normPhone(targetPhone);
-      const nn = normName(targetName);
-      const matchedTokens = state.pushSubs
-        .filter((s) => {
-          if (excludeUid && s.uid === excludeUid) return false;
-          if (targetRole === "HOST") return s.role === "HOST";
-          const byPhone = np.length >= 6 && normPhone(s.phone) === np;
-          const byUid = targetUid && targetUid !== "HOST_MANUAL" && s.uid === targetUid;
-          const byName = nn.length >= 3 && normName(s.name) === nn;
-          return byPhone || byUid || byName;
-        })
-        .map((s) => s.token);
+      if (!workerUrl) return { ok: false, error: "Falta URL del Worker" };
 
-      if (matchedTokens.length === 0) return;
+      let tokensToSend = directTokens || [];
+      if (tokensToSend.length === 0) {
+        const np = normPhone(targetPhone);
+        const nn = normName(targetName);
+        tokensToSend = state.pushSubs
+          .filter((s) => {
+            if (excludeUid && s.uid === excludeUid) return false;
+            if (targetRole === "HOST") return s.role === "HOST";
+            const byPhone = np.length >= 6 && normPhone(s.phone) === np;
+            const byUid = targetUid && targetUid !== "HOST_MANUAL" && s.uid === targetUid;
+            const byName = nn.length >= 3 && normName(s.name) === nn;
+            return byPhone || byUid || byName;
+          })
+          .map((s) => s.token);
+      }
+
+      if (tokensToSend.length === 0) {
+        return { ok: false, error: "No hay ningún dispositivo cliente registrado con ese teléfono/nombre." };
+      }
+
       try {
-        await fetch(workerUrl, {
+        const res = await fetch(workerUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            tokens: matchedTokens,
+            tokens: tokensToSend,
             title,
             body,
             url: window.location.href.split("#")[0]
           })
         });
+        return await res.json();
       } catch (e) {
-        console.warn("Worker push error:", e);
+        return { ok: false, error: e.message };
       }
     }
 
@@ -1157,7 +1175,7 @@
           <div class="card" style="border-color:rgba(59,130,246,0.35);">
             <span class="step-label">Cloudflare Worker + FCM (100% Gratis)</span>
             <h3 class="section-title" style="margin-bottom:6px;">Notificaciones Push en Segundo Plano</h3>
-            <p class="subtitle" style="margin-bottom:10px;">Envía avisos al móvil aunque la app esté cerrada. Dispositivos suscritos: <strong>${state.pushSubs.length}</strong></p>
+            <p class="subtitle" style="margin-bottom:10px;">Dispositivos registrados en la nube: <strong>${state.pushSubs.length}</strong> ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}</p>
             <form data-form="save-push-cfg" style="display:grid;gap:8px;">
               <div>
                 <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
@@ -1169,7 +1187,7 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="submit" class="btn-amber">Guardar Configuración Push</button>
-                <button type="button" class="btn-dark" data-action="test-push">Probar Push en este móvil</button>
+                <button type="button" class="btn-dark" data-action="test-push">Probar Push en este dispositivo</button>
               </div>
             </form>
           </div>
@@ -1277,13 +1295,18 @@
         }
       } else if (act === "test-push") {
         setPushPref(true);
-        await registerDevicePushToken(true);
-        await dispatchBackgroundPush({
-          targetRole: "HOST",
+        const tok = await registerDevicePushToken(false);
+        if (!tok) { render(); return; }
+        const res = await dispatchBackgroundPush({
+          directTokens: [tok],
           title: "✂️ Prueba de Push Patillo's Barber",
           body: "¡Tu dispositivo está conectado correctamente en segundo plano!"
         });
-        showToast("Prueba enviada", "Minimiza la app o bloquea la pantalla para ver el aviso.", "ok");
+        if (res && res.ok && res.sent > 0) {
+          showToast("Worker OK (sent: 1)", "Minimiza la app o bloquea la pantalla para ver el aviso.", "ok");
+        } else {
+          showToast("Error del Worker", JSON.stringify(res), "err");
+        }
         render();
       } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
       else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
