@@ -69,6 +69,16 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-dark:hover { border-color: #3f3f46; }
+    .btn-push-on {
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .btn-push-off {
+      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
     .btn-amber {
       background: var(--amber-dark); color: #ffffff;
       padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
@@ -228,7 +238,7 @@
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, collection, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+    import { getMessaging, getToken, deleteToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiuiCQf1_nPNf1Il7MMOAVME3XqrAkhEc",
@@ -248,6 +258,7 @@
 
     const APP_ID = "patillos-barber-live";
     const PROFILE_KEY = "patillos_client_profile_v2";
+    const PUSH_PREF_KEY = "patillos_push_enabled_v1";
 
     const getCol = (name) => collection(db, "artifacts", APP_ID, "public", "data", name);
     const getDocRef = (name, id) => doc(db, "artifacts", APP_ID, "public", "data", name, id);
@@ -263,7 +274,7 @@
         adminPin: "8064",
         extraWeeksUnlocked: 0,
         shopName: "Patillo's Barber",
-        pushWorkerUrl: "https://patillosbarber.tripato24.workers.dev",
+        pushWorkerUrl: "https://patillos-push.tripato24.workers.dev",
         fcmVapidKey: ""
       },
       services: [
@@ -275,6 +286,14 @@
       overrides: {},
       notifications: [],
       pushSubs: [],
+      pushUserEnabled: (() => {
+        try {
+          const saved = localStorage.getItem(PUSH_PREF_KEY);
+          if (saved !== null) return saved === "1";
+          return "Notification" in window && Notification.permission === "granted";
+        } catch { return false; }
+      })(),
+      currentPushDocId: null,
       selectedServiceId: "srv_corte",
       selectedDateStr: "",
       viewYear: new Date().getFullYear(),
@@ -297,6 +316,11 @@
         catch { return new Set(); }
       })()
     };
+
+    function setPushPref(enabled) {
+      state.pushUserEnabled = enabled;
+      try { localStorage.setItem(PUSH_PREF_KEY, enabled ? "1" : "0"); } catch {}
+    }
 
     function markBookingReminded(id) {
       state.remindedBookingIds.add(id);
@@ -340,6 +364,10 @@
       return String(p || "").replace(/[^\d]/g, "");
     }
 
+    function normName(n) {
+      return String(n || "").trim().toLowerCase();
+    }
+
     function formatHumanDate(dateStr) {
       if (!dateStr) return "";
       return parseDateStr(dateStr).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
@@ -368,6 +396,7 @@
     }
 
     function sendPush(title, body) {
+      if (!state.pushUserEnabled) return;
       try {
         if ("Notification" in window && Notification.permission === "granted") {
           new Notification(title, { body });
@@ -376,40 +405,70 @@
     }
 
     async function registerDevicePushToken(silent = false) {
-      if (!messaging || !state.uid) return;
+      if (!state.pushUserEnabled || !state.uid) return;
       const vapidKey = (state.settings.fcmVapidKey || "").trim();
-      if (!vapidKey) {
-        if (!silent) showToast("Aviso local activado", "Para avisos con la app cerrada, añade la Clave VAPID en Host → Calendario y PIN.");
+      if (!messaging || !vapidKey) {
+        if (!silent) showToast("Notificaciones encendidas", "Avisos activos en este dispositivo.", "ok");
         return;
       }
       try {
         const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
         const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
         if (token) {
-          await setDoc(getDocRef("pushSubscriptions", `${state.uid}_${token.slice(0, 16)}`), {
+          const docId = `${state.uid}_${token.slice(0, 16)}`;
+          state.currentPushDocId = docId;
+          await setDoc(getDocRef("pushSubscriptions", docId), {
             token,
             uid: state.uid,
+            name: state.clientProfile.name || "",
             phone: state.clientProfile.phone || "",
             role: state.role,
             updatedAt: new Date().toISOString()
           }, { merge: true });
-          if (!silent) showToast("Push en segundo plano activo", "Recibirás avisos incluso con el móvil bloqueado.", "ok");
+          if (!silent) showToast("Notificaciones encendidas", "Recibirás avisos incluso con el móvil bloqueado.", "ok");
         }
       } catch (e) {
         console.warn("Error registrando FCM:", e);
+        if (!silent) showToast("Notificaciones encendidas", "Avisos activos en este dispositivo.", "ok");
       }
     }
 
-    async function dispatchBackgroundPush({ targetRole, targetPhone, targetUid, title, body }) {
+    async function disableDevicePushToken() {
+      setPushPref(false);
+      try {
+        if (state.currentPushDocId) {
+          await deleteDoc(getDocRef("pushSubscriptions", state.currentPushDocId));
+          state.currentPushDocId = null;
+        }
+        if (state.uid) {
+          const mine = state.pushSubs.filter((s) => s.uid === state.uid);
+          for (const s of mine) {
+            await deleteDoc(getDocRef("pushSubscriptions", s.id));
+          }
+        }
+        if (messaging) {
+          try { await deleteToken(messaging); } catch {}
+        }
+      } catch (e) {
+        console.warn("Error desactivando push:", e);
+      }
+      showToast("Notificaciones apagadas", "Ya no recibirás avisos Push en este dispositivo.", "err");
+      render();
+    }
+
+    async function dispatchBackgroundPush({ targetRole, targetPhone, targetName, targetUid, excludeUid, title, body }) {
       const workerUrl = (state.settings.pushWorkerUrl || "").trim();
       if (!workerUrl) return;
       const np = normPhone(targetPhone);
+      const nn = normName(targetName);
       const matchedTokens = state.pushSubs
         .filter((s) => {
+          if (excludeUid && s.uid === excludeUid) return false;
           if (targetRole === "HOST") return s.role === "HOST";
           const byPhone = np.length >= 6 && normPhone(s.phone) === np;
-          const byUid = targetUid && s.uid === targetUid;
-          return byPhone || byUid;
+          const byUid = targetUid && targetUid !== "HOST_MANUAL" && s.uid === targetUid;
+          const byName = nn.length >= 3 && normName(s.name) === nn;
+          return byPhone || byUid || byName;
         })
         .map((s) => s.token);
 
@@ -432,6 +491,7 @@
 
     if (messaging) {
       onMessage(messaging, (payload) => {
+        if (state.role === "HOST" || !state.pushUserEnabled) return;
         const title = payload.notification?.title || "Patillo's Barber";
         const body = payload.notification?.body || "Nuevo aviso en tu agenda";
         showToast(title, body, "ok");
@@ -440,7 +500,7 @@
     }
 
     function checkUpcomingReminders() {
-      if (!state.uid) return;
+      if (!state.uid || state.role === "HOST" || !state.pushUserEnabled) return;
       const now = Date.now();
       const np = normPhone(state.clientProfile.phone);
       state.bookings.forEach((bk) => {
@@ -454,7 +514,7 @@
           const body = `Tu cita en ${state.settings.shopName} es hoy a las ${bk.startTime} (${bk.serviceName}).`;
           showToast(title, body, "ok");
           sendPush(title, body);
-          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, title, body });
+          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetName: bk.clientName, targetUid: bk.authUid, title, body });
         }
       });
     }
@@ -532,12 +592,12 @@
     function saveProfile(name, phone) {
       state.clientProfile = { name: name.trim(), phone: phone.trim() };
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.clientProfile)); } catch {}
-      if ("Notification" in window && Notification.permission === "granted") {
+      if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted") {
         registerDevicePushToken(true);
       }
     }
 
-    async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false }) {
+    async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false, originalAuthUid = null }) {
       const cleanName = (name || state.clientProfile.name).trim();
       const cleanPhone = (phone || state.clientProfile.phone).trim();
       if (!cleanName || (!isHostManual && normPhone(cleanPhone).length < 6)) {
@@ -578,7 +638,7 @@
             date, startTime: time, durationMinutes: srv.durationMinutes || 30,
             serviceId: srv.id, serviceName: srv.name, servicePrice: srv.price,
             clientName: cleanName, clientPhone: cleanPhone || "Sin teléfono",
-            authUid: isHostManual ? "HOST_MANUAL" : state.uid,
+            authUid: originalAuthUid || (isHostManual ? "HOST_MANUAL" : state.uid),
             status: "CONFIRMED", createdAt: new Date().toISOString()
           });
         });
@@ -591,6 +651,7 @@
         if (!isHostManual) {
           dispatchBackgroundPush({
             targetRole: "HOST",
+            excludeUid: state.uid,
             title: `✂️ Nueva cita: ${cleanName}`,
             body: `${formatHumanDate(date)} a las ${time} · ${srv.name}`
           });
@@ -625,9 +686,17 @@
           await addDoc(getCol("notifications"), {
             type: "WAITLIST_OPENED", title, message,
             slotDate: bk.date, slotTime: bk.startTime, serviceId: w.serviceId || state.selectedServiceId,
-            targetPhone: w.clientPhone, targetUid: w.authUid || "", dismissed: false, createdAt: new Date().toISOString()
+            targetPhone: w.clientPhone, targetName: w.clientName, targetUid: w.authUid || "",
+            createdByUid: state.uid, dismissed: false, createdAt: new Date().toISOString()
           });
-          dispatchBackgroundPush({ targetPhone: w.clientPhone, targetUid: w.authUid, title, body: message });
+          dispatchBackgroundPush({
+            targetPhone: w.clientPhone,
+            targetName: w.clientName,
+            targetUid: w.authUid,
+            excludeUid: state.uid,
+            title,
+            body: message
+          });
         }
         showToast(isHost ? "Cita eliminada" : "Cita cancelada", waiting.length ? `Avisadas ${waiting.length} persona(s) en espera.` : "Hueco liberado.");
       } catch (e) {
@@ -684,6 +753,7 @@
       const dayStatus = getDayStatus(state.selectedDateStr, now);
       const daySlots = getDaySlots(state.selectedDateStr, now, selectedSrv?.durationMinutes || 30);
       const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
+      const isPushActive = state.pushUserEnabled && notifPerm === "granted";
 
       let html = `
         <header>
@@ -703,8 +773,8 @@
               </div>
             </div>
             <div class="header-actions">
-              <button class="btn-dark" data-action="req-notif" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">
-                ${notifPerm === "granted" ? "🔔 Push ON" : "🔔 Avisos"}
+              <button class="${isPushActive ? "btn-push-on" : "btn-push-off"}" data-action="toggle-push" title="${isPushActive ? "Pulsa para apagar notificaciones" : "Pulsa para encender notificaciones"}">
+                ${isPushActive ? "🔔 Push ON" : "🔕 Push OFF"}
               </button>
               ${state.role === "CLIENT" ? `
                 <button class="btn-dark" data-action="open-notifs">Avisos${releasedAlert ? " (!)" : ""}</button>
@@ -1091,13 +1161,16 @@
             <form data-form="save-push-cfg" style="display:grid;gap:8px;">
               <div>
                 <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
-                <input name="workerUrl" class="input" value="${esc(state.settings.pushWorkerUrl || "https://patillosbarber.tripato24.workers.dev")}" placeholder="https://patillosbarber.tripato24.workers.dev" />
+                <input name="workerUrl" class="input" value="${esc(state.settings.pushWorkerUrl || "https://patillos-push.tripato24.workers.dev")}" placeholder="https://patillos-push.tripato24.workers.dev" />
               </div>
               <div>
                 <label style="font-size:11px;color:#a1a1aa;">Clave VAPID de Firebase (Cloud Messaging → Certificados push web)</label>
                 <input name="vapidKey" class="input" value="${esc(state.settings.fcmVapidKey || "")}" placeholder="Pega aquí tu clave VAPID de Firebase..." />
               </div>
-              <button type="submit" class="btn-amber">Guardar Configuración Push</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="btn-amber">Guardar Configuración Push</button>
+                <button type="button" class="btn-dark" data-action="test-push">Probar Push en este móvil</button>
+              </div>
             </form>
           </div>
           <div class="card">
@@ -1182,21 +1255,44 @@
       if (!btn) return;
       const act = btn.dataset.action;
 
-      if (act === "req-notif") {
+      if (act === "toggle-push") {
         if (!("Notification" in window)) {
-          showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.");
+          showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.", "err");
+          return;
+        }
+        const currentlyOn = state.pushUserEnabled && Notification.permission === "granted";
+        if (currentlyOn) {
+          await disableDevicePushToken();
         } else {
           const p = await Notification.requestPermission();
           if (p === "granted") {
+            setPushPref(true);
             sendPush("Patillo's Barber", "¡Notificaciones activadas!");
             await registerDevicePushToken(false);
+          } else {
+            setPushPref(false);
+            showToast("Permiso bloqueado", "Activa las notificaciones en Ajustes de tu móvil/navegador.", "err");
           }
           render();
         }
+      } else if (act === "test-push") {
+        setPushPref(true);
+        await registerDevicePushToken(true);
+        await dispatchBackgroundPush({
+          targetRole: "HOST",
+          title: "✂️ Prueba de Push Patillo's Barber",
+          body: "¡Tu dispositivo está conectado correctamente en segundo plano!"
+        });
+        showToast("Prueba enviada", "Minimiza la app o bloquea la pantalla para ver el aviso.", "ok");
+        render();
       } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
       else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
       else if (act === "open-pin") { state.modal = { type: "PIN" }; render(); }
-      else if (act === "exit-host") { state.role = "CLIENT"; render(); }
+      else if (act === "exit-host") {
+        state.role = "CLIENT";
+        if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted") registerDevicePushToken(true);
+        render();
+      }
       else if (act === "open-profile") { state.modal = { type: "PROFILE" }; render(); }
       else if (act === "close-modal") { state.modal = null; render(); }
       else if (act === "select-srv") { state.selectedServiceId = btn.dataset.id; render(); }
@@ -1234,7 +1330,15 @@
         if (!bk) return;
         const nd = btn.dataset.date, nt = btn.dataset.time;
         await cancelBooking(bk, true);
-        await confirmBooking({ date: nd, time: nt, serviceId: bk.serviceId, name: bk.clientName, phone: bk.clientPhone, isHostManual: true });
+        await confirmBooking({
+          date: nd,
+          time: nt,
+          serviceId: bk.serviceId,
+          name: bk.clientName,
+          phone: bk.clientPhone,
+          isHostManual: true,
+          originalAuthUid: bk.authUid
+        });
         const title = "📅 Cambio de hora en tu cita";
         const message = `El barbero ha movido tu cita del ${formatHumanDate(bk.date)} (${bk.startTime}) al ${formatHumanDate(nd)} a las ${nt}.`;
         await addDoc(getCol("notifications"), {
@@ -1244,11 +1348,20 @@
           slotDate: nd,
           slotTime: nt,
           targetPhone: bk.clientPhone,
+          targetName: bk.clientName,
           targetUid: bk.authUid || "",
+          createdByUid: state.uid,
           dismissed: false,
           createdAt: new Date().toISOString()
         });
-        dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, title, body: message });
+        dispatchBackgroundPush({
+          targetPhone: bk.clientPhone,
+          targetName: bk.clientName,
+          targetUid: bk.authUid,
+          excludeUid: state.uid,
+          title,
+          body: message
+        });
       }
     });
 
@@ -1280,7 +1393,7 @@
       } else if (kind === "check-pin") {
         if (String(fd.get("pin")) === String(state.settings.adminPin || "8064")) {
           state.role = "HOST"; state.modal = null;
-          if ("Notification" in window && Notification.permission === "granted") {
+          if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted") {
             registerDevicePushToken(true);
           }
           render();
@@ -1295,7 +1408,7 @@
           pushWorkerUrl: String(fd.get("workerUrl") || "").trim(),
           fcmVapidKey: String(fd.get("vapidKey") || "").trim()
         }, { merge: true });
-        showToast("Configuración Push guardada", "Ya puedes activar 🔔 Avisos en tus dispositivos.", "ok");
+        showToast("Configuración Push guardada", "Ya puedes encender el botón Push en tus dispositivos.", "ok");
       } else if (kind === "save-pin") {
         const p = String(fd.get("pin")).trim();
         if (p.length >= 4) { await setDoc(getDocRef("config", "shopSettings"), { adminPin: p }, { merge: true }); showToast("PIN actualizado", "Nuevo PIN guardado.", "ok"); }
@@ -1331,7 +1444,7 @@
 
       onSnapshot(getDocRef("config", "shopSettings"), (snap) => {
         if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
-        if ("Notification" in window && Notification.permission === "granted" && state.settings.fcmVapidKey) {
+        if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted" && state.settings.fcmVapidKey) {
           registerDevicePushToken(true);
         }
         render();
@@ -1345,9 +1458,9 @@
 
       onSnapshot(getCol("bookings"), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (state.knownBookingIds && state.role === "HOST") {
+        if (state.knownBookingIds && state.role === "HOST" && state.pushUserEnabled) {
           list.forEach((bk) => {
-            if (bk.status === "CONFIRMED" && !state.knownBookingIds.has(bk.id)) {
+            if (bk.status === "CONFIRMED" && !state.knownBookingIds.has(bk.id) && bk.authUid !== "HOST_MANUAL") {
               sendPush(`Nueva cita: ${bk.clientName}`, `${formatHumanDate(bk.date)} a las ${bk.startTime}`);
             }
           });
@@ -1377,10 +1490,10 @@
 
       onSnapshot(getCol("notifications"), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        if (state.knownNotifIds) {
+        if (state.knownNotifIds && state.role !== "HOST" && state.pushUserEnabled) {
           const np = normPhone(state.clientProfile.phone);
           list.forEach((n) => {
-            if (!state.knownNotifIds.has(n.id) && !n.dismissed) {
+            if (!state.knownNotifIds.has(n.id) && !n.dismissed && n.createdByUid !== state.uid) {
               if ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid) {
                 sendPush(n.title, n.message);
               }
