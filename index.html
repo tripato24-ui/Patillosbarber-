@@ -228,6 +228,7 @@
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, collection, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiuiCQf1_nPNf1Il7MMOAVME3XqrAkhEc",
@@ -242,6 +243,9 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    let messaging = null;
+    try { messaging = getMessaging(app); } catch {}
+
     const APP_ID = "patillos-barber-live";
     const PROFILE_KEY = "patillos_client_profile_v2";
 
@@ -255,7 +259,13 @@
       uid: null,
       role: "CLIENT",
       hostTab: "BOOKINGS",
-      settings: { adminPin: "8064", extraWeeksUnlocked: 0, shopName: "Patillo's Barber" },
+      settings: {
+        adminPin: "8064",
+        extraWeeksUnlocked: 0,
+        shopName: "Patillo's Barber",
+        pushWorkerUrl: "https://patillosbarber.tripato24.workers.dev",
+        fcmVapidKey: ""
+      },
       services: [
         { id: "srv_corte", name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 },
         { id: "srv_corte_barba", name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 }
@@ -264,6 +274,7 @@
       waitlist: [],
       overrides: {},
       notifications: [],
+      pushSubs: [],
       selectedServiceId: "srv_corte",
       selectedDateStr: "",
       viewYear: new Date().getFullYear(),
@@ -274,7 +285,6 @@
       })(),
       modal: null,
       filterDate: "",
-      editingServiceId: null,
       overrideDate: "",
       holidayReason: "",
       manualBookDate: "",
@@ -365,6 +375,70 @@
       } catch {}
     }
 
+    async function registerDevicePushToken(silent = false) {
+      if (!messaging || !state.uid) return;
+      const vapidKey = (state.settings.fcmVapidKey || "").trim();
+      if (!vapidKey) {
+        if (!silent) showToast("Aviso local activado", "Para avisos con la app cerrada, añade la Clave VAPID en Host → Calendario y PIN.");
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
+        if (token) {
+          await setDoc(getDocRef("pushSubscriptions", `${state.uid}_${token.slice(0, 16)}`), {
+            token,
+            uid: state.uid,
+            phone: state.clientProfile.phone || "",
+            role: state.role,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          if (!silent) showToast("Push en segundo plano activo", "Recibirás avisos incluso con el móvil bloqueado.", "ok");
+        }
+      } catch (e) {
+        console.warn("Error registrando FCM:", e);
+      }
+    }
+
+    async function dispatchBackgroundPush({ targetRole, targetPhone, targetUid, title, body }) {
+      const workerUrl = (state.settings.pushWorkerUrl || "").trim();
+      if (!workerUrl) return;
+      const np = normPhone(targetPhone);
+      const matchedTokens = state.pushSubs
+        .filter((s) => {
+          if (targetRole === "HOST") return s.role === "HOST";
+          const byPhone = np.length >= 6 && normPhone(s.phone) === np;
+          const byUid = targetUid && s.uid === targetUid;
+          return byPhone || byUid;
+        })
+        .map((s) => s.token);
+
+      if (matchedTokens.length === 0) return;
+      try {
+        await fetch(workerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tokens: matchedTokens,
+            title,
+            body,
+            url: window.location.href.split("#")[0]
+          })
+        });
+      } catch (e) {
+        console.warn("Worker push error:", e);
+      }
+    }
+
+    if (messaging) {
+      onMessage(messaging, (payload) => {
+        const title = payload.notification?.title || "Patillo's Barber";
+        const body = payload.notification?.body || "Nuevo aviso en tu agenda";
+        showToast(title, body, "ok");
+        sendPush(title, body);
+      });
+    }
+
     function checkUpcomingReminders() {
       if (!state.uid) return;
       const now = Date.now();
@@ -380,6 +454,7 @@
           const body = `Tu cita en ${state.settings.shopName} es hoy a las ${bk.startTime} (${bk.serviceName}).`;
           showToast(title, body, "ok");
           sendPush(title, body);
+          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, title, body });
         }
       });
     }
@@ -457,6 +532,9 @@
     function saveProfile(name, phone) {
       state.clientProfile = { name: name.trim(), phone: phone.trim() };
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.clientProfile)); } catch {}
+      if ("Notification" in window && Notification.permission === "granted") {
+        registerDevicePushToken(true);
+      }
     }
 
     async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false }) {
@@ -510,6 +588,14 @@
         );
         if (wMatch) await updateDoc(getDocRef("waitlist", wMatch.id), { status: "CLAIMED" });
 
+        if (!isHostManual) {
+          dispatchBackgroundPush({
+            targetRole: "HOST",
+            title: `✂️ Nueva cita: ${cleanName}`,
+            body: `${formatHumanDate(date)} a las ${time} · ${srv.name}`
+          });
+        }
+
         state.modal = null;
         render();
         showToast("¡Cita confirmada!", `${formatHumanDate(date)} a las ${time} (${srv.name}).`, "ok");
@@ -534,12 +620,14 @@
         }
         const waiting = state.waitlist.filter((w) => w.date === bk.date && w.startTime === bk.startTime && w.status === "WAITING");
         for (const w of waiting) {
+          const title = "¡Hueco liberado en lista de espera!";
+          const message = `Se ha liberado el turno del ${formatHumanDate(bk.date)} a las ${bk.startTime}.`;
           await addDoc(getCol("notifications"), {
-            type: "WAITLIST_OPENED", title: "¡Hueco liberado en lista de espera!",
-            message: `Se ha liberado el turno del ${formatHumanDate(bk.date)} a las ${bk.startTime}.`,
+            type: "WAITLIST_OPENED", title, message,
             slotDate: bk.date, slotTime: bk.startTime, serviceId: w.serviceId || state.selectedServiceId,
             targetPhone: w.clientPhone, targetUid: w.authUid || "", dismissed: false, createdAt: new Date().toISOString()
           });
+          dispatchBackgroundPush({ targetPhone: w.clientPhone, targetUid: w.authUid, title, body: message });
         }
         showToast(isHost ? "Cita eliminada" : "Cita cancelada", waiting.length ? `Avisadas ${waiting.length} persona(s) en espera.` : "Hueco liberado.");
       } catch (e) {
@@ -615,7 +703,9 @@
               </div>
             </div>
             <div class="header-actions">
-              ${notifPerm !== "granted" ? `<button class="btn-dark" data-action="req-notif" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">🔔 Avisos</button>` : ""}
+              <button class="btn-dark" data-action="req-notif" style="color:#93c5fd;border-color:rgba(59,130,246,0.4);">
+                ${notifPerm === "granted" ? "🔔 Push ON" : "🔔 Avisos"}
+              </button>
               ${state.role === "CLIENT" ? `
                 <button class="btn-dark" data-action="open-notifs">Avisos${releasedAlert ? " (!)" : ""}</button>
                 <button class="btn-dark" data-action="open-pin">Host</button>
@@ -994,6 +1084,22 @@
               ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar</button>` : ""}
             </div>
           </div>
+          <div class="card" style="border-color:rgba(59,130,246,0.35);">
+            <span class="step-label">Cloudflare Worker + FCM (100% Gratis)</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Notificaciones Push en Segundo Plano</h3>
+            <p class="subtitle" style="margin-bottom:10px;">Envía avisos al móvil aunque la app esté cerrada. Dispositivos suscritos: <strong>${state.pushSubs.length}</strong></p>
+            <form data-form="save-push-cfg" style="display:grid;gap:8px;">
+              <div>
+                <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
+                <input name="workerUrl" class="input" value="${esc(state.settings.pushWorkerUrl || "https://patillosbarber.tripato24.workers.dev")}" placeholder="https://patillosbarber.tripato24.workers.dev" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:#a1a1aa;">Clave VAPID de Firebase (Cloud Messaging → Certificados push web)</label>
+                <input name="vapidKey" class="input" value="${esc(state.settings.fcmVapidKey || "")}" placeholder="Pega aquí tu clave VAPID de Firebase..." />
+              </div>
+              <button type="submit" class="btn-amber">Guardar Configuración Push</button>
+            </form>
+          </div>
           <div class="card">
             <h3 class="section-title" style="margin-bottom:8px;">PIN Administrador</h3>
             <form data-form="save-pin" style="display:flex;gap:8px;">
@@ -1081,7 +1187,10 @@
           showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.");
         } else {
           const p = await Notification.requestPermission();
-          if (p === "granted") sendPush("Patillo's Barber", "¡Notificaciones activadas!");
+          if (p === "granted") {
+            sendPush("Patillo's Barber", "¡Notificaciones activadas!");
+            await registerDevicePushToken(false);
+          }
           render();
         }
       } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
@@ -1126,10 +1235,12 @@
         const nd = btn.dataset.date, nt = btn.dataset.time;
         await cancelBooking(bk, true);
         await confirmBooking({ date: nd, time: nt, serviceId: bk.serviceId, name: bk.clientName, phone: bk.clientPhone, isHostManual: true });
+        const title = "📅 Cambio de hora en tu cita";
+        const message = `El barbero ha movido tu cita del ${formatHumanDate(bk.date)} (${bk.startTime}) al ${formatHumanDate(nd)} a las ${nt}.`;
         await addDoc(getCol("notifications"), {
           type: "HOST_RESCHEDULED",
-          title: "📅 Cambio de hora en tu cita",
-          message: `El barbero ha movido tu cita del ${formatHumanDate(bk.date)} (${bk.startTime}) al ${formatHumanDate(nd)} a las ${nt}.`,
+          title,
+          message,
           slotDate: nd,
           slotTime: nt,
           targetPhone: bk.clientPhone,
@@ -1137,6 +1248,7 @@
           dismissed: false,
           createdAt: new Date().toISOString()
         });
+        dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, title, body: message });
       }
     });
 
@@ -1167,13 +1279,23 @@
         showToast("Datos guardados", "Tus citas activas ya están sincronizadas.", "ok");
       } else if (kind === "check-pin") {
         if (String(fd.get("pin")) === String(state.settings.adminPin || "8064")) {
-          state.role = "HOST"; state.modal = null; render();
+          state.role = "HOST"; state.modal = null;
+          if ("Notification" in window && Notification.permission === "granted") {
+            registerDevicePushToken(true);
+          }
+          render();
         } else {
           showToast("PIN incorrecto", "Vuelve a intentarlo.", "err");
         }
       } else if (kind === "new-srv") {
         await addDoc(getCol("services"), { name: fd.get("name"), price: Number(fd.get("price")), durationMinutes: Number(fd.get("dur")), active: true, order: state.services.length + 1 });
         showToast("Tarifa creada", fd.get("name"), "ok");
+      } else if (kind === "save-push-cfg") {
+        await setDoc(getDocRef("config", "shopSettings"), {
+          pushWorkerUrl: String(fd.get("workerUrl") || "").trim(),
+          fcmVapidKey: String(fd.get("vapidKey") || "").trim()
+        }, { merge: true });
+        showToast("Configuración Push guardada", "Ya puedes activar 🔔 Avisos en tus dispositivos.", "ok");
       } else if (kind === "save-pin") {
         const p = String(fd.get("pin")).trim();
         if (p.length >= 4) { await setDoc(getDocRef("config", "shopSettings"), { adminPin: p }, { merge: true }); showToast("PIN actualizado", "Nuevo PIN guardado.", "ok"); }
@@ -1209,6 +1331,9 @@
 
       onSnapshot(getDocRef("config", "shopSettings"), (snap) => {
         if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
+        if ("Notification" in window && Notification.permission === "granted" && state.settings.fcmVapidKey) {
+          registerDevicePushToken(true);
+        }
         render();
       });
 
@@ -1242,6 +1367,11 @@
         const m = {};
         snap.docs.forEach((d) => { m[d.id] = d.data(); });
         state.overrides = m;
+        render();
+      });
+
+      onSnapshot(getCol("pushSubscriptions"), (snap) => {
+        state.pushSubs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         render();
       });
 
