@@ -33,7 +33,7 @@
       line-height: 1.4;
       padding-bottom: 64px;
     }
-    button, input, select { font-family: inherit; color: inherit; }
+    button, input, select { font-family: inherit; color: inherit; min-width: 0; }
     button { cursor: pointer; border: none; background: none; }
     .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
     header {
@@ -46,7 +46,7 @@
       max-width: 1080px; margin: 0 auto; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-box {
       width: 40px; height: 40px; border-radius: 12px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
@@ -62,7 +62,7 @@
     }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
     .subtitle { font-size: 11px; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .btn-dark {
       background: var(--card); border: 1px solid var(--border);
       padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
@@ -88,7 +88,7 @@
     .btn-amber:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-danger {
       background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
     }
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -110,6 +110,17 @@
     @media (min-width: 860px) {
       .main-grid { grid-template-columns: 7fr 5fr; }
     }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .form-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .field-box { min-width: 0; overflow: hidden; }
     .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .cal-nav { display: flex; gap: 6px; }
     .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -156,8 +167,18 @@
       padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;
     }
     .input {
-      width: 100%; background: var(--bg); border: 1px solid #3f3f46;
-      border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-top: 4px;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 40px;
+      background: var(--bg);
+      border: 1px solid #3f3f46;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-top: 5px;
+      -webkit-appearance: none;
     }
     .input:focus { outline: none; border-color: var(--amber); }
     .modal-backdrop {
@@ -178,7 +199,7 @@
     }
     .toast.err { background: #450a0a; border-color: #ef4444; }
     .toast.ok { background: #064e3b; border-color: #10b981; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
     .tab { padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; }
     .tab.active { background: var(--amber-dark); color: #ffffff; border-color: var(--amber-dark); }
     .banner-install {
@@ -293,7 +314,6 @@
           return "Notification" in window && Notification.permission === "granted";
         } catch { return false; }
       })(),
-      currentPushDocId: null,
       lastFcmToken: "",
       lastFcmError: "",
       selectedServiceId: "srv_corte",
@@ -313,6 +333,7 @@
       hideInstallBanner: window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone),
       knownBookingIds: null,
       knownNotifIds: null,
+      recentPushTags: new Map(),
       remindedBookingIds: (() => {
         try { return new Set(JSON.parse(localStorage.getItem("patillos_reminded_v1") || "[]")); }
         catch { return new Set(); }
@@ -397,11 +418,21 @@
       setTimeout(() => el.remove(), 6500);
     }
 
+    function isDuplicateAlert(title, body) {
+      const key = `${title}|${body}`;
+      const now = Date.now();
+      const last = state.recentPushTags.get(key) || 0;
+      if (now - last < 8000) return true;
+      state.recentPushTags.set(key, now);
+      return false;
+    }
+
     function sendPush(title, body) {
       if (!state.pushUserEnabled) return;
+      if (isDuplicateAlert(title, body)) return;
       try {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(title, { body });
+          new Notification(title, { body, tag: title });
         }
       } catch {}
     }
@@ -410,7 +441,7 @@
       if (!state.pushUserEnabled || !state.uid) return null;
       const vapidKey = (state.settings.fcmVapidKey || "").trim();
       if (!messaging || !vapidKey) {
-        state.lastFcmError = !vapidKey ? "Falta pegar la Clave VAPID en Host -> Calendario y PIN" : "Navegador no compatible (abre desde Pantalla de Inicio)";
+        state.lastFcmError = !vapidKey ? "Falta pegar la Clave VAPID en Host -> Ajustes y Push" : "Navegador no compatible (abre desde Pantalla de Inicio)";
         if (!silent) showToast("Falta configurar VAPID", state.lastFcmError, "err");
         return null;
       }
@@ -421,16 +452,22 @@
         if (token) {
           state.lastFcmToken = token;
           state.lastFcmError = "";
-          const docId = `${state.uid}_${token.slice(0, 16)}`;
-          state.currentPushDocId = docId;
-          await setDoc(getDocRef("pushSubscriptions", docId), {
+
+          // Limpiar suscripciones duplicadas antiguas de este mismo uid o token para evitar dobles envíos
+          for (const sub of state.pushSubs) {
+            if (sub.id !== state.uid && (sub.uid === state.uid || sub.token === token)) {
+              try { await deleteDoc(getDocRef("pushSubscriptions", sub.id)); } catch {}
+            }
+          }
+
+          await setDoc(getDocRef("pushSubscriptions", state.uid), {
             token,
             uid: state.uid,
             name: state.clientProfile.name || "",
             phone: state.clientProfile.phone || "",
             role: state.role,
             updatedAt: new Date().toISOString()
-          }, { merge: true });
+          });
           if (!silent) showToast("Push conectado", "Dispositivo registrado para avisos con pantalla bloqueada.", "ok");
           return token;
         }
@@ -444,16 +481,15 @@
 
     async function disableDevicePushToken() {
       setPushPref(false);
+      const oldToken = state.lastFcmToken;
       state.lastFcmToken = "";
       try {
-        if (state.currentPushDocId) {
-          await deleteDoc(getDocRef("pushSubscriptions", state.currentPushDocId));
-          state.currentPushDocId = null;
-        }
         if (state.uid) {
-          const mine = state.pushSubs.filter((s) => s.uid === state.uid);
-          for (const s of mine) {
-            await deleteDoc(getDocRef("pushSubscriptions", s.id));
+          await deleteDoc(getDocRef("pushSubscriptions", state.uid));
+          for (const s of state.pushSubs) {
+            if (s.uid === state.uid || (oldToken && s.token === oldToken)) {
+              await deleteDoc(getDocRef("pushSubscriptions", s.id));
+            }
           }
         }
         if (messaging) {
@@ -466,7 +502,7 @@
       render();
     }
 
-    async function dispatchBackgroundPush({ targetRole, targetPhone, targetName, targetUid, excludeUid, directTokens, title, body }) {
+    async function dispatchBackgroundPush({ broadcastClients = false, targetRole, targetPhone, targetName, targetUid, excludeUid, directTokens, title, body }) {
       const workerUrl = (state.settings.pushWorkerUrl || "").trim();
       if (!workerUrl) return { ok: false, error: "Falta URL del Worker" };
 
@@ -477,6 +513,7 @@
         tokensToSend = state.pushSubs
           .filter((s) => {
             if (excludeUid && s.uid === excludeUid) return false;
+            if (broadcastClients) return s.role !== "HOST";
             if (targetRole === "HOST") return s.role === "HOST";
             const byPhone = np.length >= 6 && normPhone(s.phone) === np;
             const byUid = targetUid && targetUid !== "HOST_MANUAL" && s.uid === targetUid;
@@ -486,8 +523,9 @@
           .map((s) => s.token);
       }
 
-      if (tokensToSend.length === 0) {
-        return { ok: false, error: "No hay ningún dispositivo cliente registrado con ese teléfono/nombre." };
+      const uniqueTokens = [...new Set(tokensToSend.filter(Boolean))];
+      if (uniqueTokens.length === 0) {
+        return { ok: false, error: "No hay ningún dispositivo destinatario registrado." };
       }
 
       try {
@@ -495,7 +533,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            tokens: tokensToSend,
+            tokens: uniqueTokens,
             title,
             body,
             url: window.location.href.split("#")[0]
@@ -509,11 +547,16 @@
 
     if (messaging) {
       onMessage(messaging, (payload) => {
-        if (state.role === "HOST" || !state.pushUserEnabled) return;
+        if (!state.pushUserEnabled) return;
         const title = payload.notification?.title || "Patillo's Barber";
         const body = payload.notification?.body || "Nuevo aviso en tu agenda";
+        if (isDuplicateAlert(title, body)) return;
         showToast(title, body, "ok");
-        sendPush(title, body);
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(title, { body, tag: title });
+          }
+        } catch {}
       });
     }
 
@@ -683,7 +726,7 @@
       }
     }
 
-    async function cancelBooking(bk, isHost = false) {
+    async function cancelBooking(bk, isHost = false, silentMove = false) {
       try {
         if (!isHost) {
           const mins = (combineDateTime(bk.date, bk.startTime).getTime() - Date.now()) / 60000;
@@ -697,10 +740,39 @@
         for (let i = 0; i < blocks; i++) {
           await deleteDoc(getDocRef("slotLocks", `${bk.date}_${minsToTime(startMins + i * 30).replace(":", "-")}`));
         }
+
+        // Si el Host elimina la cita directamente (no un movimiento), avisar al cliente afectado
+        if (isHost && !silentMove) {
+          const cTitle = "❌ Cita cancelada por la barbería";
+          const cBody = `Tu cita del ${formatHumanDate(bk.date)} a las ${bk.startTime} (${bk.serviceName}) ha sido cancelada.`;
+          await addDoc(getCol("notifications"), {
+            type: "HOST_CANCELLED",
+            title: cTitle,
+            message: cBody,
+            slotDate: bk.date,
+            slotTime: bk.startTime,
+            targetPhone: bk.clientPhone,
+            targetName: bk.clientName,
+            targetUid: bk.authUid || "",
+            createdByUid: state.uid,
+            dismissed: false,
+            createdAt: new Date().toISOString()
+          });
+          dispatchBackgroundPush({
+            targetPhone: bk.clientPhone,
+            targetName: bk.clientName,
+            targetUid: bk.authUid,
+            excludeUid: state.uid,
+            title: cTitle,
+            body: cBody
+          });
+        }
+
+        // Avisar a todos los clientes apuntados en lista de espera para ese hueco liberado
         const waiting = state.waitlist.filter((w) => w.date === bk.date && w.startTime === bk.startTime && w.status === "WAITING");
         for (const w of waiting) {
-          const title = "¡Hueco liberado en lista de espera!";
-          const message = `Se ha liberado el turno del ${formatHumanDate(bk.date)} a las ${bk.startTime}.`;
+          const title = "🔔 ¡Hueco liberado en lista de espera!";
+          const message = `Se ha quedado libre el turno del ${formatHumanDate(bk.date)} a las ${bk.startTime}. Entra para reservarlo.`;
           await addDoc(getCol("notifications"), {
             type: "WAITLIST_OPENED", title, message,
             slotDate: bk.date, slotTime: bk.startTime, serviceId: w.serviceId || state.selectedServiceId,
@@ -716,7 +788,9 @@
             body: message
           });
         }
-        showToast(isHost ? "Cita eliminada" : "Cita cancelada", waiting.length ? `Avisadas ${waiting.length} persona(s) en espera.` : "Hueco liberado.");
+        if (!silentMove) {
+          showToast(isHost ? "Cita eliminada" : "Cita cancelada", waiting.length ? `Avisadas ${waiting.length} persona(s) en espera.` : "Hueco liberado.");
+        }
       } catch (e) {
         showToast("Aviso", e.message, "err");
       }
@@ -1037,7 +1111,8 @@
         <div class="tabs">
           <button class="tab ${state.hostTab === "BOOKINGS" ? "active" : ""}" data-action="host-tab" data-tab="BOOKINGS">Agenda (${confirmed.length})</button>
           <button class="tab ${state.hostTab === "SERVICES" ? "active" : ""}" data-action="host-tab" data-tab="SERVICES">Tarifas (${state.services.length})</button>
-          <button class="tab ${state.hostTab === "CALENDAR" ? "active" : ""}" data-action="host-tab" data-tab="CALENDAR">Calendario y PIN</button>
+          <button class="tab ${state.hostTab === "CALENDAR" ? "active" : ""}" data-action="host-tab" data-tab="CALENDAR">Calendario</button>
+          <button class="tab ${state.hostTab === "SETTINGS" ? "active" : ""}" data-action="host-tab" data-tab="SETTINGS">Ajustes y Push</button>
         </div>
       `;
 
@@ -1050,34 +1125,34 @@
         out += `
           <div class="card" style="border-color:rgba(59,130,246,0.35);">
             <span class="step-label">Reserva Directa Host · Sin límite de fechas</span>
-            <h3 class="section-title" style="margin-bottom:10px;">Apuntar Cliente Manualmente</h3>
-            <form data-form="host-manual-book" style="display:grid;gap:8px;">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div>
+            <h3 class="section-title" style="margin-bottom:12px;">Apuntar Cliente Manualmente</h3>
+            <form data-form="host-manual-book" style="display:grid;gap:12px;">
+              <div class="form-grid-2">
+                <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
                   <input name="name" class="input" placeholder="Nombre del cliente" required />
                 </div>
-                <div>
+                <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Teléfono (opcional)</label>
                   <input name="phone" type="tel" class="input" placeholder="Ej. 612 345 678" />
                 </div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div>
+              <div class="form-grid-2">
+                <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Día (cualquier fecha)</label>
                   <input name="date" type="date" class="input" value="${esc(state.manualBookDate)}" data-action="manual-date" required />
                 </div>
-                <div>
+                <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Servicio</label>
                   <select name="serviceId" class="input" data-action="manual-srv">
                     ${state.services.map((s) => `<option value="${esc(s.id)}" ${s.id === state.manualBookServiceId ? "selected" : ""}>${esc(s.name)} (${s.price} €)</option>`).join("")}
                   </select>
                 </div>
               </div>
-              <div>
+              <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Hora libre</label>
                 ${manualFreeSlots.length === 0
-                  ? `<div style="font-size:12px;color:#f87171;margin-top:4px;">No hay horas libres ese día (si es lunes mañana o finde, habilita el día en Calendario).</div>`
+                  ? `<div style="font-size:12px;color:#f87171;margin-top:6px;">No hay horas libres ese día (si es lunes mañana o finde, habilita el día en Calendario).</div>`
                   : `<select name="time" class="input" required>${manualFreeSlots.map((s) => `<option value="${s.time}">${s.time}</option>`).join("")}</select>`}
               </div>
               <button type="submit" class="btn-amber" ${manualFreeSlots.length === 0 ? "disabled" : ""}>+ Apuntar Cita Ahora</button>
@@ -1086,7 +1161,10 @@
           <div class="card">
             <div class="row-between" style="margin-bottom:10px;">
               <h3 class="section-title">Citas Confirmadas</h3>
-              <input type="date" class="input" style="width:auto;margin:0;" value="${esc(state.filterDate)}" data-action="filter-date" />
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="date" class="input" style="width:auto;min-width:145px;margin:0;" value="${esc(state.filterDate)}" data-action="filter-date" />
+                ${state.filterDate ? `<button class="btn-dark" data-action="clear-filter">Todas</button>` : ""}
+              </div>
             </div>
             ${confirmed.length === 0 ? `<p class="subtitle">No hay citas confirmadas.</p>` : confirmed.map((bk) => `
               <div class="list-item">
@@ -1133,9 +1211,9 @@
                 <button class="btn-danger" data-action="del-srv" data-id="${esc(s.id)}">Eliminar</button>
               </div>
             `).join("")}
-            <form data-form="new-srv" style="margin-top:14px;display:grid;gap:8px;">
+            <form data-form="new-srv" style="margin-top:14px;display:grid;gap:10px;">
               <input name="name" class="input" placeholder="Nuevo servicio (ej. Barba)" required />
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="form-grid-2">
                 <input name="price" type="number" step="0.5" class="input" value="10" required />
                 <select name="dur" class="input"><option value="30">30 min</option><option value="60">60 min</option></select>
               </div>
@@ -1143,25 +1221,25 @@
             </form>
           </div>
         `;
-      } else {
+      } else if (state.hostTab === "CALENDAR") {
         out += `
           <div class="card">
             <h3 class="section-title">Ventana de Reserva</h3>
-            <p class="subtitle" style="margin:6px 0 10px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
+            <p class="subtitle" style="margin:6px 0 12px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-amber" data-action="add-week">+1 semana extra</button>
+              <button class="btn-amber" data-action="add-week">+1 semana extra (notifica clientes)</button>
               ${(state.settings.extraWeeksUnlocked || 0) > 0 ? `<button class="btn-dark" data-action="sub-week">-1 semana</button>` : ""}
             </div>
           </div>
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:8px;">Días Sueltos, Festivos o Cierres</h3>
-            <p class="subtitle" style="margin-bottom:8px;">Abre un día suelto (incluso fuera de las 4 semanas) o bloquéalo indicando el motivo que prefieras.</p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-              <div>
+            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos o Cierres</h3>
+            <p class="subtitle" style="margin-bottom:12px;">Abre un día suelto (incluso fuera de las 4 semanas) o bloquéalo indicando el motivo que prefieras.</p>
+            <div class="form-grid-2" style="margin-bottom:12px;">
+              <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Fecha</label>
                 <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
               </div>
-              <div>
+              <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Motivo si bloqueas (opcional)</label>
                 <input type="text" class="input" value="${esc(state.holidayReason)}" placeholder="Ej. Festivo, Cierre, Vacaciones..." data-action="ov-reason" />
               </div>
@@ -1172,28 +1250,31 @@
               ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar</button>` : ""}
             </div>
           </div>
+        `;
+      } else if (state.hostTab === "SETTINGS") {
+        out += `
           <div class="card" style="border-color:rgba(59,130,246,0.35);">
             <span class="step-label">Cloudflare Worker + FCM (100% Gratis)</span>
             <h3 class="section-title" style="margin-bottom:6px;">Notificaciones Push en Segundo Plano</h3>
-            <p class="subtitle" style="margin-bottom:10px;">Dispositivos registrados en la nube: <strong>${state.pushSubs.length}</strong> ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}</p>
-            <form data-form="save-push-cfg" style="display:grid;gap:8px;">
-              <div>
+            <p class="subtitle" style="margin-bottom:12px;">Dispositivos registrados en la nube: <strong>${state.pushSubs.length}</strong> ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}</p>
+            <form data-form="save-push-cfg" style="display:grid;gap:12px;">
+              <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
                 <input name="workerUrl" class="input" value="${esc(state.settings.pushWorkerUrl || "https://patillos-push.tripato24.workers.dev")}" placeholder="https://patillos-push.tripato24.workers.dev" />
               </div>
-              <div>
+              <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Clave VAPID de Firebase (Cloud Messaging → Certificados push web)</label>
                 <input name="vapidKey" class="input" value="${esc(state.settings.fcmVapidKey || "")}" placeholder="Pega aquí tu clave VAPID de Firebase..." />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="submit" class="btn-amber">Guardar Configuración Push</button>
-                <button type="button" class="btn-dark" data-action="test-push">Probar Push en este dispositivo</button>
+                <button type="button" class="btn-dark" data-action="test-push">Probar Push (5s para bloquear)</button>
               </div>
             </form>
           </div>
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:8px;">PIN Administrador</h3>
-            <form data-form="save-pin" style="display:flex;gap:8px;">
+            <h3 class="section-title" style="margin-bottom:10px;">PIN Administrador</h3>
+            <form data-form="save-pin" style="display:flex;gap:8px;align-items:center;">
               <input name="pin" class="input" style="max-width:140px;margin:0;" value="${esc(state.settings.adminPin || "8064")}" maxlength="8" required />
               <button type="submit" class="btn-amber">Guardar PIN</button>
             </form>
@@ -1285,7 +1366,6 @@
           const p = await Notification.requestPermission();
           if (p === "granted") {
             setPushPref(true);
-            sendPush("Patillo's Barber", "¡Notificaciones activadas!");
             await registerDevicePushToken(false);
           } else {
             setPushPref(false);
@@ -1297,16 +1377,17 @@
         setPushPref(true);
         const tok = await registerDevicePushToken(false);
         if (!tok) { render(); return; }
-        const res = await dispatchBackgroundPush({
-          directTokens: [tok],
-          title: "✂️ Prueba de Push Patillo's Barber",
-          body: "¡Tu dispositivo está conectado correctamente en segundo plano!"
-        });
-        if (res && res.ok && res.sent > 0) {
-          showToast("Worker OK (sent: 1)", "Minimiza la app o bloquea la pantalla para ver el aviso.", "ok");
-        } else {
-          showToast("Error del Worker", JSON.stringify(res), "err");
-        }
+        showToast("Bloquea el móvil ahora", "Enviando notificación de prueba en 5 segundos...", "ok");
+        setTimeout(async () => {
+          const res = await dispatchBackgroundPush({
+            directTokens: [tok],
+            title: "✂️ Prueba de Push Patillo's Barber",
+            body: "¡Tu dispositivo recibe notificaciones correctamente con pantalla bloqueada!"
+          });
+          if (!res || !res.ok || !res.sent) {
+            showToast("Error del Worker", JSON.stringify(res), "err");
+          }
+        }, 5000);
         render();
       } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
       else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
@@ -1326,25 +1407,46 @@
       else if (act === "open-book") { state.modal = { type: "BOOK", time: btn.dataset.time }; render(); }
       else if (act === "open-wait") { state.modal = { type: "WAITLIST", time: btn.dataset.time }; render(); }
       else if (act === "cancel-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, false); }
-      else if (act === "host-del-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, true); }
+      else if (act === "host-del-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, true, false); }
       else if (act === "leave-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Lista de espera", "Has salido de la lista."); }
       else if (act === "host-del-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Eliminado", "Cliente quitado de la lista de espera."); }
       else if (act === "claim-slot") { confirmBooking({ date: btn.dataset.date, time: btn.dataset.time, serviceId: btn.dataset.srv }); }
       else if (act === "dismiss-notif") { await updateDoc(getDocRef("notifications", btn.dataset.id), { dismissed: true }); }
       else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
+      else if (act === "clear-filter") { state.filterDate = ""; render(); }
       else if (act === "copy-link") {
         const u = window.location.href.split("#")[0];
         if (navigator.share) { try { await navigator.share({ title: state.settings.shopName, url: u }); return; } catch {} }
         try { await navigator.clipboard.writeText(u); showToast("Enlace copiado", "Compártelo por WhatsApp o Instagram.", "ok"); } catch {}
       } else if (act === "del-srv") { await deleteDoc(getDocRef("services", btn.dataset.id)); showToast("Tarifa eliminada", "Servicio borrado."); }
-      else if (act === "add-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: (state.settings.extraWeeksUnlocked || 0) + 1 }, { merge: true }); }
+      else if (act === "add-week") {
+        const nextExtra = (state.settings.extraWeeksUnlocked || 0) + 1;
+        await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: nextExtra }, { merge: true });
+        const newHorizon = getHorizon(new Date());
+        dispatchBackgroundPush({
+          broadcastClients: true,
+          excludeUid: state.uid,
+          title: "✂️ ¡Nuevos días disponibles en Patillo's Barber!",
+          body: `Ya puedes reservar cita hasta el ${formatHumanDate(toDateStr(newHorizon.maxDate))}.`
+        });
+        showToast("Semana extra abierta", "Se ha notificado a los clientes.", "ok");
+      }
       else if (act === "sub-week") { await setDoc(getDocRef("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true }); }
-      else if (act === "ov-open") { await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true }); showToast("Día suelto habilitado", formatHumanDate(state.overrideDate), "ok"); }
+      else if (act === "ov-open") {
+        await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true });
+        dispatchBackgroundPush({
+          broadcastClients: true,
+          excludeUid: state.uid,
+          title: "✂️ ¡Nuevo día abierto para citas!",
+          body: `Se han habilitado citas el ${formatHumanDate(state.overrideDate)} en ${state.settings.shopName}.`
+        });
+        showToast("Día suelto habilitado", `${formatHumanDate(state.overrideDate)} (clientes notificados)`, "ok");
+      }
       else if (act === "ov-close") {
         const cleanReason = (state.holidayReason || "").trim() || "Cerrado";
         await setDoc(getDocRef("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: cleanReason });
         const aff = state.bookings.filter((b) => b.date === state.overrideDate && b.status === "CONFIRMED");
-        for (const bk of aff) await cancelBooking(bk, true);
+        for (const bk of aff) await cancelBooking(bk, true, false);
         showToast("Día bloqueado", `${formatHumanDate(state.overrideDate)} (${cleanReason})`);
       } else if (act === "ov-clear") { await deleteDoc(getDocRef("calendarOverrides", state.overrideDate)); showToast("Restaurado", "Horario normal aplicado."); }
       else if (act === "open-resched") { state.modal = { type: "RESCHEDULE", bookingId: btn.dataset.id }; render(); }
@@ -1352,7 +1454,7 @@
         const bk = state.bookings.find((b) => b.id === state.modal.bookingId);
         if (!bk) return;
         const nd = btn.dataset.date, nt = btn.dataset.time;
-        await cancelBooking(bk, true);
+        await cancelBooking(bk, true, true);
         await confirmBooking({
           date: nd,
           time: nt,
@@ -1481,13 +1583,6 @@
 
       onSnapshot(getCol("bookings"), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (state.knownBookingIds && state.role === "HOST" && state.pushUserEnabled) {
-          list.forEach((bk) => {
-            if (bk.status === "CONFIRMED" && !state.knownBookingIds.has(bk.id) && bk.authUid !== "HOST_MANUAL") {
-              sendPush(`Nueva cita: ${bk.clientName}`, `${formatHumanDate(bk.date)} a las ${bk.startTime}`);
-            }
-          });
-        }
         state.knownBookingIds = new Set(list.map((b) => b.id));
         state.bookings = list;
         checkUpcomingReminders();
@@ -1513,16 +1608,6 @@
 
       onSnapshot(getCol("notifications"), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        if (state.knownNotifIds && state.role !== "HOST" && state.pushUserEnabled) {
-          const np = normPhone(state.clientProfile.phone);
-          list.forEach((n) => {
-            if (!state.knownNotifIds.has(n.id) && !n.dismissed && n.createdByUid !== state.uid) {
-              if ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid) {
-                sendPush(n.title, n.message);
-              }
-            }
-          });
-        }
         state.knownNotifIds = new Set(list.map((n) => n.id));
         state.notifications = list;
         render();
