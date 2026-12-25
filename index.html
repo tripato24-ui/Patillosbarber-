@@ -854,7 +854,7 @@
       );
 
       const myNotifs = state.notifications.filter(
-        (n) => (np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid
+        (n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid)
       );
 
       const releasedAlert = myNotifs.find(
@@ -891,7 +891,7 @@
                 ${isPushActive ? "🔔 Push ON" : "🔕 Push OFF"}
               </button>
               ${state.role === "CLIENT" ? `
-                <button class="btn-dark" data-action="open-notifs">Avisos${releasedAlert ? " (!)" : ""}</button>
+                <button class="btn-dark" data-action="open-notifs">Avisos${myNotifs.length > 0 ? ` (${myNotifs.length})` : ""}</button>
                 <button class="btn-dark" data-action="open-pin">Host</button>
               ` : `
                 <button class="btn-amber" data-action="exit-host">Vista Cliente</button>
@@ -1360,12 +1360,26 @@
         `;
       } else if (m.type === "NOTIFS") {
         const np = normPhone(state.clientProfile.phone);
-        const list = state.notifications.filter((n) => (np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid);
+        const list = state.notifications.filter((n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid));
         inner = `
-          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Avisos</h3><button data-action="close-modal">✕</button></div>
-          ${list.length === 0 ? `<p class="subtitle">No tienes avisos recientes.</p>` : list.map((n) => `
-            <div class="list-item"><div style="font-size:12px;"><strong style="color:#60a5fa;">${esc(n.title)}</strong><div>${esc(n.message)}</div></div></div>
-          `).join("")}
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="section-title">Avisos (${list.length})</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${list.length > 0 ? `<button class="btn-danger" style="padding:5px 10px;font-size:11px;" data-action="clear-all-notifs">Borrar todos</button>` : ""}
+              <button data-action="close-modal" style="padding:4px 6px;font-size:16px;color:#a1a1aa;">✕</button>
+            </div>
+          </div>
+          <div style="max-height:320px;overflow-y:auto;">
+            ${list.length === 0 ? `<p class="subtitle" style="padding:12px 0;">No tienes avisos recientes.</p>` : list.map((n) => `
+              <div class="list-item" style="align-items:flex-start;">
+                <div style="font-size:12px;flex:1;">
+                  <strong style="color:#60a5fa;">${esc(n.title)}</strong>
+                  <div style="margin-top:2px;">${esc(n.message)}</div>
+                </div>
+                <button data-action="dismiss-notif" data-id="${esc(n.id)}" title="Borrar aviso" style="color:#a1a1aa;padding:2px 6px;font-size:14px;line-height:1;">✕</button>
+              </div>
+            `).join("")}
+          </div>
         `;
       }
       return `<div class="modal-backdrop"><div class="modal">${inner}</div></div>`;
@@ -1434,6 +1448,12 @@
       else if (act === "host-del-wait") { await deleteDoc(getDocRef("waitlist", btn.dataset.id)); showToast("Eliminado", "Cliente quitado de la lista de espera."); }
       else if (act === "claim-slot") { confirmBooking({ date: btn.dataset.date, time: btn.dataset.time, serviceId: btn.dataset.srv }); }
       else if (act === "dismiss-notif") { await updateDoc(getDocRef("notifications", btn.dataset.id), { dismissed: true }); }
+      else if (act === "clear-all-notifs") {
+        const np = normPhone(state.clientProfile.phone);
+        const list = state.notifications.filter((n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid));
+        await Promise.all(list.map((n) => updateDoc(getDocRef("notifications", n.id), { dismissed: true })));
+        showToast("Avisos borrados", "Se han eliminado todos los avisos pendientes.");
+      }
       else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
       else if (act === "clear-filter") { state.filterDate = ""; render(); }
       else if (act === "copy-link") {
