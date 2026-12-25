@@ -387,10 +387,6 @@
       return String(p || "").replace(/[^\d]/g, "");
     }
 
-    function normName(n) {
-      return String(n || "").trim().toLowerCase();
-    }
-
     function formatHumanDate(dateStr) {
       if (!dateStr) return "";
       return parseDateStr(dateStr).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
@@ -502,30 +498,29 @@
       render();
     }
 
-    async function dispatchBackgroundPush({ broadcastClients = false, targetRole, targetPhone, targetName, targetUid, excludeUid, directTokens, title, body }) {
+    async function dispatchBackgroundPush({ broadcastClients = false, targetRole, targetPhone, targetUid, excludeUid, directTokens, title, body }) {
       const workerUrl = (state.settings.pushWorkerUrl || "").trim();
       if (!workerUrl) return { ok: false, error: "Falta URL del Worker" };
 
       let tokensToSend = directTokens || [];
       if (tokensToSend.length === 0) {
         const np = normPhone(targetPhone);
-        const nn = normName(targetName);
         tokensToSend = state.pushSubs
           .filter((s) => {
             if (excludeUid && s.uid === excludeUid) return false;
             if (broadcastClients) return s.role !== "HOST";
             if (targetRole === "HOST") return s.role === "HOST";
+            // Coincidencia estricta: solo por el número de teléfono asociado o por el uid de la reserva
             const byPhone = np.length >= 6 && normPhone(s.phone) === np;
             const byUid = targetUid && targetUid !== "HOST_MANUAL" && s.uid === targetUid;
-            const byName = nn.length >= 3 && normName(s.name) === nn;
-            return byPhone || byUid || byName;
+            return byPhone || byUid;
           })
           .map((s) => s.token);
       }
 
       const uniqueTokens = [...new Set(tokensToSend.filter(Boolean))];
       if (uniqueTokens.length === 0) {
-        return { ok: false, error: "No hay ningún dispositivo destinatario registrado." };
+        return { ok: false, error: "No hay ningún dispositivo destinatario registrado con ese teléfono." };
       }
 
       try {
@@ -548,8 +543,8 @@
     if (messaging) {
       onMessage(messaging, (payload) => {
         if (!state.pushUserEnabled) return;
-        const title = payload.notification?.title || "Patillo's Barber";
-        const body = payload.notification?.body || "Nuevo aviso en tu agenda";
+        const title = payload.notification?.title || payload.data?.title || "Patillo's Barber";
+        const body = payload.notification?.body || payload.data?.body || "Nuevo aviso en tu agenda";
         if (isDuplicateAlert(title, body)) return;
         showToast(title, body, "ok");
         try {
@@ -575,7 +570,7 @@
           const body = `Tu cita en ${state.settings.shopName} es hoy a las ${bk.startTime} (${bk.serviceName}).`;
           showToast(title, body, "ok");
           sendPush(title, body);
-          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetName: bk.clientName, targetUid: bk.authUid, title, body });
+          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, title, body });
         }
       });
     }
@@ -658,7 +653,7 @@
       }
     }
 
-    async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false, originalAuthUid = null }) {
+    async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false, silentMove = false, originalAuthUid = null }) {
       const cleanName = (name || state.clientProfile.name).trim();
       const cleanPhone = (phone || state.clientProfile.phone).trim();
       if (!cleanName || (!isHostManual && normPhone(cleanPhone).length < 6)) {
@@ -716,6 +711,29 @@
             title: `✂️ Nueva cita: ${cleanName}`,
             body: `${formatHumanDate(date)} a las ${time} · ${srv.name}`
           });
+        } else if (!silentMove && np.length >= 6) {
+          // Si el barbero apunta manualmente al cliente indicando su teléfono, notificarle solo a ese número
+          const mTitle = "✂️ Nueva cita agendada para ti";
+          const mBody = `El barbero te ha apuntado el ${formatHumanDate(date)} a las ${time} (${srv.name}).`;
+          await addDoc(getCol("notifications"), {
+            type: "HOST_BOOKED",
+            title: mTitle,
+            message: mBody,
+            slotDate: date,
+            slotTime: time,
+            targetPhone: cleanPhone,
+            targetName: cleanName,
+            targetUid: "",
+            createdByUid: state.uid,
+            dismissed: false,
+            createdAt: new Date().toISOString()
+          });
+          dispatchBackgroundPush({
+            targetPhone: cleanPhone,
+            excludeUid: state.uid,
+            title: mTitle,
+            body: mBody
+          });
         }
 
         state.modal = null;
@@ -741,7 +759,7 @@
           await deleteDoc(getDocRef("slotLocks", `${bk.date}_${minsToTime(startMins + i * 30).replace(":", "-")}`));
         }
 
-        // Si el Host elimina la cita directamente (no un movimiento), avisar al cliente afectado
+        // Si el Host elimina la cita directamente (no un movimiento), avisar solo al cliente con ese número/uid
         if (isHost && !silentMove) {
           const cTitle = "❌ Cita cancelada por la barbería";
           const cBody = `Tu cita del ${formatHumanDate(bk.date)} a las ${bk.startTime} (${bk.serviceName}) ha sido cancelada.`;
@@ -760,7 +778,6 @@
           });
           dispatchBackgroundPush({
             targetPhone: bk.clientPhone,
-            targetName: bk.clientName,
             targetUid: bk.authUid,
             excludeUid: state.uid,
             title: cTitle,
@@ -781,7 +798,6 @@
           });
           dispatchBackgroundPush({
             targetPhone: w.clientPhone,
-            targetName: w.clientName,
             targetUid: w.authUid,
             excludeUid: state.uid,
             title,
@@ -1133,7 +1149,7 @@
                   <input name="name" class="input" placeholder="Nombre del cliente" required />
                 </div>
                 <div class="field-box">
-                  <label style="font-size:11px;color:#a1a1aa;">Teléfono (opcional)</label>
+                  <label style="font-size:11px;color:#a1a1aa;">Teléfono (para notificarle)</label>
                   <input name="phone" type="tel" class="input" placeholder="Ej. 612 345 678" />
                 </div>
               </div>
@@ -1462,6 +1478,7 @@
           name: bk.clientName,
           phone: bk.clientPhone,
           isHostManual: true,
+          silentMove: true,
           originalAuthUid: bk.authUid
         });
         const title = "📅 Cambio de hora en tu cita";
@@ -1481,7 +1498,6 @@
         });
         dispatchBackgroundPush({
           targetPhone: bk.clientPhone,
-          targetName: bk.clientName,
           targetUid: bk.authUid,
           excludeUid: state.uid,
           title,
