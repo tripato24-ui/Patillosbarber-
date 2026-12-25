@@ -328,6 +328,8 @@
       filterDate: "",
       overrideDate: "",
       holidayReason: "",
+      manualBookName: "",
+      manualBookPhone: "",
       manualBookDate: "",
       manualBookServiceId: "srv_corte",
       hideInstallBanner: window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone),
@@ -711,29 +713,33 @@
             title: `✂️ Nueva cita: ${cleanName}`,
             body: `${formatHumanDate(date)} a las ${time} · ${srv.name}`
           });
-        } else if (!silentMove && np.length >= 6) {
-          // Si el barbero apunta manualmente al cliente indicando su teléfono, notificarle solo a ese número
-          const mTitle = "✂️ Nueva cita agendada para ti";
-          const mBody = `El barbero te ha apuntado el ${formatHumanDate(date)} a las ${time} (${srv.name}).`;
-          await addDoc(getCol("notifications"), {
-            type: "HOST_BOOKED",
-            title: mTitle,
-            message: mBody,
-            slotDate: date,
-            slotTime: time,
-            targetPhone: cleanPhone,
-            targetName: cleanName,
-            targetUid: "",
-            createdByUid: state.uid,
-            dismissed: false,
-            createdAt: new Date().toISOString()
-          });
-          dispatchBackgroundPush({
-            targetPhone: cleanPhone,
-            excludeUid: state.uid,
-            title: mTitle,
-            body: mBody
-          });
+        } else if (!silentMove) {
+          state.manualBookName = "";
+          state.manualBookPhone = "";
+          if (np.length >= 6) {
+            // Si el barbero apunta manualmente al cliente indicando su teléfono, notificarle solo a ese número
+            const mTitle = "✂️ Nueva cita agendada para ti";
+            const mBody = `El barbero te ha apuntado el ${formatHumanDate(date)} a las ${time} (${srv.name}).`;
+            await addDoc(getCol("notifications"), {
+              type: "HOST_BOOKED",
+              title: mTitle,
+              message: mBody,
+              slotDate: date,
+              slotTime: time,
+              targetPhone: cleanPhone,
+              targetName: cleanName,
+              targetUid: "",
+              createdByUid: state.uid,
+              dismissed: false,
+              createdAt: new Date().toISOString()
+            });
+            dispatchBackgroundPush({
+              targetPhone: cleanPhone,
+              excludeUid: state.uid,
+              title: mTitle,
+              body: mBody
+            });
+          }
         }
 
         state.modal = null;
@@ -1146,11 +1152,11 @@
               <div class="form-grid-2">
                 <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
-                  <input name="name" class="input" placeholder="Nombre del cliente" required />
+                  <input name="name" class="input" value="${esc(state.manualBookName)}" data-action="manual-name" placeholder="Nombre del cliente" required />
                 </div>
                 <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Teléfono (para notificarle)</label>
-                  <input name="phone" type="tel" class="input" placeholder="Ej. 612 345 678" />
+                  <input name="phone" type="tel" class="input" value="${esc(state.manualBookPhone)}" data-action="manual-phone" placeholder="Ej. 612 345 678" />
                 </div>
               </div>
               <div class="form-grid-2">
@@ -1504,6 +1510,13 @@
           body: message
         });
       }
+    });
+
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.action === "manual-name") { state.manualBookName = el.value; }
+      else if (el.dataset.action === "manual-phone") { state.manualBookPhone = el.value; }
+      else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
     });
 
     document.addEventListener("change", (e) => {
