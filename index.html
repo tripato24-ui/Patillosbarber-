@@ -24,110 +24,113 @@
       --green: #10b981;
       --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.4;
       padding-bottom: 64px;
     }
-    button, input, select { font-family: inherit; color: inherit; min-width: 0; }
+    button, input, select { font-family: inherit; color: inherit; min-width: 0; max-width: 100%; }
     button { cursor: pointer; border: none; background: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 14px; overflow-x: hidden; }
     header {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky; top: 0; z-index: 30; width: 100%;
       background: rgba(15, 17, 21, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
-      max-width: 1080px; margin: 0 auto; padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; max-width: 1080px; margin: 0 auto; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .logo-box {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       display: flex; align-items: center; justify-content: center; color: #ffffff;
       flex-shrink: 0;
     }
-    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title-row h1 { font-size: 16px; font-weight: 700; }
+    .title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .title-row h1 { font-size: 15px; font-weight: 700; word-break: break-word; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600;
       background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25);
+      white-space: nowrap;
     }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
-    .subtitle { font-size: 11px; color: var(--muted); }
+    .subtitle { font-size: 11px; color: var(--muted); word-break: break-word; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .btn-dark {
       background: var(--card); border: 1px solid var(--border);
-      padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
     .btn-dark:hover { border-color: #3f3f46; }
     .btn-push-on {
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #34d399; padding: 8px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 5px;
+      color: #34d399; padding: 7px 9px; border-radius: 11px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
     .btn-push-off {
       background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #f87171; padding: 8px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 5px;
+      color: #f87171; padding: 7px 9px; border-radius: 11px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
     .btn-amber {
       background: var(--amber-dark); color: #ffffff;
-      padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-amber:hover { background: var(--amber); }
     .btn-amber:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-entrar {
       background: #2563eb; color: #ffffff;
-      padding: 7px 14px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 7px 13px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
     }
     .btn-danger {
       background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
     .card {
+      width: 100%; max-width: 100%; overflow: hidden;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 16px;
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
     }
     .step-label {
       display: block; font-size: 11px; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.05em; color: var(--amber); margin-bottom: 2px;
     }
-    .section-title { font-size: 16px; font-weight: 700; }
-    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .section-title { font-size: 15px; font-weight: 700; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
     .srv-btn {
       text-align: left; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between;
+      border-radius: 12px; padding: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .srv-btn.active { background: rgba(37, 99, 235, 0.16); border-color: var(--amber); }
-    .srv-price { font-size: 18px; font-weight: 800; color: #60a5fa; }
-    .main-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .srv-price { font-size: 17px; font-weight: 800; color: #60a5fa; white-space: nowrap; }
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 860px) {
       .main-grid { grid-template-columns: 7fr 5fr; }
     }
     .form-grid-2 {
-      display: grid; grid-template-columns: 1fr; gap: 12px;
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%;
     }
-    @media (min-width: 600px) {
+    @media (min-width: 640px) {
       .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .field-box { min-width: 0; overflow: hidden; }
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .field-box { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
     .cal-nav { display: flex; gap: 6px; }
-    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
     .cal-weekdays div { text-align: center; font-size: 11px; font-weight: 600; color: #71717a; padding: 4px 0; }
     .day-cell {
-      height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px;
+      height: 54px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 2px;
     }
     .day-cell.selected { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); background: rgba(37, 99, 235, 0.14); }
     .day-cell.avail { border-color: rgba(16, 185, 129, 0.35); }
@@ -139,10 +142,10 @@
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
     }
     .day-tag { font-size: 10px; font-weight: 600; }
-    .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .slot-free {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 10px; display: flex; align-items: center; justify-content: space-between;
     }
     .slot-free:hover { border-color: var(--amber); background: rgba(37, 99, 235, 0.14); }
     .slot-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 14px; }
@@ -154,7 +157,7 @@
     .slot-mine { background: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.5); }
     .slot-disabled {
       background: rgba(15, 17, 21, 0.35); border: 1px solid #1e1e22; border-radius: 12px;
-      padding: 11px 12px; display: flex; justify-content: space-between; opacity: 0.45; font-size: 12px;
+      padding: 11px 10px; display: flex; justify-content: space-between; opacity: 0.45; font-size: 12px;
     }
     .wait-btn {
       width: 100%; padding: 5px; border-radius: 8px; background: #27272a;
@@ -164,32 +167,38 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .list-item {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap;
     }
     .shop-card {
       background: #1b1f27; border: 1px solid #2e333f; border-radius: 14px;
-      padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
     }
     .shop-avatar {
-      width: 44px; height: 44px; border-radius: 12px; background: #0f1115; border: 1px solid #2e333f;
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #60a5fa; flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 12px; background: #0f1115; border: 1px solid #2e333f;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #60a5fa; flex-shrink: 0;
     }
     .input {
       display: block; width: 100%; max-width: 100%; min-width: 0; height: 40px;
       background: var(--bg); border: 1px solid #3f3f46; border-radius: 11px;
-      padding: 8px 12px; font-size: 13px; margin-top: 5px; -webkit-appearance: none;
+      padding: 8px 11px; font-size: 13px; margin-top: 5px; -webkit-appearance: none; appearance: none;
+    }
+    input[type="date"].input {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      display: block;
     }
     .input:focus { outline: none; border-color: var(--amber); }
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
       background: var(--card); border: 1px solid #3f3f46; border-radius: 18px;
-      width: 100%; max-width: 430px; padding: 18px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 430px; padding: 16px; max-height: 90vh; overflow-y: auto; overflow-x: hidden;
     }
     .toast-box {
-      position: fixed; bottom: 16px; right: 16px; left: 16px; max-width: 380px; margin-left: auto;
+      position: fixed; bottom: 16px; right: 14px; left: 14px; max-width: 380px; margin-left: auto;
       z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
     }
     .toast {
@@ -198,8 +207,8 @@
     }
     .toast.err { background: #450a0a; border-color: #ef4444; }
     .toast.ok { background: #064e3b; border-color: #10b981; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
-    .tab { padding: 9px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; max-width: 100%; }
+    .tab { padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; flex-shrink: 0; }
     .tab.active { background: var(--amber-dark); color: #ffffff; border-color: var(--amber-dark); }
     .banner-install {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -211,14 +220,14 @@
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .hour-chip {
-      padding: 8px 6px; border-radius: 10px; font-family: monospace; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--border); text-align: center;
+      padding: 8px 4px; border-radius: 10px; font-family: monospace; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); text-align: center; width: 100%;
     }
     .hour-chip.open { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
     .hour-chip.closed { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #f87171; text-decoration: line-through; }
     .welcome-wrap {
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; max-width: 440px; margin: 0 auto; text-align: center;
+      padding: 20px; max-width: 440px; margin: 0 auto; text-align: center;
     }
   </style>
 </head>
@@ -230,8 +239,8 @@
           <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
         </svg>
       </div>
-      <h2 style="font-size:18px;font-weight:700;">Patillo's Barber</h2>
-      <p style="font-size:13px;color:#a1a1aa;margin-top:6px;">Conectando plataforma en tiempo real...</p>
+      <h2 style="font-size:18px;font-weight:700;">Plataforma Barberías</h2>
+      <p style="font-size:13px;color:#a1a1aa;margin-top:6px;">Conectando agenda en tiempo real...</p>
     </div>
   </div>
 
@@ -242,8 +251,8 @@
       try {
         var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Cg transform='translate(116,116) scale(11.6)' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3C/svg%3E";
         var manifest = {
-          name: "Patillo's Barber — Reservas",
-          short_name: "Patillo's",
+          name: "Reservas Barbería",
+          short_name: "Barbería",
           start_url: "./",
           display: "standalone",
           background_color: "#0f1115",
@@ -289,12 +298,14 @@
     const APP_ID = "patillos-barber-live";
     const PROFILE_KEY = "patillos_client_profile_v2";
     const PUSH_PREF_KEY = "patillos_push_enabled_v1";
-    const SESSION_KEY = "patillos_session_mode_v2";
-    const FAVORITES_KEY = "patillos_favorite_shops_v1";
+    const SESSION_KEY = "patillos_session_mode_v3";
+    const FAVORITES_KEY = "patillos_favorite_shops_v2";
+    const PENDING_INVITE_KEY = "patillos_pending_invite_shop_v1";
     const SUPER_HOST_PASS = "Eloncho00";
+    const DEFAULT_WORKER_URL = "https://patillos-push.tripato24.workers.dev";
 
     const DEFAULT_SHOPS = [
-      { id: "patillos_barber", name: "Patillo's Barber", city: "Barbería Principal", pin: "8064" },
+      { id: "patillos_barber", name: "Patillo's Barber", city: "Barbería Oficial", pin: "8064" },
       { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Barbería Oficial", pin: "1234" }
     ];
 
@@ -302,30 +313,47 @@
     const AFTERNOON_SLOTS = ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
     const ALL_SLOTS = [...MORNING_SLOTS, ...AFTERNOON_SLOTS];
 
+    // Capturar enlace de invitación ?barberia=ID si el cliente entra desde el link del barbero
+    const urlInviteShopId = (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramShop = (params.get("barberia") || params.get("shop") || "").trim();
+        if (paramShop) {
+          localStorage.setItem(PENDING_INVITE_KEY, paramShop);
+          return paramShop;
+        }
+        return localStorage.getItem(PENDING_INVITE_KEY) || "";
+      } catch { return ""; }
+    })();
+
     const savedSession = (() => {
       try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
     })();
 
     const state = {
       uid: null,
-      // "WELCOME" | "CLIENT" | "BUSINESS" | "SUPERHOST"
       accountMode: savedSession?.accountMode || "WELCOME",
       activeShopId: savedSession?.activeShopId || null,
-      clientSection: "HUB", // "HUB" (Favoritos/Buscar/Perfil) | "BOOKING" (Dentro de una barbería)
+      clientSection: savedSession?.activeShopId ? "BOOKING" : "HUB",
       hostTab: "BOOKINGS",
       shops: [...DEFAULT_SHOPS],
+      pendingInviteShopId: urlInviteShopId,
       favoriteShopIds: (() => {
         try {
           const f = JSON.parse(localStorage.getItem(FAVORITES_KEY));
-          return Array.isArray(f) ? f : ["patillos_barber"];
-        } catch { return ["patillos_barber"]; }
+          return Array.isArray(f) ? f : [];
+        } catch { return []; }
       })(),
       shopSearchQuery: "",
+      globalPushConfig: {
+        pushWorkerUrl: DEFAULT_WORKER_URL,
+        fcmVapidKey: ""
+      },
       settings: {
         adminPin: "8064",
         extraWeeksUnlocked: 0,
         shopName: "Patillo's Barber",
-        pushWorkerUrl: "https://patillos-push.tripato24.workers.dev",
+        pushWorkerUrl: DEFAULT_WORKER_URL,
         fcmVapidKey: ""
       },
       services: [
@@ -372,8 +400,25 @@
 
     let shopUnsubs = [];
 
-    // Patillo's Barber usa la ruta raíz original para mantener todas sus reservas/ajustes ya creados;
-    // cada nueva barbería (como Sergio Delgado Barber) tiene su propia sub-colección aislada.
+    function sortShopsAlphabetically(list) {
+      return [...list].sort((a, b) =>
+        String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" })
+      );
+    }
+
+    function getShopShareLink(shopId) {
+      const base = window.location.href.split("?")[0].split("#")[0];
+      return `${base}?barberia=${encodeURIComponent(shopId)}`;
+    }
+
+    function getActiveVapidKey() {
+      return (state.globalPushConfig.fcmVapidKey || state.settings.fcmVapidKey || "").trim();
+    }
+
+    function getActiveWorkerUrl() {
+      return (state.globalPushConfig.pushWorkerUrl || state.settings.pushWorkerUrl || DEFAULT_WORKER_URL).trim();
+    }
+
     function getShopCol(colName, shopId = state.activeShopId) {
       if (!shopId || shopId === "patillos_barber") {
         return collection(db, "artifacts", APP_ID, "public", "data", colName);
@@ -390,6 +435,7 @@
 
     const getDirectoryCol = () => collection(db, "artifacts", APP_ID, "public", "data", "barberShopsDirectory");
     const getDirectoryDoc = (shopId) => doc(db, "artifacts", APP_ID, "public", "data", "barberShopsDirectory", shopId);
+    const getGlobalPushDoc = () => doc(db, "artifacts", APP_ID, "public", "data", "globalConfig", "pushSettings");
 
     function persistSession() {
       try {
@@ -402,6 +448,14 @@
 
     function persistFavorites() {
       try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favoriteShopIds)); } catch {}
+    }
+
+    function addFavoriteShopSilent(shopId) {
+      if (!shopId) return;
+      if (!state.favoriteShopIds.includes(shopId)) {
+        state.favoriteShopIds = [...state.favoriteShopIds, shopId];
+        persistFavorites();
+      }
     }
 
     function toggleFavoriteShop(shopId) {
@@ -515,9 +569,9 @@
 
     async function registerDevicePushToken(silent = false) {
       if (!state.pushUserEnabled || !state.uid || !state.activeShopId) return null;
-      const vapidKey = (state.settings.fcmVapidKey || "").trim();
+      const vapidKey = getActiveVapidKey();
       if (!messaging || !vapidKey) {
-        state.lastFcmError = !vapidKey ? "Falta pegar la Clave VAPID en Ajustes y Push" : "Abre desde Pantalla de Inicio";
+        state.lastFcmError = !vapidKey ? "Falta configurar la Clave VAPID en Super Host" : "Abre desde Pantalla de Inicio";
         if (!silent) showToast("Falta configurar VAPID", state.lastFcmError, "err");
         return null;
       }
@@ -537,12 +591,13 @@
           await setDoc(getShopDoc("pushSubscriptions", state.uid), {
             token,
             uid: state.uid,
+            shopId: state.activeShopId,
             name: state.clientProfile.name || "",
             phone: state.clientProfile.phone || "",
             role: isBusinessRole ? "HOST" : "CLIENT",
             updatedAt: new Date().toISOString()
           });
-          if (!silent) showToast("Push conectado", "Dispositivo registrado para avisos con pantalla bloqueada.", "ok");
+          if (!silent) showToast("Push conectado", `Notificaciones activas para ${state.settings.shopName}.`, "ok");
           return token;
         }
       } catch (e) {
@@ -574,7 +629,7 @@
     }
 
     async function dispatchBackgroundPush({ broadcastClients = false, targetRole, targetPhone, targetUid, excludeUid, directTokens, title, body }) {
-      const workerUrl = (state.settings.pushWorkerUrl || "").trim();
+      const workerUrl = getActiveWorkerUrl();
       if (!workerUrl) return { ok: false, error: "Falta URL del Worker" };
 
       let tokensToSend = directTokens || [];
@@ -594,7 +649,7 @@
 
       const uniqueTokens = [...new Set(tokensToSend.filter(Boolean))];
       if (uniqueTokens.length === 0) {
-        return { ok: false, error: "No hay ningún dispositivo destinatario registrado con ese teléfono." };
+        return { ok: false, error: "No hay ningún dispositivo destinatario registrado con ese teléfono en esta barbería." };
       }
 
       try {
@@ -605,7 +660,7 @@
             tokens: uniqueTokens,
             title,
             body,
-            url: window.location.href.split("#")[0]
+            url: state.activeShopId ? getShopShareLink(state.activeShopId) : window.location.href.split("?")[0].split("#")[0]
           })
         });
         return await res.json();
@@ -617,7 +672,7 @@
     if (messaging) {
       onMessage(messaging, (payload) => {
         if (!state.pushUserEnabled) return;
-        const title = payload.notification?.title || payload.data?.title || "Patillo's Barber";
+        const title = payload.notification?.title || payload.data?.title || "Reservas Barbería";
         const body = payload.notification?.body || payload.data?.body || "Nuevo aviso en tu agenda";
         if (isDuplicateAlert(title, body)) return;
         showToast(title, body, "ok");
@@ -666,7 +721,6 @@
       return { minDate, maxDate, totalWeeks, nextUnlock };
     }
 
-    // Cálculo de disponibilidad teniendo en cuenta días sueltos, horas habilitadas extra y horas bloqueadas sueltas
     function getDaySlots(dateStr, now, reqDuration = 30, ignoreBookingId = null) {
       const d = parseDateStr(dateStr);
       const ov = state.overrides[dateStr] || {};
@@ -766,22 +820,28 @@
         adminPin: shopMeta.pin || "8064",
         extraWeeksUnlocked: 0,
         shopName: shopMeta.name,
-        pushWorkerUrl: "https://patillos-push.tripato24.workers.dev",
-        fcmVapidKey: state.settings.fcmVapidKey || ""
+        pushWorkerUrl: getActiveWorkerUrl(),
+        fcmVapidKey: getActiveVapidKey()
       };
 
       if (!state.uid) return;
 
       try {
         const cfgRef = getShopDoc("config", "shopSettings", shopId);
-        if (!(await getDoc(cfgRef)).exists()) {
+        const cfgSnap = await getDoc(cfgRef);
+        if (!cfgSnap.exists()) {
           await setDoc(cfgRef, {
             adminPin: shopMeta.pin || "8064",
             extraWeeksUnlocked: 0,
             shopName: shopMeta.name,
-            pushWorkerUrl: "https://patillos-push.tripato24.workers.dev",
-            fcmVapidKey: state.settings.fcmVapidKey || ""
+            pushWorkerUrl: getActiveWorkerUrl(),
+            fcmVapidKey: getActiveVapidKey()
           });
+        } else if (cfgSnap.data().fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
+          // Migrar clave VAPID existente al nivel global del Super Host automáticamente
+          state.globalPushConfig.fcmVapidKey = cfgSnap.data().fcmVapidKey;
+          state.globalPushConfig.pushWorkerUrl = cfgSnap.data().pushWorkerUrl || DEFAULT_WORKER_URL;
+          await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
         }
         const s1 = getShopDoc("services", "srv_corte", shopId);
         if (!(await getDoc(s1)).exists()) {
@@ -795,7 +855,7 @@
 
       shopUnsubs.push(onSnapshot(getShopDoc("config", "shopSettings", shopId), (snap) => {
         if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
-        if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted" && state.settings.fcmVapidKey) {
+        if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted" && getActiveVapidKey()) {
           registerDevicePushToken(true);
         }
         render();
@@ -991,9 +1051,11 @@
 
     function render() {
       const root = document.getElementById("app");
+      const sortedShops = sortShopsAlphabetically(state.shops);
 
       // 1. PANTALLA INICIAL DE ELECCIÓN: CLIENTE VS NEGOCIO / HOST
       if (state.accountMode === "WELCOME") {
+        const invitedShop = state.pendingInviteShopId ? sortedShops.find((s) => s.id === state.pendingInviteShopId) : null;
         root.innerHTML = `
           <div class="welcome-wrap">
             <div class="logo-box" style="width:68px;height:68px;border-radius:20px;margin-bottom:18px;box-shadow:0 12px 35px rgba(37,99,235,0.35);">
@@ -1002,22 +1064,26 @@
               </svg>
             </div>
             <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">Reservas Barbería</h1>
-            <p class="subtitle" style="font-size:13px;margin-top:6px;margin-bottom:26px;">Elige cómo quieres acceder a la plataforma</p>
+            <p class="subtitle" style="font-size:13px;margin-top:6px;margin-bottom:24px;">
+              ${invitedShop ? `Has recibido el enlace directo de <strong style="color:#60a5fa;">${esc(invitedShop.name)}</strong>` : "Elige cómo quieres acceder a la plataforma"}
+            </p>
 
-            <button class="card" data-action="choose-client" style="width:100%;text-align:left;border-color:rgba(59,130,246,0.45);display:flex;align-items:center;justify-content:space-between;gap:14px;">
+            <button class="card" data-action="choose-client" style="width:100%;text-align:left;border-color:rgba(59,130,246,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <span class="step-label">Acceso Rápido Anónimo</span>
                 <strong style="font-size:17px;">Soy Cliente</strong>
-                <div class="subtitle" style="margin-top:3px;">Busca tu barbería, guárdala en favoritos y reserva tu cita al instante.</div>
+                <div class="subtitle" style="margin-top:3px;">
+                  ${invitedShop ? `Añadirá ${esc(invitedShop.name)} a tus favoritos automáticamente.` : "Busca tu barbería, guárdala en favoritos y reserva tu cita."}
+                </div>
               </div>
               <span class="btn-entrar">Entrar</span>
             </button>
 
-            <button class="card" data-action="open-biz-login" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+            <button class="card" data-action="open-biz-login" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;">
               <div>
                 <span class="step-label" style="color:#a1a1aa;">Administración</span>
                 <strong style="font-size:17px;">Soy Negocio / Host</strong>
-                <div class="subtitle" style="margin-top:3px;">Gestiona tu barbería con tu PIN o accede como Host global.</div>
+                <div class="subtitle" style="margin-top:3px;">Gestiona tu barbería con tu contraseña o entra como Super Host.</div>
               </div>
               <span class="btn-dark">Acceder</span>
             </button>
@@ -1027,7 +1093,7 @@
         return;
       }
 
-      // 2. PANEL SUPER HOST (Eloncho00) PARA CREAR/PERSONALIZAR/ELIMINAR BARBERÍAS Y ENTRAR A TODAS
+      // 2. PANEL SUPER HOST (Eloncho00) PARA CREAR/PERSONALIZAR/ELIMINAR BARBERÍAS Y CONFIGURAR NOTIFICACIONES GLOBALES
       if (state.accountMode === "SUPERHOST" && !state.activeShopId) {
         root.innerHTML = `
           <header>
@@ -1036,10 +1102,10 @@
                 <div class="logo-box">👑</div>
                 <div>
                   <div class="title-row"><h1>Panel Super Host</h1><span class="live-pill"><span class="live-dot"></span>Global</span></div>
-                  <p class="subtitle">Gestión total de barberías registradas</p>
+                  <p class="subtitle">Control total de barberías y notificaciones</p>
                 </div>
               </div>
-              <button class="btn-danger" data-action="logout-account">Salir de cuenta</button>
+              <button class="btn-danger" data-action="logout-account">Salir</button>
             </div>
           </header>
           <div class="container">
@@ -1066,15 +1132,15 @@
             </div>
 
             <div class="card">
-              <h2 class="section-title" style="margin-bottom:6px;">Barberías Registradas (${state.shops.length})</h2>
-              <p class="subtitle" style="margin-bottom:10px;">Pulsa <strong>Gestionar</strong> para entrar a personalizar tarifas, horarios o citas de cualquier barbería.</p>
-              ${state.shops.map((s) => `
+              <h2 class="section-title" style="margin-bottom:6px;">Barberías Registradas (${sortedShops.length})</h2>
+              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o probar las notificaciones de cada una.</p>
+              ${sortedShops.map((s) => `
                 <div class="shop-card">
-                  <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                     <div class="shop-avatar">${esc(getInitials(s.name))}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">${esc(s.city || "Barbería")} · PIN Negocio: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
+                      <div class="subtitle">${esc(s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
                     </div>
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -1085,6 +1151,26 @@
                 </div>
               `).join("")}
             </div>
+
+            <!-- CONFIGURACIÓN GLOBAL DE NOTIFICACIONES PUSH (SOLO SUPER HOST) -->
+            <div class="card" style="border-color:rgba(16,185,129,0.35);">
+              <span class="step-label" style="color:#34d399;">Exclusivo Super Host · Infraestructura Push</span>
+              <h2 class="section-title" style="margin-bottom:6px;">Servidor de Notificaciones Push (Todas las Barberías)</h2>
+              <p class="subtitle" style="margin-bottom:12px;">
+                Esta configuración activa las notificaciones individualizadas en segundo plano para todas las barberías registradas (Patillo's Barber, Sergio Delgado Barber y las que añadas en el futuro).
+              </p>
+              <form data-form="save-global-push" style="display:grid;gap:12px;">
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
+                  <input name="workerUrl" class="input" value="${esc(getActiveWorkerUrl())}" placeholder="https://patillos-push.tripato24.workers.dev" />
+                </div>
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">Clave VAPID de Firebase (Cloud Messaging → Certificados push web)</label>
+                  <input name="vapidKey" class="input" value="${esc(getActiveVapidKey())}" placeholder="Pega aquí tu clave VAPID de Firebase..." />
+                </div>
+                <button type="submit" class="btn-amber">Guardar Configuración Push Global</button>
+              </form>
+            </div>
           </div>
           ${state.modal ? renderModal(null, new Date()) : ""}
         `;
@@ -1094,8 +1180,8 @@
       // 3. HUB DEL CLIENTE (FAVORITOS, BUSCADOR DE BARBERÍAS Y PERFIL / SALIR DE CUENTA)
       if (state.accountMode === "CLIENT" && (state.clientSection === "HUB" || !state.activeShopId)) {
         const q = state.shopSearchQuery.trim().toLowerCase();
-        const favoriteShops = state.shops.filter((s) => state.favoriteShopIds.includes(s.id));
-        const filteredShops = state.shops.filter((s) =>
+        const favoriteShops = sortedShops.filter((s) => state.favoriteShopIds.includes(s.id));
+        const filteredShops = sortedShops.filter((s) =>
           !q || s.name.toLowerCase().includes(q) || (s.city || "").toLowerCase().includes(q)
         );
 
@@ -1135,17 +1221,17 @@
               <span class="step-label">Acceso Directo</span>
               <h2 class="section-title">★ Mis Barberías Favoritas</h2>
               ${favoriteShops.length === 0 ? `
-                <p class="subtitle" style="margin-top:8px;">Aún no tienes ninguna barbería marcada con estrella. Añádela desde el buscador de abajo para entrar con un toque.</p>
+                <p class="subtitle" style="margin-top:8px;">Aún no tienes ninguna barbería en favoritos. Busca tu barbería abajo y pulsa en <strong>☆</strong> o entra desde el enlace que te comparta tu barbero.</p>
               ` : favoriteShops.map((s) => `
                 <div class="shop-card">
-                  <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                     <div class="shop-avatar">${esc(getInitials(s.name))}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
                       <div class="subtitle">${esc(s.city || "Reservas online")}</div>
                     </div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
                     <button data-action="toggle-fav" data-id="${esc(s.id)}" title="Quitar de favoritos" style="font-size:18px;color:#facc15;padding:4px;">★</button>
                     <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
                   </div>
@@ -1157,21 +1243,21 @@
             <div class="card">
               <span class="step-label">Explorar</span>
               <h2 class="section-title">🔍 Buscar mi Barbería</h2>
-              <input class="input" type="search" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Escribe el nombre de la barbería (ej. Patillo, Sergio...)" style="margin-top:10px;margin-bottom:6px;" />
+              <input class="input" type="search" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Escribe el nombre de tu barbería..." style="margin-top:10px;margin-bottom:6px;" />
               ${filteredShops.length === 0 ? `
                 <p class="subtitle" style="padding:10px 0;">No se encontró ninguna barbería con ese nombre.</p>
               ` : filteredShops.map((s) => {
                 const isFav = state.favoriteShopIds.includes(s.id);
                 return `
                   <div class="shop-card">
-                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                       <div class="shop-avatar">${esc(getInitials(s.name))}</div>
                       <div style="min-width:0;">
                         <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
                         <div class="subtitle">${esc(s.city || "Reservas online")}</div>
                       </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
                       <button data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "En favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
                       <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
                     </div>
@@ -1236,7 +1322,7 @@
               ` : state.accountMode === "SUPERHOST" ? `
                 <button class="btn-dark" data-action="back-to-superhost" style="padding:8px 10px;" title="Volver a lista de barberías">← Host</button>
               ` : ""}
-              <div>
+              <div style="min-width:0;">
                 <div class="title-row">
                   <h1>${esc(state.settings.shopName)}</h1>
                   <span class="live-pill"><span class="live-dot"></span>En vivo</span>
@@ -1463,7 +1549,8 @@
     }
 
     function renderHostPanel(now, horizon) {
-      const shareUrl = window.location.href.split("#")[0];
+      const isSuperHost = state.accountMode === "SUPERHOST";
+      const shopInviteLink = getShopShareLink(state.activeShopId);
       const confirmed = state.bookings
         .filter((b) => b.status === "CONFIRMED" && (!state.filterDate || b.date === state.filterDate))
         .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
@@ -1474,9 +1561,9 @@
       let out = `
         <div class="card" style="border-color:rgba(59,130,246,0.4);">
           <div class="row-between">
-            <div>
-              <span class="step-label">${state.accountMode === "SUPERHOST" ? "Super Host · Editando Barbería" : "Panel Negocio"}</span>
-              <h2 class="section-title">${esc(state.settings.shopName)}</h2>
+            <div style="min-width:0;flex:1;">
+              <span class="step-label">${isSuperHost ? "Super Host · Editando Barbería" : "Enlace Directo para tus Clientes"}</span>
+              <div class="subtitle" style="margin-top:3px;word-break:break-all;">${esc(shopInviteLink)}</div>
             </div>
             <button class="btn-amber" data-action="copy-link">Copiar Enlace</button>
           </div>
@@ -1484,8 +1571,8 @@
         <div class="tabs">
           <button class="tab ${state.hostTab === "BOOKINGS" ? "active" : ""}" data-action="host-tab" data-tab="BOOKINGS">Agenda (${confirmed.length})</button>
           <button class="tab ${state.hostTab === "SERVICES" ? "active" : ""}" data-action="host-tab" data-tab="SERVICES">Tarifas (${state.services.length})</button>
-          <button class="tab ${state.hostTab === "CALENDAR" ? "active" : ""}" data-action="host-tab" data-tab="CALENDAR">Calendario y Horas</button>
-          <button class="tab ${state.hostTab === "SETTINGS" ? "active" : ""}" data-action="host-tab" data-tab="SETTINGS">Ajustes y Push</button>
+          <button class="tab ${state.hostTab === "CALENDAR" ? "active" : ""}" data-action="host-tab" data-tab="CALENDAR">Calendario</button>
+          <button class="tab ${state.hostTab === "SETTINGS" ? "active" : ""}" data-action="host-tab" data-tab="SETTINGS">Ajustes</button>
         </div>
       `;
 
@@ -1525,7 +1612,7 @@
               <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Hora libre</label>
                 ${manualFreeSlots.length === 0
-                  ? `<div style="font-size:12px;color:#f87171;margin-top:6px;">No hay horas libres ese día (puedes habilitar horas sueltas en Calendario y Horas).</div>`
+                  ? `<div style="font-size:12px;color:#f87171;margin-top:6px;">No hay horas libres ese día (puedes habilitar horas sueltas en Calendario).</div>`
                   : `<select name="time" class="input" required>${manualFreeSlots.map((s) => `<option value="${s.time}">${s.time}</option>`).join("")}</select>`}
               </div>
               <button type="submit" class="btn-amber" ${manualFreeSlots.length === 0 ? "disabled" : ""}>+ Apuntar Cita Ahora</button>
@@ -1534,14 +1621,14 @@
           <div class="card">
             <div class="row-between" style="margin-bottom:10px;">
               <h3 class="section-title">Citas Confirmadas</h3>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <input type="date" class="input" style="width:auto;min-width:145px;margin:0;" value="${esc(state.filterDate)}" data-action="filter-date" />
+              <div style="display:flex;align-items:center;gap:8px;width:100%;max-width:240px;">
+                <input type="date" class="input" style="margin:0;flex:1;" value="${esc(state.filterDate)}" data-action="filter-date" />
                 ${state.filterDate ? `<button class="btn-dark" data-action="clear-filter">Todas</button>` : ""}
               </div>
             </div>
             ${confirmed.length === 0 ? `<p class="subtitle">No hay citas confirmadas.</p>` : confirmed.map((bk) => `
               <div class="list-item">
-                <div>
+                <div style="min-width:0;flex:1;">
                   <strong style="color:#60a5fa;text-transform:capitalize;">${esc(formatHumanDate(bk.date))} · ${esc(bk.startTime)}</strong>
                   <div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(bk.clientName)} · <a href="tel:${esc(bk.clientPhone)}" style="color:#60a5fa;">${esc(bk.clientPhone)}</a></div>
                   <div class="subtitle">${esc(bk.serviceName)} (${bk.servicePrice} € · ${bk.durationMinutes || 30} min)</div>
@@ -1558,7 +1645,7 @@
             ${waits.length === 0 ? `<p class="subtitle">Nadie en lista de espera.</p>` : waits.map((w) => {
               const clean = normPhone(w.clientPhone);
               const wp = clean.startsWith("34") || clean.length > 9 ? clean : `34${clean}`;
-              const msg = encodeURIComponent(`Hola ${w.clientName}, soy de ${state.settings.shopName}. ¡Se acaba de liberar el turno del ${formatHumanDate(w.date)} a las ${w.startTime}! Resérvalo aquí: ${shareUrl}`);
+              const msg = encodeURIComponent(`Hola ${w.clientName}, soy de ${state.settings.shopName}. ¡Se acaba de liberar el turno del ${formatHumanDate(w.date)} a las ${w.startTime}! Resérvalo aquí: ${shopInviteLink}`);
               return `
                 <div class="list-item">
                   <div style="font-size:12px;">
@@ -1625,14 +1712,14 @@
             <h3 class="section-title">Ventana de Reserva</h3>
             <p class="subtitle" style="margin:6px 0 12px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-amber" data-action="add-week">+1 semana extra (notifica clientes)</button>
+              <button class="btn-amber" data-action="add-week">+1 semana extra</button>
               ${(state.settings.extraWeeksUnlocked || 0) > 0 ? `<button class="btn-dark" data-action="sub-week">-1 semana</button>` : ""}
             </div>
           </div>
 
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos y Control por Horas</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Elige una fecha para abrir/cerrar el día completo o pulsar sobre horas concretas para habilitarlas o quitarlas.</p>
+            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos y Horas</h3>
+            <p class="subtitle" style="margin-bottom:12px;">Elige fecha para abrir/cerrar el día o pulsa sobre horas concretas para habilitarlas o quitarlas.</p>
             <div class="form-grid-2" style="margin-bottom:12px;">
               <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Fecha</label>
@@ -1644,15 +1731,15 @@
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-              <button class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);" data-action="ov-open">Habilitar día completo</button>
-              <button class="btn-danger" data-action="ov-close">Bloquear día completo</button>
-              ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar horario normal</button>` : ""}
+              <button class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);" data-action="ov-open">Habilitar día</button>
+              <button class="btn-danger" data-action="ov-close">Bloquear día</button>
+              ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar normal</button>` : ""}
             </div>
 
             <div style="border-top:1px solid var(--border);padding-top:14px;">
-              <span class="step-label">Horario detallado del ${esc(formatHumanDate(state.overrideDate))}</span>
-              <p class="subtitle" style="margin-bottom:10px;">Toca cualquier hora en <strong style="color:#34d399;">verde</strong> para quitarla, o en <strong style="color:#f87171;">rojo</strong> para habilitarla.</p>
-              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+              <span class="step-label">Horario del ${esc(formatHumanDate(state.overrideDate))}</span>
+              <p class="subtitle" style="margin-bottom:10px;">Toca una hora en <strong style="color:#34d399;">verde</strong> para quitarla, o en <strong style="color:#f87171;">rojo</strong> para habilitarla.</p>
+              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
                 ${ALL_SLOTS.map((t, idx) => {
                   const open = isSlotCurrentlyOpen(t, idx);
                   return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-hour" data-time="${t}" data-open="${open ? "1" : "0"}">${t}</button>`;
@@ -1663,31 +1750,26 @@
         `;
       } else if (state.hostTab === "SETTINGS") {
         out += `
-          <div class="card" style="border-color:rgba(59,130,246,0.35);">
-            <span class="step-label">Cloudflare Worker + FCM (100% Gratis)</span>
-            <h3 class="section-title" style="margin-bottom:6px;">Notificaciones Push en Segundo Plano</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Dispositivos registrados en esta barbería: <strong>${state.pushSubs.length}</strong> ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}</p>
-            <form data-form="save-push-cfg" style="display:grid;gap:12px;">
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">URL de tu Worker de Cloudflare</label>
-                <input name="workerUrl" class="input" value="${esc(state.settings.pushWorkerUrl || "https://patillos-push.tripato24.workers.dev")}" placeholder="https://patillos-push.tripato24.workers.dev" />
-              </div>
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Clave VAPID de Firebase (Cloud Messaging → Certificados push web)</label>
-                <input name="vapidKey" class="input" value="${esc(state.settings.fcmVapidKey || "")}" placeholder="Pega aquí tu clave VAPID de Firebase..." />
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn-amber">Guardar Configuración Push</button>
-                <button type="button" class="btn-dark" data-action="test-push">Probar Push (5s para bloquear)</button>
-              </div>
-            </form>
-          </div>
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:10px;">Contraseña / PIN de ${esc(state.settings.shopName)}</h3>
-            <form data-form="save-pin" style="display:flex;gap:8px;align-items:center;">
-              <input name="pin" class="input" style="max-width:160px;margin:0;" value="${esc(state.settings.adminPin || "8064")}" maxlength="12" required />
+            <h3 class="section-title" style="margin-bottom:6px;">Contraseña / PIN del Negocio</h3>
+            <p class="subtitle" style="margin-bottom:12px;">Esta es la contraseña con la que entra ${esc(state.settings.shopName)} a su panel.</p>
+            <form data-form="save-pin" style="display:grid;gap:10px;">
+              <div class="field-box">
+                <input name="pin" class="input" value="${esc(state.settings.adminPin || "8064")}" maxlength="12" required />
+              </div>
               <button type="submit" class="btn-amber">Guardar Contraseña</button>
             </form>
+          </div>
+
+          <div class="card" style="border-color:rgba(16,185,129,0.35);">
+            <span class="step-label" style="color:#34d399;">Notificaciones en Segundo Plano</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Estado Push de ${esc(state.settings.shopName)}</h3>
+            <p class="subtitle" style="margin-bottom:12px;">
+              Dispositivos vinculados a esta barbería: <strong>${state.pushSubs.length}</strong><br>
+              Servidor Push: <strong>${getActiveVapidKey() ? "Activo y configurado por Super Host ✓" : "Pendiente de configurar por Super Host"}</strong>
+              ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}
+            </p>
+            <button type="button" class="btn-dark" style="width:100%;" data-action="test-push">Probar Push en este dispositivo (5s)</button>
           </div>
         `;
       }
@@ -1696,6 +1778,7 @@
 
     function renderModal(selectedSrv, now) {
       const m = state.modal;
+      const sortedShops = sortShopsAlphabetically(state.shops);
       let inner = "";
       if (m.type === "BOOK" || m.type === "WAITLIST") {
         inner = `
@@ -1737,12 +1820,13 @@
       } else if (m.type === "BIZ_LOGIN") {
         inner = `
           <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Acceso Negocio / Host</h3><button data-action="close-modal">✕</button></div>
-          <p class="subtitle" style="margin-bottom:12px;">Selecciona tu barbería e introduce su contraseña, o entra directamente con la contraseña de Host global.</p>
+          <p class="subtitle" style="margin-bottom:12px;">Selecciona tu barbería e introduce su contraseña, o escribe directamente la contraseña de Super Host.</p>
           <form data-form="check-biz-login" style="display:grid;gap:12px;">
             <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Barbería (opcional si entras como Host global)</label>
+              <label style="font-size:11px;color:#a1a1aa;">Seleccionar Barbería</label>
               <select name="shopId" class="input">
-                ${state.shops.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
+                <option value="">-- Selecciona una barbería (o usa contraseña Host) --</option>
+                ${sortedShops.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
               </select>
             </div>
             <div class="field-box">
@@ -1818,9 +1902,19 @@
 
       if (act === "choose-client") {
         state.accountMode = "CLIENT";
-        state.clientSection = "HUB";
-        state.activeShopId = null;
-        persistSession();
+        const inviteId = state.pendingInviteShopId;
+        if (inviteId && state.shops.some((s) => s.id === inviteId)) {
+          addFavoriteShopSilent(inviteId);
+          state.pendingInviteShopId = "";
+          try { localStorage.removeItem(PENDING_INVITE_KEY); } catch {}
+          state.clientSection = "BOOKING";
+          await subscribeToShop(inviteId);
+          showToast("Añadida a favoritos ★", `${state.settings.shopName} se ha guardado en tu acceso directo.`, "ok");
+        } else {
+          state.clientSection = "HUB";
+          state.activeShopId = null;
+          persistSession();
+        }
         render();
       } else if (act === "open-biz-login") {
         state.modal = { type: "BIZ_LOGIN" };
@@ -1889,7 +1983,7 @@
           const res = await dispatchBackgroundPush({
             directTokens: [tok],
             title: `✂️ Prueba Push · ${state.settings.shopName}`,
-            body: "¡Tu dispositivo recibe notificaciones correctamente con pantalla bloqueada!"
+            body: "¡Notificaciones individualizadas funcionando correctamente!"
           });
           if (!res || !res.ok || !res.sent) {
             showToast("Error del Worker", JSON.stringify(res), "err");
@@ -1922,9 +2016,9 @@
       else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
       else if (act === "clear-filter") { state.filterDate = ""; render(); }
       else if (act === "copy-link") {
-        const u = window.location.href.split("#")[0];
+        const u = getShopShareLink(state.activeShopId);
         if (navigator.share) { try { await navigator.share({ title: state.settings.shopName, url: u }); return; } catch {} }
-        try { await navigator.clipboard.writeText(u); showToast("Enlace copiado", "Compártelo por WhatsApp o Instagram.", "ok"); } catch {}
+        try { await navigator.clipboard.writeText(u); showToast("Enlace directo copiado", `Quien abra este enlace tendrá ${state.settings.shopName} en favoritos.`, "ok"); } catch {}
       } else if (act === "del-srv") { await deleteDoc(getShopDoc("services", btn.dataset.id)); showToast("Tarifa eliminada", "Servicio borrado."); }
       else if (act === "add-week") {
         const nextExtra = (state.settings.extraWeeksUnlocked || 0) + 1;
@@ -2033,7 +2127,7 @@
         showToast("Perfil guardado", "Tus datos están sincronizados.", "ok");
       } else if (kind === "check-biz-login") {
         const pass = String(fd.get("pin") || "").trim();
-        const chosenShopId = String(fd.get("shopId") || "patillos_barber");
+        const chosenShopId = String(fd.get("shopId") || "").trim();
         if (pass === SUPER_HOST_PASS) {
           state.accountMode = "SUPERHOST";
           state.activeShopId = null;
@@ -2041,6 +2135,10 @@
           persistSession();
           render();
           showToast("Bienvenido Super Host", "Tienes acceso global a todas las barberías.", "ok");
+          return;
+        }
+        if (!chosenShopId) {
+          showToast("Selecciona una barbería", "Elige tu barbería en el desplegable o escribe la contraseña de Super Host.", "err");
           return;
         }
         const shopObj = state.shops.find((s) => s.id === chosenShopId);
@@ -2070,11 +2168,11 @@
         await setDoc(getDirectoryDoc(slug), { name, city, pin, createdAt: new Date().toISOString() });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
           adminPin: pin, extraWeeksUnlocked: 0, shopName: name,
-          pushWorkerUrl: "https://patillos-push.tripato24.workers.dev", fcmVapidKey: ""
+          pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
         });
         await setDoc(getShopDoc("services", "srv_corte", slug), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
         form.reset();
-        showToast("Barbería creada", `"${name}" ya está disponible para clientes y negocio.`, "ok");
+        showToast("Barbería creada", `"${name}" ya está disponible con sus notificaciones listas.`, "ok");
       } else if (kind === "update-shop") {
         const sid = form.dataset.id;
         const name = String(fd.get("name") || "").trim();
@@ -2085,6 +2183,16 @@
         state.modal = null;
         render();
         showToast("Barbería actualizada", name, "ok");
+      } else if (kind === "save-global-push") {
+        const workerUrl = String(fd.get("workerUrl") || "").trim();
+        const vapidKey = String(fd.get("vapidKey") || "").trim();
+        state.globalPushConfig = { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey };
+        await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
+        // Propagar automáticamente a todas las barberías registradas
+        for (const s of state.shops) {
+          await setDoc(getShopDoc("config", "shopSettings", s.id), { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey }, { merge: true });
+        }
+        showToast("Push Global Guardado", "Todas las barberías tienen ya sus notificaciones activas.", "ok");
       } else if (kind === "new-srv") {
         const dur = Math.max(5, Number(fd.get("dur")) || 30);
         await addDoc(getShopCol("services"), {
@@ -2095,12 +2203,6 @@
           order: state.services.length + 1
         });
         showToast("Tarifa creada", `${fd.get("name")} (${dur} min)`, "ok");
-      } else if (kind === "save-push-cfg") {
-        await setDoc(getShopDoc("config", "shopSettings"), {
-          pushWorkerUrl: String(fd.get("workerUrl") || "").trim(),
-          fcmVapidKey: String(fd.get("vapidKey") || "").trim()
-        }, { merge: true });
-        showToast("Configuración Push guardada", "Ya puedes encender el botón Push en tus dispositivos.", "ok");
       } else if (kind === "save-pin") {
         const p = String(fd.get("pin")).trim();
         if (p.length >= 4 && state.activeShopId) {
@@ -2123,7 +2225,6 @@
       if (!u) return;
       state.uid = u.uid;
 
-      // Garantizar que las dos barberías base existen en el directorio compartido
       try {
         for (const baseShop of DEFAULT_SHOPS) {
           const dRef = getDirectoryDoc(baseShop.id);
@@ -2131,11 +2232,43 @@
             await setDoc(dRef, { name: baseShop.name, city: baseShop.city, pin: baseShop.pin, createdAt: new Date().toISOString() });
           }
         }
+        // Sincronizar configuración Push global (creada por el Super Host) para todas las barberías
+        const gPushSnap = await getDoc(getGlobalPushDoc());
+        if (gPushSnap.exists()) {
+          state.globalPushConfig = { ...state.globalPushConfig, ...gPushSnap.data() };
+        } else {
+          // Si ya existía en Patillo's Barber, promoverla a global automáticamente
+          const patCfg = await getDoc(getShopDoc("config", "shopSettings", "patillos_barber"));
+          if (patCfg.exists() && patCfg.data().fcmVapidKey) {
+            state.globalPushConfig = {
+              pushWorkerUrl: patCfg.data().pushWorkerUrl || DEFAULT_WORKER_URL,
+              fcmVapidKey: patCfg.data().fcmVapidKey
+            };
+            await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
+          }
+        }
       } catch (e) { console.error(e); }
 
-      onSnapshot(getDirectoryCol(), (snap) => {
+      onSnapshot(getGlobalPushDoc(), (snap) => {
+        if (snap.exists()) {
+          state.globalPushConfig = { ...state.globalPushConfig, ...snap.data() };
+          render();
+        }
+      });
+
+      onSnapshot(getDirectoryCol(), async (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (list.length > 0) state.shops = list;
+
+        // Si el cliente entró con enlace directo (?barberia=ID) y ya había elegido "Soy Cliente", añadir a favoritos y entrar
+        if (state.accountMode === "CLIENT" && state.pendingInviteShopId && state.shops.some((s) => s.id === state.pendingInviteShopId)) {
+          const invId = state.pendingInviteShopId;
+          state.pendingInviteShopId = "";
+          try { localStorage.removeItem(PENDING_INVITE_KEY); } catch {}
+          addFavoriteShopSilent(invId);
+          state.clientSection = "BOOKING";
+          await subscribeToShop(invId);
+        }
         render();
       });
 
