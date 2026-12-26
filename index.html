@@ -281,7 +281,7 @@
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, collection, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { getMessaging, getToken, deleteToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDiuiCQf1_nPNf1Il7MMOAVME3XqrAkhEc",
@@ -301,7 +301,7 @@
 
     const APP_ID = "patillos-barber-live";
     const PROFILE_KEY = "patillos_client_profile_v2";
-    const PUSH_PREF_KEY = "patillos_push_enabled_v1";
+    const PUSH_SHOPS_KEY = "patillos_push_shops_map_v1";
     const SESSION_KEY = "patillos_session_mode_v3";
     const FAVORITES_KEY = "patillos_favorite_shops_v2";
     const PENDING_INVITE_KEY = "patillos_pending_invite_shop_v1";
@@ -369,12 +369,11 @@
       overrides: {},
       notifications: [],
       pushSubs: [],
-      pushUserEnabled: (() => {
+      pushEnabledByShop: (() => {
         try {
-          const saved = localStorage.getItem(PUSH_PREF_KEY);
-          if (saved !== null) return saved === "1";
-          return "Notification" in window && Notification.permission === "granted";
-        } catch { return false; }
+          const parsed = JSON.parse(localStorage.getItem(PUSH_SHOPS_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch { return {}; }
       })(),
       lastFcmToken: "",
       lastFcmError: "",
@@ -562,9 +561,15 @@
       render();
     }
 
-    function setPushPref(enabled) {
-      state.pushUserEnabled = enabled;
-      try { localStorage.setItem(PUSH_PREF_KEY, enabled ? "1" : "0"); } catch {}
+    function isShopPushEnabled(shopId = state.activeShopId) {
+      if (!shopId) return false;
+      return Boolean(state.pushEnabledByShop[shopId]);
+    }
+
+    function setShopPushPref(shopId, enabled) {
+      if (!shopId) return;
+      state.pushEnabledByShop = { ...state.pushEnabledByShop, [shopId]: Boolean(enabled) };
+      try { localStorage.setItem(PUSH_SHOPS_KEY, JSON.stringify(state.pushEnabledByShop)); } catch {}
     }
 
     function markBookingReminded(id) {
@@ -650,7 +655,7 @@
     }
 
     function sendPush(title, body) {
-      if (!state.pushUserEnabled) return;
+      if (!isShopPushEnabled(state.activeShopId)) return;
       if (isDuplicateAlert(title, body)) return;
       try {
         if ("Notification" in window && Notification.permission === "granted") {
@@ -659,8 +664,8 @@
       } catch {}
     }
 
-    async function registerDevicePushToken(silent = false) {
-      if (!state.pushUserEnabled || !state.uid || !state.activeShopId) return null;
+    async function registerDevicePushToken(silent = false, targetShopId = state.activeShopId) {
+      if (!targetShopId || !isShopPushEnabled(targetShopId) || !state.uid) return null;
       const vapidKey = getActiveVapidKey();
       if (!messaging || !vapidKey) {
         state.lastFcmError = !vapidKey ? "Falta configurar la Clave VAPID en Super Host" : "Abre desde Pantalla de Inicio";
@@ -674,22 +679,25 @@
         if (token) {
           state.lastFcmToken = token;
           state.lastFcmError = "";
-          for (const sub of state.pushSubs) {
-            if (sub.id !== state.uid && (sub.uid === state.uid || sub.token === token)) {
-              try { await deleteDoc(getShopDoc("pushSubscriptions", sub.id)); } catch {}
+          if (targetShopId === state.activeShopId) {
+            for (const sub of state.pushSubs) {
+              if (sub.id !== state.uid && (sub.uid === state.uid || sub.token === token)) {
+                try { await deleteDoc(getShopDoc("pushSubscriptions", sub.id, targetShopId)); } catch {}
+              }
             }
           }
           const isBusinessRole = state.accountMode === "BUSINESS" || state.accountMode === "SUPERHOST";
-          await setDoc(getShopDoc("pushSubscriptions", state.uid), {
+          const shopMeta = state.shops.find((s) => s.id === targetShopId);
+          await setDoc(getShopDoc("pushSubscriptions", state.uid, targetShopId), {
             token,
             uid: state.uid,
-            shopId: state.activeShopId,
+            shopId: targetShopId,
             name: state.clientProfile.name || "",
             phone: state.clientProfile.phone || "",
             role: isBusinessRole ? "HOST" : "CLIENT",
             updatedAt: new Date().toISOString()
           });
-          if (!silent) showToast("Push conectado", `Notificaciones activas para ${state.settings.shopName}.`, "ok");
+          if (!silent) showToast("Push conectado", `Notificaciones activadas solo para ${shopMeta?.name || state.settings.shopName}.`, "ok");
           return token;
         }
       } catch (e) {
@@ -699,24 +707,23 @@
       return null;
     }
 
-    async function disableDevicePushToken() {
-      setPushPref(false);
-      const oldToken = state.lastFcmToken;
-      state.lastFcmToken = "";
+    async function disableDevicePushToken(targetShopId = state.activeShopId) {
+      if (!targetShopId) return;
+      setShopPushPref(targetShopId, false);
+      const shopMeta = state.shops.find((s) => s.id === targetShopId);
       try {
-        if (state.uid && state.activeShopId) {
-          await deleteDoc(getShopDoc("pushSubscriptions", state.uid));
-          for (const s of state.pushSubs) {
-            if (s.uid === state.uid || (oldToken && s.token === oldToken)) {
-              await deleteDoc(getShopDoc("pushSubscriptions", s.id));
+        if (state.uid) {
+          await deleteDoc(getShopDoc("pushSubscriptions", state.uid, targetShopId));
+          if (targetShopId === state.activeShopId) {
+            for (const s of state.pushSubs) {
+              if (s.uid === state.uid || (state.lastFcmToken && s.token === state.lastFcmToken)) {
+                await deleteDoc(getShopDoc("pushSubscriptions", s.id, targetShopId));
+              }
             }
           }
         }
-        if (messaging) {
-          try { await deleteToken(messaging); } catch {}
-        }
       } catch {}
-      showToast("Notificaciones apagadas", "Ya no recibirás avisos Push en este dispositivo.", "err");
+      showToast("Notificaciones apagadas", `Ya no recibirás avisos Push de ${shopMeta?.name || "esta barbería"}.`, "err");
       render();
     }
 
@@ -741,7 +748,7 @@
 
       const uniqueTokens = [...new Set(tokensToSend.filter(Boolean))];
       if (uniqueTokens.length === 0) {
-        return { ok: false, error: "No hay ningún dispositivo destinatario registrado con ese teléfono en esta barbería." };
+        return { ok: false, error: "No hay ningún dispositivo destinatario con Push activado en esta barbería." };
       }
 
       try {
@@ -763,7 +770,17 @@
 
     if (messaging) {
       onMessage(messaging, (payload) => {
-        if (!state.pushUserEnabled) return;
+        const urlFromPayload = payload.data?.url || "";
+        let payloadShopId = "";
+        try {
+          if (urlFromPayload) {
+            const u = new URL(urlFromPayload);
+            payloadShopId = u.searchParams.get("barberia") || u.searchParams.get("shop") || "";
+          }
+        } catch {}
+        const checkShopId = payloadShopId || state.activeShopId;
+        if (checkShopId && !isShopPushEnabled(checkShopId)) return;
+
         const title = payload.notification?.title || payload.data?.title || "Reservas Barbería";
         const body = payload.notification?.body || payload.data?.body || "Nuevo aviso en tu agenda";
         if (isDuplicateAlert(title, body)) return;
@@ -777,7 +794,7 @@
     }
 
     function checkUpcomingReminders() {
-      if (!state.uid || state.accountMode !== "CLIENT" || !state.pushUserEnabled || !state.activeShopId) return;
+      if (!state.uid || state.accountMode !== "CLIENT" || !state.activeShopId || !isShopPushEnabled(state.activeShopId)) return;
       const now = Date.now();
       const np = normPhone(state.clientProfile.phone);
       state.bookings.forEach((bk) => {
@@ -891,8 +908,12 @@
     function saveProfile(name, phone) {
       state.clientProfile = { name: name.trim(), phone: phone.trim() };
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.clientProfile)); } catch {}
-      if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted" && state.activeShopId) {
-        registerDevicePushToken(true);
+      if ("Notification" in window && Notification.permission === "granted") {
+        Object.keys(state.pushEnabledByShop).forEach((sid) => {
+          if (state.pushEnabledByShop[sid]) {
+            registerDevicePushToken(true, sid);
+          }
+        });
       }
     }
 
@@ -953,8 +974,8 @@
 
       shopUnsubs.push(onSnapshot(getShopDoc("config", "shopSettings", shopId), (snap) => {
         if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
-        if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted" && getActiveVapidKey()) {
-          registerDevicePushToken(true);
+        if (isShopPushEnabled(shopId) && "Notification" in window && Notification.permission === "granted" && getActiveVapidKey()) {
+          registerDevicePushToken(true, shopId);
         }
         render();
       }));
@@ -989,6 +1010,10 @@
 
       shopUnsubs.push(onSnapshot(getShopCol("pushSubscriptions", shopId), (snap) => {
         state.pushSubs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const hasCloudSub = Boolean(state.uid && state.pushSubs.some((s) => s.uid === state.uid));
+        if (hasCloudSub && !isShopPushEnabled(shopId)) {
+          setShopPushPref(shopId, true);
+        }
         render();
       }));
 
@@ -1387,7 +1412,7 @@
       const dayStatus = getDayStatus(state.selectedDateStr, now);
       const daySlots = getDaySlots(state.selectedDateStr, now, selectedSrv?.durationMinutes || 30);
       const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
-      const isPushActive = state.pushUserEnabled && notifPerm === "granted";
+      const isPushActive = isShopPushEnabled(state.activeShopId) && notifPerm === "granted";
       const isCurrentFav = state.favoriteShopIds.includes(state.activeShopId);
 
       let html = `
@@ -1409,7 +1434,7 @@
               </div>
             </div>
             <div class="header-actions">
-              <button class="${isPushActive ? "btn-push-on" : "btn-push-off"}" data-action="toggle-push">
+              <button class="${isPushActive ? "btn-push-on" : "btn-push-off"}" data-action="toggle-push" title="Activar o desactivar notificaciones solo para ${esc(state.settings.shopName)}">
                 ${isPushActive ? "🔔 Push ON" : "🔕 Push OFF"}
               </button>
               ${!isBusinessView ? `
@@ -2066,27 +2091,30 @@
         await deleteDoc(getDirectoryDoc(sid));
         showToast("Barbería eliminada", "Se ha quitado del directorio.");
       } else if (act === "toggle-push") {
+        const sid = state.activeShopId;
+        if (!sid) return;
         if (!("Notification" in window)) {
           showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.", "err");
           return;
         }
-        const currentlyOn = state.pushUserEnabled && Notification.permission === "granted";
+        const currentlyOn = isShopPushEnabled(sid) && Notification.permission === "granted";
         if (currentlyOn) {
-          await disableDevicePushToken();
+          await disableDevicePushToken(sid);
         } else {
           const p = await Notification.requestPermission();
           if (p === "granted") {
-            setPushPref(true);
-            await registerDevicePushToken(false);
+            setShopPushPref(sid, true);
+            await registerDevicePushToken(false, sid);
           } else {
-            setPushPref(false);
+            setShopPushPref(sid, false);
             showToast("Permiso bloqueado", "Activa las notificaciones en Ajustes de tu móvil/navegador.", "err");
           }
           render();
         }
       } else if (act === "test-push") {
-        setPushPref(true);
-        const tok = await registerDevicePushToken(false);
+        const sid = state.activeShopId;
+        setShopPushPref(sid, true);
+        const tok = await registerDevicePushToken(false, sid);
         if (!tok) { render(); return; }
         showToast("Bloquea el móvil ahora", "Enviando notificación de prueba en 5 segundos...", "ok");
         setTimeout(async () => {
@@ -2279,8 +2307,8 @@
           state.hostTab = "BOOKINGS";
           state.modal = null;
           await subscribeToShop(chosenShopId);
-          if (state.pushUserEnabled && "Notification" in window && Notification.permission === "granted") {
-            registerDevicePushToken(true);
+          if (isShopPushEnabled(chosenShopId) && "Notification" in window && Notification.permission === "granted") {
+            registerDevicePushToken(true, chosenShopId);
           }
           render();
         } else {
