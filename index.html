@@ -63,6 +63,12 @@
       white-space: nowrap;
     }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+    .closed-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);
+      white-space: nowrap;
+    }
     .subtitle { font-size: 11px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     @media (max-width: 640px) {
@@ -106,6 +112,10 @@
     .btn-danger {
       background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
       padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .btn-success {
+      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.38);
+      padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap;
     }
     .card {
       width: 100%; max-width: 100%; overflow: hidden;
@@ -234,6 +244,10 @@
       border: 1px solid var(--amber); border-radius: 14px; padding: 14px; margin-bottom: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
+    .banner-closed {
+      background: linear-gradient(90deg, rgba(239,68,68,0.22), var(--card));
+      border: 1px solid rgba(239,68,68,0.55); border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
     .hour-chip {
       padding: 8px 4px; border-radius: 10px; font-family: monospace; font-size: 12px; font-weight: 700;
       border: 1px solid var(--border); text-align: center; width: 100%;
@@ -325,8 +339,8 @@
     const APP_EMBLEM_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2323272e'/%3E%3Cstop offset='100%25' stop-color='%23121418'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5df9c'/%3E%3Cstop offset='50%25' stop-color='%23c8a156'/%3E%3Cstop offset='100%25' stop-color='%238c6829'/%3E%3C/linearGradient%3E%3ClinearGradient id='steel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='50%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3CclipPath id='poleClip'%3E%3Crect x='228' y='118' width='56' height='276' rx='10'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23bg)'/%3E%3Cg clip-path='url(%23poleClip)'%3E%3Crect x='228' y='118' width='56' height='276' fill='%23f8fafc'/%3E%3Cpath d='M210 155 L300 105 L300 135 L210 185 Z' fill='%23dc2626'/%3E%3Cpath d='M210 215 L300 165 L300 195 L210 245 Z' fill='%232563eb'/%3E%3Cpath d='M210 275 L300 225 L300 255 L210 305 Z' fill='%23dc2626'/%3E%3Cpath d='M210 335 L300 285 L300 315 L210 365 Z' fill='%232563eb'/%3E%3Cpath d='M210 395 L300 345 L300 375 L210 425 Z' fill='%23dc2626'/%3E%3C/g%3E%3Crect x='220' y='98' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Crect x='220' y='390' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Cg transform='rotate(42 295 245)'%3E%3Crect x='255' y='175' width='125' height='42' rx='8' fill='url(%23gold)'/%3E%3Cpath d='M265 215 V242 M278 215 V242 M291 215 V242 M304 215 V242 M317 215 V242 M330 215 V242 M343 215 V242 M356 215 V242 M369 215 V242' stroke='%23c8a156' stroke-width='5' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(-38 256 256)'%3E%3Crect x='204' y='138' width='104' height='236' rx='36' fill='url(%23gold)' stroke='%2318181b' stroke-width='4'/%3E%3Crect x='218' y='152' width='76' height='208' rx='26' fill='%23181a1f'/%3E%3Crect x='212' y='118' width='88' height='24' rx='4' fill='url(%23steel)'/%3E%3Crect x='236' y='195' width='40' height='58' rx='14' fill='url(%23gold)'/%3E%3Crect x='251' y='290' width='10' height='36' rx='5' fill='%23f5df9c'/%3E%3C/g%3E%3Cg transform='rotate(45 256 256)'%3E%3Cpath d='M248 110 L262 110 L260 285 L250 285 Z' fill='url(%23steel)'/%3E%3Cpath d='M240 128 L254 128 L266 285 L254 285 Z' fill='%23e2e8f0'/%3E%3Ccircle cx='256' cy='256' r='6' fill='url(%23gold)'/%3E%3Ccircle cx='236' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3Ccircle cx='278' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3C/g%3E%3Cpath d='M122 252 L127 265 L140 270 L127 275 L122 288 L117 275 L104 270 L117 265 Z' fill='url(%23gold)'/%3E%3Cpath d='M388 268 L393 281 L406 286 L393 291 L388 304 L383 291 L370 286 L383 281 Z' fill='url(%23gold)'/%3E%3C/svg%3E";
 
     const DEFAULT_SHOPS = [
-      { id: "patillos_barber", name: "Patillo's Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "8064", photoUrl: "" },
-      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "1234", photoUrl: "" }
+      { id: "patillos_barber", name: "Patillo's Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "8064", photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "" },
+      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "1234", photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "" }
     ];
 
     const MORNING_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"];
@@ -380,6 +394,10 @@
         address: "",
         contactPhone: "",
         photoUrl: "",
+        suspendedBySuperHost: false,
+        shopClosureMode: "OPEN",
+        shopClosedUntil: "",
+        shopClosureReason: "",
         pushWorkerUrl: DEFAULT_WORKER_URL,
         fcmVapidKey: ""
       },
@@ -412,6 +430,8 @@
       filterDate: "",
       overrideDate: "",
       holidayReason: "",
+      closureUntilInput: "",
+      closureReasonInput: "",
       manualBookName: "",
       manualBookPhone: "",
       manualBookDate: "",
@@ -438,6 +458,41 @@
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .trim();
+    }
+
+    function getClosureState(obj, todayStr = toDateStr(new Date())) {
+      if (!obj) return { isClosed: false };
+      if (obj.suspendedBySuperHost) {
+        return {
+          isClosed: true,
+          type: "SUPERHOST_SUSPENDED",
+          badge: "Suspendida",
+          title: "Barbería temporalmente no disponible",
+          detail: "Las reservas online están desactivadas por administración hasta nuevo aviso."
+        };
+      }
+      if (obj.shopClosureMode === "INDEFINITE") {
+        const reasonTxt = obj.shopClosureReason ? ` (${obj.shopClosureReason})` : "";
+        return {
+          isClosed: true,
+          type: "INDEFINITE",
+          badge: "Cerrada hasta nuevo aviso",
+          title: `Barbería cerrada hasta nuevo aviso${reasonTxt}`,
+          detail: "El barbero ha pausado temporalmente las reservas. Vuelve a comprobarlo pronto."
+        };
+      }
+      if (obj.shopClosureMode === "UNTIL_DATE" && obj.shopClosedUntil && todayStr <= obj.shopClosedUntil) {
+        const reasonTxt = obj.shopClosureReason ? ` (${obj.shopClosureReason})` : "";
+        return {
+          isClosed: true,
+          type: "UNTIL_DATE",
+          untilDate: obj.shopClosedUntil,
+          badge: `Cerrada hasta ${formatHumanDate(obj.shopClosedUntil)}`,
+          title: `Barbería cerrada hasta el ${formatHumanDate(obj.shopClosedUntil)}${reasonTxt}`,
+          detail: `Las reservas volverán a estar disponibles a partir del ${formatHumanDate(toDateStr(addDays(parseDateStr(obj.shopClosedUntil), 1)))}.`
+        };
+      }
+      return { isClosed: false };
     }
 
     function renderShopAvatarContent(shopObj) {
@@ -489,6 +544,7 @@
 
     function renderShopDirectoryCard(s) {
       const isFav = state.favoriteShopIds.includes(s.id);
+      const closure = getClosureState(s);
       const subText = s.address
         ? `📍 ${s.address}${s.city ? ` (${s.city})` : ""}`
         : `📍 ${s.city || "Reservas online"}`;
@@ -499,7 +555,10 @@
             <div style="min-width:0;flex:1;">
               <strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</strong>
               <div class="subtitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(subText)}</div>
-              <button type="button" class="info-pill" data-action="open-shop-info" data-id="${esc(s.id)}">ℹ️ Info</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
+                <button type="button" class="info-pill" style="margin-top:0;" data-action="open-shop-info" data-id="${esc(s.id)}">ℹ️ Info</button>
+                ${closure.isClosed ? `<span class="closed-pill">🔒 ${esc(closure.badge)}</span>` : ""}
+              </div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -564,7 +623,6 @@
 
     function persistSession() {
       try {
-        // Para clientes siempre guardamos el menú principal ("HUB") como pantalla inicial por defecto
         const savedShopForSession = state.accountMode === "BUSINESS" ? state.activeShopId : null;
         localStorage.setItem(SESSION_KEY, JSON.stringify({
           accountMode: state.accountMode,
@@ -669,6 +727,7 @@
       else if (now.getDay() === 0) state.selectedDateStr = toDateStr(addDays(now, 1));
       else state.selectedDateStr = toDateStr(now);
       state.overrideDate = toDateStr(addDays(now, 2));
+      state.closureUntilInput = toDateStr(addDays(now, 7));
       state.manualBookDate = state.selectedDateStr;
     })();
 
@@ -885,6 +944,9 @@
       const needed = Math.max(1, Math.ceil(reqDuration / 30));
 
       const isHourClosedBySchedule = (time, shift) => {
+        if (state.settings.suspendedBySuperHost) return true;
+        if (state.settings.shopClosureMode === "INDEFINITE") return true;
+        if (state.settings.shopClosureMode === "UNTIL_DATE" && state.settings.shopClosedUntil && dateStr <= state.settings.shopClosedUntil) return true;
         if (disabledHours.has(time)) return true;
         if (enabledHours.has(time)) return false;
         if (ov.status === "CLOSED_HOLIDAY") return true;
@@ -923,6 +985,15 @@
       const ov = state.overrides[dateStr] || {};
       const h = getHorizon(now);
       const hasCustomHours = (ov.enabledHours && ov.enabledHours.length > 0);
+      if (state.settings.suspendedBySuperHost) {
+        return { code: "CLOSED", label: "Barbería suspendida", bookable: false };
+      }
+      if (state.settings.shopClosureMode === "INDEFINITE") {
+        return { code: "CLOSED", label: "Cerrada hasta nuevo aviso", bookable: false };
+      }
+      if (state.settings.shopClosureMode === "UNTIL_DATE" && state.settings.shopClosedUntil && dateStr <= state.settings.shopClosedUntil) {
+        return { code: "CLOSED", label: `Cerrada hasta ${formatHumanDate(state.settings.shopClosedUntil)}`, bookable: false };
+      }
       if (d < h.minDate) return { code: "PAST", label: "Fecha pasada", bookable: false };
       if (ov.status === "CLOSED_HOLIDAY" && !hasCustomHours) {
         return { code: "CLOSED", label: ov.reason || "Cerrado / Festivo", bookable: false };
@@ -973,9 +1044,15 @@
         address: shopMeta.address || "",
         contactPhone: shopMeta.contactPhone || "",
         photoUrl: shopMeta.photoUrl || "",
+        suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
+        shopClosureMode: shopMeta.shopClosureMode || "OPEN",
+        shopClosedUntil: shopMeta.shopClosedUntil || "",
+        shopClosureReason: shopMeta.shopClosureReason || "",
         pushWorkerUrl: getActiveWorkerUrl(),
         fcmVapidKey: getActiveVapidKey()
       };
+      state.closureUntilInput = state.settings.shopClosedUntil || toDateStr(addDays(new Date(), 7));
+      state.closureReasonInput = state.settings.shopClosureReason || "";
 
       if (!state.uid) return;
 
@@ -991,6 +1068,10 @@
             address: shopMeta.address || "",
             contactPhone: shopMeta.contactPhone || "",
             photoUrl: shopMeta.photoUrl || "",
+            suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
+            shopClosureMode: shopMeta.shopClosureMode || "OPEN",
+            shopClosedUntil: shopMeta.shopClosedUntil || "",
+            shopClosureReason: shopMeta.shopClosureReason || "",
             pushWorkerUrl: getActiveWorkerUrl(),
             fcmVapidKey: getActiveVapidKey()
           });
@@ -1005,6 +1086,11 @@
           if (data.photoUrl && !shopMeta.photoUrl) syncDir.photoUrl = data.photoUrl;
           if (data.address && !shopMeta.address) syncDir.address = data.address;
           if (data.contactPhone && !shopMeta.contactPhone) syncDir.contactPhone = data.contactPhone;
+          if (data.shopClosureMode && shopMeta.shopClosureMode !== data.shopClosureMode) {
+            syncDir.shopClosureMode = data.shopClosureMode;
+            syncDir.shopClosedUntil = data.shopClosedUntil || "";
+            syncDir.shopClosureReason = data.shopClosureReason || "";
+          }
           if (Object.keys(syncDir).length > 0) {
             await setDoc(getDirectoryDoc(shopId), syncDir, { merge: true });
           }
@@ -1020,7 +1106,11 @@
       } catch (e) { console.error(e); }
 
       shopUnsubs.push(onSnapshot(getShopDoc("config", "shopSettings", shopId), (snap) => {
-        if (snap.exists()) state.settings = { ...state.settings, ...snap.data() };
+        if (snap.exists()) {
+          state.settings = { ...state.settings, ...snap.data() };
+          if (state.settings.shopClosedUntil) state.closureUntilInput = state.settings.shopClosedUntil;
+          if (typeof state.settings.shopClosureReason === "string") state.closureReasonInput = state.settings.shopClosureReason;
+        }
         if (isShopPushEnabled(shopId) && "Notification" in window && Notification.permission === "granted" && getActiveVapidKey()) {
           registerDevicePushToken(true, shopId);
         }
@@ -1071,6 +1161,12 @@
     }
 
     async function confirmBooking({ date, time, serviceId, name, phone, isHostManual = false, silentMove = false, originalAuthUid = null }) {
+      const closure = getClosureState(state.settings, date);
+      if (state.settings.suspendedBySuperHost || (closure.isClosed && !isHostManual)) {
+        showToast("Reservas cerradas", closure.title || "Esta barbería no admite citas actualmente.", "err");
+        return;
+      }
+
       const cleanName = (name || state.clientProfile.name).trim();
       const cleanPhone = (phone || state.clientProfile.phone).trim();
       if (!cleanName || (!isHostManual && normPhone(cleanPhone).length < 6)) {
@@ -1198,6 +1294,11 @@
     }
 
     async function joinWaitlist({ date, time, name, phone }) {
+      const closure = getClosureState(state.settings, date);
+      if (closure.isClosed) {
+        showToast("Reservas cerradas", closure.title, "err");
+        return;
+      }
       const cleanName = (name || state.clientProfile.name).trim();
       const cleanPhone = (phone || state.clientProfile.phone).trim();
       if (!cleanName || normPhone(cleanPhone).length < 6) {
@@ -1217,6 +1318,42 @@
       state.modal = null;
       render();
       showToast("En lista de espera", `Te avisaremos si se libera el ${formatHumanDate(date)} a las ${time}.`, "ok");
+    }
+
+    async function updateShopClosureStatus(shopId, mode, untilDate = "", reason = "") {
+      if (!shopId) return;
+      const cleanReason = String(reason || "").trim();
+      const payload = {
+        shopClosureMode: mode,
+        shopClosedUntil: mode === "UNTIL_DATE" ? untilDate : "",
+        shopClosureReason: mode === "OPEN" ? "" : cleanReason
+      };
+      await setDoc(getDirectoryDoc(shopId), payload, { merge: true });
+      await setDoc(getShopDoc("config", "shopSettings", shopId), payload, { merge: true });
+      if (state.activeShopId === shopId) {
+        state.settings = { ...state.settings, ...payload };
+      }
+      state.shops = state.shops.map((s) => (s.id === shopId ? { ...s, ...payload } : s));
+      render();
+    }
+
+    async function toggleSuperHostSuspend(shopId, shouldSuspend) {
+      if (!shopId) return;
+      const payload = { suspendedBySuperHost: Boolean(shouldSuspend) };
+      await setDoc(getDirectoryDoc(shopId), payload, { merge: true });
+      await setDoc(getShopDoc("config", "shopSettings", shopId), payload, { merge: true });
+      if (state.activeShopId === shopId) {
+        state.settings.suspendedBySuperHost = Boolean(shouldSuspend);
+      }
+      state.shops = state.shops.map((s) => (s.id === shopId ? { ...s, ...payload } : s));
+      render();
+      showToast(
+        shouldSuspend ? "Barbería suspendida" : "Barbería reactivada",
+        shouldSuspend
+          ? "La barbería ha quedado cerrada por administración y no podrá recibir citas hasta que la vuelvas a abrir."
+          : "La barbería vuelve a estar abierta y operativa.",
+        shouldSuspend ? "err" : "ok"
+      );
     }
 
     function render() {
@@ -1273,7 +1410,7 @@
                 <div class="logo-box">👑</div>
                 <div>
                   <div class="title-row"><h1>Panel Super Host</h1><span class="live-pill"><span class="live-dot"></span>Global</span></div>
-                  <p class="subtitle">Control total de barberías y notificaciones</p>
+                  <p class="subtitle">Control total de barberías, suscripciones y notificaciones</p>
                 </div>
               </div>
               <button class="btn-danger" data-action="logout-account">Salir</button>
@@ -1324,23 +1461,31 @@
 
             <div class="card">
               <h2 class="section-title" style="margin-bottom:6px;">Barberías Registradas (${sortedShops.length})</h2>
-              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o información del local.</p>
-              ${sortedShops.map((s) => `
-                <div class="shop-card" style="cursor:default;">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                    <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
-                    <div style="min-width:0;">
-                      <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">📍 ${esc(s.address || s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
+              <p class="subtitle" style="margin-bottom:10px;">Puedes suspender cualquier barbería por impago o mantenimiento: quedará bloqueada y nadie podrá coger citas hasta que vuelvas a abrirla.</p>
+              ${sortedShops.map((s) => {
+                const isSuspended = Boolean(s.suspendedBySuperHost);
+                const closure = getClosureState(s);
+                return `
+                  <div class="shop-card" style="flex-wrap:wrap;${isSuspended ? "border-color:rgba(239,68,68,0.55);background:rgba(127,29,29,0.16);" : ""}">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px;">
+                      <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
+                      <div style="min-width:0;">
+                        <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
+                        <div class="subtitle">📍 ${esc(s.address || s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
+                        ${closure.isClosed ? `<div style="margin-top:4px;"><span class="closed-pill">🔒 ${esc(closure.badge)}</span></div>` : ""}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                      ${isSuspended
+                        ? `<button class="btn-success" data-action="superhost-toggle-suspend" data-id="${esc(s.id)}" data-suspend="0">🔓 Reabrir</button>`
+                        : `<button class="btn-danger" data-action="superhost-toggle-suspend" data-id="${esc(s.id)}" data-suspend="1">🔒 Cerrar / Suspender</button>`}
+                      <button class="btn-entrar" data-action="superhost-enter-shop" data-id="${esc(s.id)}">Gestionar</button>
+                      <button class="btn-dark" data-action="open-edit-shop" data-id="${esc(s.id)}">Editar</button>
+                      ${s.id !== "patillos_barber" ? `<button class="btn-danger" data-action="delete-shop" data-id="${esc(s.id)}">Eliminar</button>` : ""}
                     </div>
                   </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-                    <button class="btn-entrar" data-action="superhost-enter-shop" data-id="${esc(s.id)}">Gestionar</button>
-                    <button class="btn-dark" data-action="open-edit-shop" data-id="${esc(s.id)}">Editar</button>
-                    ${s.id !== "patillos_barber" ? `<button class="btn-danger" data-action="delete-shop" data-id="${esc(s.id)}">Eliminar</button>` : ""}
-                  </div>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>
 
             <div class="card" style="border-color:rgba(16,185,129,0.35);">
@@ -1436,10 +1581,41 @@
 
       // 4. DENTRO DE UNA BARBERÍA CONCRETA (VISTA CLIENTE O VISTA NEGOCIO / SUPERHOST)
       const now = new Date();
+      const todayStr = toDateStr(now);
       const np = normPhone(state.clientProfile.phone);
       const isBusinessView = state.accountMode === "BUSINESS" || state.accountMode === "SUPERHOST";
       const currentShopObj = state.shops.find((s) => s.id === state.activeShopId) || { name: state.settings.shopName, photoUrl: state.settings.photoUrl };
       const currentPhoto = state.settings.photoUrl || currentShopObj.photoUrl || "";
+      const shopClosure = getClosureState(state.settings, todayStr);
+
+      // Si el negocio está suspendido por el Super Host y entra el dueño de negocio (no Super Host), bloquear acceso
+      if (state.accountMode === "BUSINESS" && state.settings.suspendedBySuperHost) {
+        root.innerHTML = `
+          <header>
+            <div class="header-inner">
+              <div class="brand">
+                ${currentPhoto ? `<div class="logo-box" style="width:36px;height:36px;"><img src="${esc(currentPhoto)}" alt="${esc(state.settings.shopName)}" /></div>` : ""}
+                <div>
+                  <div class="title-row"><h1>${esc(state.settings.shopName)}</h1><span class="closed-pill">Suspendida</span></div>
+                  <p class="subtitle">Panel bloqueado por administración</p>
+                </div>
+              </div>
+              <button class="btn-danger" data-action="logout-account">Salir</button>
+            </div>
+          </header>
+          <div class="container">
+            <div class="banner-closed" style="text-align:center;padding:28px 18px;">
+              <div style="font-size:34px;margin-bottom:8px;">🔒</div>
+              <h2 style="font-size:18px;font-weight:800;color:#fca5a5;">Cuenta de Barbería Suspendida</h2>
+              <p class="subtitle" style="font-size:13px;margin-top:8px;max-width:420px;margin-left:auto;margin-right:auto;color:#e4e4e7;">
+                El acceso de gestión y las reservas online de <strong>${esc(state.settings.shopName)}</strong> han sido cerrados temporalmente por el administrador de la plataforma. Contacta con soporte para reactivar el servicio.
+              </p>
+              <button class="btn-dark" data-action="logout-account" style="margin-top:16px;">Volver al inicio</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
       const myBookings = state.bookings
         .filter((b) => b.status === "CONFIRMED" && ((np.length >= 6 && normPhone(b.clientPhone) === np) || b.authUid === state.uid))
@@ -1453,7 +1629,7 @@
         (n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid)
       );
 
-      const releasedAlert = myNotifs.find(
+      const releasedAlert = !shopClosure.isClosed && myNotifs.find(
         (n) => n.type === "WAITLIST_OPENED" && !n.dismissed && getDaySlots(n.slotDate, now, 30).some((s) => s.time === n.slotTime && s.status === "AVAILABLE")
       );
 
@@ -1479,7 +1655,9 @@
               <div style="min-width:0;">
                 <div class="title-row">
                   <h1>${esc(state.settings.shopName)}</h1>
-                  <span class="live-pill"><span class="live-dot"></span>En vivo</span>
+                  ${shopClosure.isClosed
+                    ? `<span class="closed-pill">🔒 ${esc(shopClosure.badge)}</span>`
+                    : `<span class="live-pill"><span class="live-dot"></span>En vivo</span>`}
                 </div>
                 <p class="subtitle">Reservas online · Lunes a Viernes</p>
               </div>
@@ -1503,7 +1681,20 @@
       `;
 
       if (!isBusinessView) {
-        if (releasedAlert) {
+        if (shopClosure.isClosed) {
+          html += `
+            <div class="banner-closed">
+              <div style="display:flex;align-items:flex-start;gap:12px;">
+                <div style="font-size:24px;line-height:1;">🔒</div>
+                <div>
+                  <span class="step-label" style="color:#f87171;">Aviso Importante</span>
+                  <strong style="font-size:15px;display:block;color:#fecaca;">${esc(shopClosure.title)}</strong>
+                  <p class="subtitle" style="margin-top:4px;color:#e4e4e7;">${esc(shopClosure.detail)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (releasedAlert) {
           html += `
             <div class="banner-alert">
               <div>
@@ -1562,108 +1753,110 @@
           html += `</div>`;
         }
 
-        html += `
-          <div class="card">
-            <div class="row-between">
-              <div>
-                <span class="step-label">Paso 1 · Elige tu tarifa</span>
-                <h2 class="section-title">Servicios de Barbería</h2>
+        // Si está cerrada de forma indefinida o suspendida por Super Host, ocultamos los pasos de reserva
+        if (!state.settings.suspendedBySuperHost && state.settings.shopClosureMode !== "INDEFINITE") {
+          html += `
+            <div class="card">
+              <div class="row-between">
+                <div>
+                  <span class="step-label">Paso 1 · Elige tu tarifa</span>
+                  <h2 class="section-title">Servicios de Barbería</h2>
+                </div>
+                <span class="subtitle">Abierto hasta <strong>${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></span>
               </div>
-              <span class="subtitle">Abierto hasta <strong>${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></span>
+              <div class="services-grid">
+                ${activeServices.map((srv) => `
+                  <button class="srv-btn ${selectedSrv?.id === srv.id ? "active" : ""}" data-action="select-srv" data-id="${esc(srv.id)}">
+                    <div>
+                      <div style="font-weight:700;font-size:14px;">${esc(srv.name)}</div>
+                      <div class="subtitle" style="margin-top:3px;">⏱ ${srv.durationMinutes || 30} min</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="srv-price">${srv.price} €</div>
+                      ${selectedSrv?.id === srv.id ? `<div style="font-size:10px;color:#93c5fd;font-weight:700;">✓ Elegido</div>` : ""}
+                    </div>
+                  </button>
+                `).join("")}
+              </div>
             </div>
-            <div class="services-grid">
-              ${activeServices.map((srv) => `
-                <button class="srv-btn ${selectedSrv?.id === srv.id ? "active" : ""}" data-action="select-srv" data-id="${esc(srv.id)}">
+          `;
+
+          const monthTitle = new Date(state.viewYear, state.viewMonth, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+          const firstDay = new Date(state.viewYear, state.viewMonth, 1);
+          const offset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+          const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+
+          let cellsHtml = "";
+          for (let i = 0; i < offset; i++) cellsHtml += `<div></div>`;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = toDateStr(new Date(state.viewYear, state.viewMonth, d));
+            const st = getDayStatus(ds, now);
+            const sel = ds === state.selectedDateStr ? "selected" : "";
+            const cls = st.code === "AVAIL" ? "avail" : st.code === "FULL" ? "full" : "muted";
+            const tag = st.code === "AVAIL" ? `<span class="day-tag" style="color:#34d399;">${st.count}</span>`
+              : st.code === "FULL" ? `<span class="day-tag" style="color:#f87171;">Lleno</span>`
+              : st.code === "CLOSED" ? `<span class="day-tag" style="color:#f87171;">Cerrado</span>`
+              : st.code === "LOCKED" ? `<span class="day-tag">🔒</span>` : "";
+            cellsHtml += `
+              <button class="day-cell ${cls} ${sel}" data-action="select-day" data-date="${ds}">
+                <span class="day-num ${ds === todayStr ? "today" : ""}">${d}</span>
+                ${tag}
+              </button>
+            `;
+          }
+
+          const ovDay = state.overrides[state.selectedDateStr] || {};
+          const showMondayClosedBanner = parseDateStr(state.selectedDateStr).getDay() === 1 &&
+            !ovDay.allowMondayMorning && ovDay.status !== "OPEN_EXTRA" &&
+            !MORNING_SLOTS.some((t) => (ovDay.enabledHours || []).includes(t));
+
+          html += `
+            <div class="main-grid">
+              <div class="card">
+                <div class="cal-header">
                   <div>
-                    <div style="font-weight:700;font-size:14px;">${esc(srv.name)}</div>
-                    <div class="subtitle" style="margin-top:3px;">⏱ ${srv.durationMinutes || 30} min</div>
+                    <span class="step-label">Paso 2 · Selecciona el día</span>
+                    <h2 class="section-title" style="text-transform:capitalize;">${esc(monthTitle)}</h2>
                   </div>
-                  <div style="text-align:right;">
-                    <div class="srv-price">${srv.price} €</div>
-                    ${selectedSrv?.id === srv.id ? `<div style="font-size:10px;color:#93c5fd;font-weight:700;">✓ Elegido</div>` : ""}
+                  <div class="cal-nav">
+                    <button class="btn-dark" data-action="prev-month">◀</button>
+                    <button class="btn-dark" data-action="today-month">Hoy</button>
+                    <button class="btn-dark" data-action="next-month">▶</button>
                   </div>
-                </button>
-              `).join("")}
+                </div>
+                <div class="cal-weekdays"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+                <div class="cal-days">${cellsHtml}</div>
+              </div>
+
+              <div class="card">
+                <span class="step-label">Paso 3 · Elige la hora</span>
+                <h2 class="section-title" style="text-transform:capitalize;">${esc(formatHumanDate(state.selectedDateStr))}</h2>
+                <p class="subtitle" style="margin-bottom:12px;">${esc(dayStatus.label)}</p>
+                ${!dayStatus.bookable ? `
+                  <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
+                    <div style="font-weight:700;font-size:14px;">${esc(dayStatus.label)}</div>
+                    <div class="subtitle" style="margin-top:4px;">
+                      ${dayStatus.code === "LOCKED"
+                        ? `Se abre el domingo a las 20:00 (${dayStatus.nextUnlock.toLocaleDateString("es-ES", { day: "numeric", month: "short" })}).`
+                        : "Selecciona otro día laborable en el calendario."}
+                    </div>
+                  </div>
+                ` : `
+                  <div style="margin-bottom:14px;">
+                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Mañana (10:00 – 14:00)</div>
+                    ${showMondayClosedBanner
+                      ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Lunes mañana cerrado</div>`
+                      : `<div class="slots-grid">${daySlots.filter((s) => s.shift === "MORNING").map((s) => renderSlot(s, np)).join("")}</div>`}
+                  </div>
+                  <div>
+                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Tarde (16:00 – 20:00)</div>
+                    <div class="slots-grid">${daySlots.filter((s) => s.shift === "AFTERNOON").map((s) => renderSlot(s, np)).join("")}</div>
+                  </div>
+                `}
+              </div>
             </div>
-          </div>
-        `;
-
-        const monthTitle = new Date(state.viewYear, state.viewMonth, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" });
-        const firstDay = new Date(state.viewYear, state.viewMonth, 1);
-        const offset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
-        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-        const todayStr = toDateStr(now);
-
-        let cellsHtml = "";
-        for (let i = 0; i < offset; i++) cellsHtml += `<div></div>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const ds = toDateStr(new Date(state.viewYear, state.viewMonth, d));
-          const st = getDayStatus(ds, now);
-          const sel = ds === state.selectedDateStr ? "selected" : "";
-          const cls = st.code === "AVAIL" ? "avail" : st.code === "FULL" ? "full" : "muted";
-          const tag = st.code === "AVAIL" ? `<span class="day-tag" style="color:#34d399;">${st.count}</span>`
-            : st.code === "FULL" ? `<span class="day-tag" style="color:#f87171;">Lleno</span>`
-            : st.code === "CLOSED" ? `<span class="day-tag" style="color:#f87171;">Cerrado</span>`
-            : st.code === "LOCKED" ? `<span class="day-tag">🔒</span>` : "";
-          cellsHtml += `
-            <button class="day-cell ${cls} ${sel}" data-action="select-day" data-date="${ds}">
-              <span class="day-num ${ds === todayStr ? "today" : ""}">${d}</span>
-              ${tag}
-            </button>
           `;
         }
-
-        const ovDay = state.overrides[state.selectedDateStr] || {};
-        const showMondayClosedBanner = parseDateStr(state.selectedDateStr).getDay() === 1 &&
-          !ovDay.allowMondayMorning && ovDay.status !== "OPEN_EXTRA" &&
-          !MORNING_SLOTS.some((t) => (ovDay.enabledHours || []).includes(t));
-
-        html += `
-          <div class="main-grid">
-            <div class="card">
-              <div class="cal-header">
-                <div>
-                  <span class="step-label">Paso 2 · Selecciona el día</span>
-                  <h2 class="section-title" style="text-transform:capitalize;">${esc(monthTitle)}</h2>
-                </div>
-                <div class="cal-nav">
-                  <button class="btn-dark" data-action="prev-month">◀</button>
-                  <button class="btn-dark" data-action="today-month">Hoy</button>
-                  <button class="btn-dark" data-action="next-month">▶</button>
-                </div>
-              </div>
-              <div class="cal-weekdays"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
-              <div class="cal-days">${cellsHtml}</div>
-            </div>
-
-            <div class="card">
-              <span class="step-label">Paso 3 · Elige la hora</span>
-              <h2 class="section-title" style="text-transform:capitalize;">${esc(formatHumanDate(state.selectedDateStr))}</h2>
-              <p class="subtitle" style="margin-bottom:12px;">${esc(dayStatus.label)}</p>
-              ${!dayStatus.bookable ? `
-                <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;">
-                  <div style="font-weight:700;font-size:14px;">${esc(dayStatus.label)}</div>
-                  <div class="subtitle" style="margin-top:4px;">
-                    ${dayStatus.code === "LOCKED"
-                      ? `Se abre el domingo a las 20:00 (${dayStatus.nextUnlock.toLocaleDateString("es-ES", { day: "numeric", month: "short" })}).`
-                      : "Selecciona otro día laborable en el calendario."}
-                  </div>
-                </div>
-              ` : `
-                <div style="margin-bottom:14px;">
-                  <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Mañana (10:00 – 14:00)</div>
-                  ${showMondayClosedBanner
-                    ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Lunes mañana cerrado</div>`
-                    : `<div class="slots-grid">${daySlots.filter((s) => s.shift === "MORNING").map((s) => renderSlot(s, np)).join("")}</div>`}
-                </div>
-                <div>
-                  <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Tarde (16:00 – 20:00)</div>
-                  <div class="slots-grid">${daySlots.filter((s) => s.shift === "AFTERNOON").map((s) => renderSlot(s, np)).join("")}</div>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
       } else {
         html += renderHostPanel(now, horizon);
       }
@@ -1711,6 +1904,7 @@
       const currentCity = state.settings.city || currentShopObj.city || "";
       const currentAddress = state.settings.address || currentShopObj.address || "";
       const currentContactPhone = state.settings.contactPhone || currentShopObj.contactPhone || "";
+      const shopClosure = getClosureState(state.settings, toDateStr(now));
 
       const confirmed = state.bookings
         .filter((b) => b.status === "CONFIRMED" && (!state.filterDate || b.date === state.filterDate))
@@ -1720,6 +1914,19 @@
         .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
 
       let out = `
+        ${state.settings.suspendedBySuperHost ? `
+          <div class="banner-closed">
+            <div class="row-between">
+              <div>
+                <span class="step-label" style="color:#f87171;">Control Super Host</span>
+                <strong style="color:#fecaca;">Esta barbería está suspendida por administración</strong>
+                <div class="subtitle" style="color:#e4e4e7;">Ningún cliente puede pedir citas mientras permanezca suspendida.</div>
+              </div>
+              <button class="btn-success" data-action="superhost-toggle-suspend" data-id="${esc(state.activeShopId)}" data-suspend="0">🔓 Reabrir Barbería</button>
+            </div>
+          </div>
+        ` : ""}
+
         <div class="card" style="border-color:rgba(59,130,246,0.4);">
           <div class="row-between">
             <div style="min-width:0;flex:1;">
@@ -1773,7 +1980,7 @@
               <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Hora libre</label>
                 ${manualFreeSlots.length === 0
-                  ? `<div style="font-size:12px;color:#f87171;margin-top:6px;">No hay horas libres ese día (puedes habilitar horas sueltas en Calendario).</div>`
+                  ? `<div style="font-size:12px;color:#f87171;margin-top:6px;">No hay horas libres ese día (revisa si la tienda está cerrada o habilita horas en Calendario).</div>`
                   : `<select name="time" class="input" required>${manualFreeSlots.map((s) => `<option value="${s.time}">${s.time}</option>`).join("")}</select>`}
               </div>
               <button type="submit" class="btn-amber" ${manualFreeSlots.length === 0 ? "disabled" : ""}>+ Apuntar Cita Ahora</button>
@@ -1869,6 +2076,38 @@
         };
 
         out += `
+          <div class="card" style="border-color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "rgba(239,68,68,0.5)" : "rgba(59,130,246,0.35)"};">
+            <span class="step-label" style="color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "#f87171" : "#60a5fa"};">Vacaciones / Cierre Temporal de Tienda</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Estado de Apertura de ${esc(state.settings.shopName)}</h3>
+            <p class="subtitle" style="margin-bottom:12px;">
+              ${shopClosure.isClosed && !state.settings.suspendedBySuperHost
+                ? `Actualmente tu barbería figura como <strong style="color:#f87171;">${esc(shopClosure.badge)}</strong> y los clientes no pueden pedir citas.`
+                : "Úsalo cuando cojas vacaciones o cierres unos días: podrás elegir cerrarla hasta una fecha concreta o hasta nuevo aviso."}
+            </p>
+
+            ${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? `
+              <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:12px;margin-bottom:12px;">
+                <strong style="font-size:13px;color:#fecaca;display:block;">🔒 ${esc(shopClosure.title)}</strong>
+                <button type="button" class="btn-success" data-action="shop-reopen" style="margin-top:10px;width:100%;">🔓 Reabrir Barbería Ahora</button>
+              </div>
+            ` : ""}
+
+            <div class="form-grid-2" style="margin-bottom:10px;">
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Cerrada hasta esta fecha (incluida)</label>
+                <input type="date" class="input" value="${esc(state.closureUntilInput)}" data-action="closure-until" />
+              </div>
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Motivo para tus clientes (opcional)</label>
+                <input type="text" class="input" value="${esc(state.closureReasonInput)}" placeholder="Ej. Vacaciones de verano, Reforma..." data-action="closure-reason" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-danger" data-action="shop-close-until">Cerrar hasta la fecha elegida</button>
+              <button type="button" class="btn-danger" data-action="shop-close-indefinite">Cerrar hasta nuevo aviso</button>
+            </div>
+          </div>
+
           <div class="card">
             <h3 class="section-title">Ventana de Reserva</h3>
             <p class="subtitle" style="margin:6px 0 12px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
@@ -1986,6 +2225,7 @@
         const sh = state.shops.find((s) => s.id === m.shopId);
         if (!sh) return "";
         const isFav = state.favoriteShopIds.includes(sh.id);
+        const closure = getClosureState(sh);
         const rawPhone = String(sh.contactPhone || "").trim();
         const telClean = normPhone(rawPhone);
         inner = `
@@ -2001,6 +2241,7 @@
             <div style="min-width:0;flex:1;">
               <h3 style="font-size:18px;font-weight:800;line-height:1.25;">${esc(sh.name)}</h3>
               ${sh.city ? `<div class="subtitle" style="margin-top:4px;font-size:12px;">🏙️ ${esc(sh.city)}</div>` : ""}
+              ${closure.isClosed ? `<div style="margin-top:5px;"><span class="closed-pill">🔒 ${esc(closure.badge)}</span></div>` : ""}
             </div>
           </div>
 
@@ -2025,7 +2266,7 @@
               ${isFav ? "★ En favoritos" : "☆ Favorito"}
             </button>
             <button type="button" class="btn-amber" data-action="enter-shop-client" data-id="${esc(sh.id)}" style="flex:1;">
-              Entrar y Pedir Cita
+              Entrar
             </button>
           </div>
         `;
@@ -2222,6 +2463,23 @@
         state.activeShopId = null;
         persistSession();
         render();
+      } else if (act === "superhost-toggle-suspend") {
+        const sid = btn.dataset.id;
+        const shouldSuspend = btn.dataset.suspend === "1";
+        await toggleSuperHostSuspend(sid, shouldSuspend);
+      } else if (act === "shop-close-until") {
+        if (!state.closureUntilInput) {
+          showToast("Elige una fecha", "Selecciona hasta qué día permanecerá cerrada la barbería.", "err");
+          return;
+        }
+        await updateShopClosureStatus(state.activeShopId, "UNTIL_DATE", state.closureUntilInput, state.closureReasonInput);
+        showToast("Barbería cerrada", `Cerrada hasta el ${formatHumanDate(state.closureUntilInput)}.`, "ok");
+      } else if (act === "shop-close-indefinite") {
+        await updateShopClosureStatus(state.activeShopId, "INDEFINITE", "", state.closureReasonInput);
+        showToast("Barbería cerrada", "Cerrada hasta nuevo aviso.", "ok");
+      } else if (act === "shop-reopen") {
+        await updateShopClosureStatus(state.activeShopId, "OPEN", "", "");
+        showToast("Barbería abierta", "Tus clientes ya pueden volver a reservar citas.", "ok");
       } else if (act === "toggle-fav") {
         toggleFavoriteShop(btn.dataset.id);
       } else if (act === "open-edit-shop") {
@@ -2383,6 +2641,7 @@
       if (el.dataset.action === "manual-name") { state.manualBookName = el.value; }
       else if (el.dataset.action === "manual-phone") { state.manualBookPhone = el.value; }
       else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
+      else if (el.dataset.action === "closure-reason") { state.closureReasonInput = el.value; }
       else if (el.dataset.action === "search-shop") {
         state.shopSearchQuery = el.value;
         const resultsContainer = document.getElementById("shop-search-results");
@@ -2397,6 +2656,8 @@
       if (el.dataset.action === "filter-date") { state.filterDate = el.value; render(); }
       else if (el.dataset.action === "ov-date") { state.overrideDate = el.value; render(); }
       else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
+      else if (el.dataset.action === "closure-until") { state.closureUntilInput = el.value; }
+      else if (el.dataset.action === "closure-reason") { state.closureReasonInput = el.value; }
       else if (el.dataset.action === "manual-date") { state.manualBookDate = el.value; render(); }
       else if (el.dataset.action === "manual-srv") { state.manualBookServiceId = el.value; render(); }
       else if (el.dataset.action === "resched-date" && state.modal) { state.modal.newDate = el.value; render(); }
@@ -2446,11 +2707,19 @@
         }
         const shopObj = state.shops.find((s) => s.id === chosenShopId);
         let validPin = shopObj?.pin || "8064";
+        let isSuspended = Boolean(shopObj?.suspendedBySuperHost);
         try {
           const snap = await getDoc(getShopDoc("config", "shopSettings", chosenShopId));
-          if (snap.exists() && snap.data().adminPin) validPin = String(snap.data().adminPin);
+          if (snap.exists()) {
+            if (snap.data().adminPin) validPin = String(snap.data().adminPin);
+            if (typeof snap.data().suspendedBySuperHost === "boolean") isSuspended = snap.data().suspendedBySuperHost;
+          }
         } catch {}
         if (pass === String(validPin)) {
+          if (isSuspended) {
+            showToast("Servicio suspendido", "Esta barbería está cerrada por administración hasta nuevo aviso.", "err");
+            return;
+          }
           state.accountMode = "BUSINESS";
           state.hostTab = "BOOKINGS";
           state.modal = null;
@@ -2470,9 +2739,10 @@
         const pin = String(fd.get("pin") || "").trim();
         if (!name || !pin) return;
         const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + Date.now().toString(36).slice(-3);
-        await setDoc(getDirectoryDoc(slug), { name, city, address, contactPhone, pin, photoUrl: "", createdAt: new Date().toISOString() });
+        await setDoc(getDirectoryDoc(slug), { name, city, address, contactPhone, pin, photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "", createdAt: new Date().toISOString() });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
           adminPin: pin, extraWeeksUnlocked: 0, shopName: name, city, address, contactPhone, photoUrl: "",
+          suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "",
           pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
         });
         await setDoc(getShopDoc("services", "srv_corte", slug), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
@@ -2556,6 +2826,10 @@
               contactPhone: baseShop.contactPhone || "",
               pin: baseShop.pin,
               photoUrl: "",
+              suspendedBySuperHost: false,
+              shopClosureMode: "OPEN",
+              shopClosedUntil: "",
+              shopClosureReason: "",
               createdAt: new Date().toISOString()
             });
           }
