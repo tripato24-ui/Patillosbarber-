@@ -406,6 +406,47 @@
       );
     }
 
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function getFilteredShopsHtml(sortedShops) {
+      const q = normalizeSearchText(state.shopSearchQuery);
+      const filteredShops = sortedShops.filter((s) => {
+        if (!q) return true;
+        const nameNorm = normalizeSearchText(s.name);
+        const cityNorm = normalizeSearchText(s.city);
+        return nameNorm.includes(q) || cityNorm.includes(q);
+      });
+
+      if (filteredShops.length === 0) {
+        return `<p class="subtitle" style="padding:10px 0;">No se encontró ninguna barbería por ese nombre o ciudad.</p>`;
+      }
+
+      return filteredShops.map((s) => {
+        const isFav = state.favoriteShopIds.includes(s.id);
+        return `
+          <div class="shop-card">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <div class="shop-avatar">${esc(getInitials(s.name))}</div>
+              <div style="min-width:0;">
+                <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
+                <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "En favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
+              <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function getShopShareLink(shopId) {
       const base = window.location.href.split("?")[0].split("#")[0];
       return `${base}?barberia=${encodeURIComponent(shopId)}`;
@@ -838,7 +879,6 @@
             fcmVapidKey: getActiveVapidKey()
           });
         } else if (cfgSnap.data().fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
-          // Migrar clave VAPID existente al nivel global del Super Host automáticamente
           state.globalPushConfig.fcmVapidKey = cfgSnap.data().fcmVapidKey;
           state.globalPushConfig.pushWorkerUrl = cfgSnap.data().pushWorkerUrl || DEFAULT_WORKER_URL;
           await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
@@ -1073,7 +1113,7 @@
                 <span class="step-label">Acceso Rápido Anónimo</span>
                 <strong style="font-size:17px;">Soy Cliente</strong>
                 <div class="subtitle" style="margin-top:3px;">
-                  ${invitedShop ? `Añadirá ${esc(invitedShop.name)} a tus favoritos automáticamente.` : "Busca tu barbería, guárdala en favoritos y reserva tu cita."}
+                  ${invitedShop ? `Añadirá ${esc(invitedShop.name)} a tus favoritos automáticamente.` : "Busca tu barbería por nombre o ciudad, guárdala en favoritos y reserva."}
                 </div>
               </div>
               <span class="btn-entrar">Entrar</span>
@@ -1093,7 +1133,7 @@
         return;
       }
 
-      // 2. PANEL SUPER HOST (Eloncho00) PARA CREAR/PERSONALIZAR/ELIMINAR BARBERÍAS Y CONFIGURAR NOTIFICACIONES GLOBALES
+      // 2. PANEL SUPER HOST (Eloncho00)
       if (state.accountMode === "SUPERHOST" && !state.activeShopId) {
         root.innerHTML = `
           <header>
@@ -1119,8 +1159,8 @@
                     <input name="name" class="input" placeholder="Ej. Javier Estilo Barber" required />
                   </div>
                   <div class="field-box">
-                    <label style="font-size:11px;color:#a1a1aa;">Ciudad / Subtítulo</label>
-                    <input name="city" class="input" placeholder="Ej. Fuengirola · Centro" />
+                    <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad *</label>
+                    <input name="city" class="input" placeholder="Ej. Fuengirola" required />
                   </div>
                 </div>
                 <div class="field-box">
@@ -1140,7 +1180,7 @@
                     <div class="shop-avatar">${esc(getInitials(s.name))}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">${esc(s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
+                      <div class="subtitle">📍 ${esc(s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
                     </div>
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -1152,12 +1192,11 @@
               `).join("")}
             </div>
 
-            <!-- CONFIGURACIÓN GLOBAL DE NOTIFICACIONES PUSH (SOLO SUPER HOST) -->
             <div class="card" style="border-color:rgba(16,185,129,0.35);">
               <span class="step-label" style="color:#34d399;">Exclusivo Super Host · Infraestructura Push</span>
               <h2 class="section-title" style="margin-bottom:6px;">Servidor de Notificaciones Push (Todas las Barberías)</h2>
               <p class="subtitle" style="margin-bottom:12px;">
-                Esta configuración activa las notificaciones individualizadas en segundo plano para todas las barberías registradas (Patillo's Barber, Sergio Delgado Barber y las que añadas en el futuro).
+                Esta configuración activa las notificaciones individualizadas en segundo plano para todas las barberías registradas.
               </p>
               <form data-form="save-global-push" style="display:grid;gap:12px;">
                 <div class="field-box">
@@ -1177,13 +1216,9 @@
         return;
       }
 
-      // 3. HUB DEL CLIENTE (FAVORITOS, BUSCADOR DE BARBERÍAS Y PERFIL / SALIR DE CUENTA)
+      // 3. HUB DEL CLIENTE (FAVORITOS, BUSCADOR POR NOMBRE O CIUDAD Y PERFIL / SALIR DE CUENTA)
       if (state.accountMode === "CLIENT" && (state.clientSection === "HUB" || !state.activeShopId)) {
-        const q = state.shopSearchQuery.trim().toLowerCase();
         const favoriteShops = sortedShops.filter((s) => state.favoriteShopIds.includes(s.id));
-        const filteredShops = sortedShops.filter((s) =>
-          !q || s.name.toLowerCase().includes(q) || (s.city || "").toLowerCase().includes(q)
-        );
 
         root.innerHTML = `
           <header>
@@ -1228,7 +1263,7 @@
                     <div class="shop-avatar">${esc(getInitials(s.name))}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">${esc(s.city || "Reservas online")}</div>
+                      <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
                     </div>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;">
@@ -1239,31 +1274,14 @@
               `).join("")}
             </div>
 
-            <!-- BUSCAR MI BARBERÍA -->
+            <!-- BUSCAR MI BARBERÍA POR NOMBRE O CIUDAD -->
             <div class="card">
               <span class="step-label">Explorar</span>
               <h2 class="section-title">🔍 Buscar mi Barbería</h2>
-              <input class="input" type="search" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Escribe el nombre de tu barbería..." style="margin-top:10px;margin-bottom:6px;" />
-              ${filteredShops.length === 0 ? `
-                <p class="subtitle" style="padding:10px 0;">No se encontró ninguna barbería con ese nombre.</p>
-              ` : filteredShops.map((s) => {
-                const isFav = state.favoriteShopIds.includes(s.id);
-                return `
-                  <div class="shop-card">
-                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                      <div class="shop-avatar">${esc(getInitials(s.name))}</div>
-                      <div style="min-width:0;">
-                        <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                        <div class="subtitle">${esc(s.city || "Reservas online")}</div>
-                      </div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                      <button data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "En favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
-                      <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
+              <input id="shop-search-input" class="input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Busca por nombre o ciudad (ej. Fuengirola)..." style="margin-top:10px;margin-bottom:6px;" />
+              <div id="shop-search-results">
+                ${getFilteredShopsHtml(sortedShops)}
+              </div>
             </div>
 
             <!-- PERFIL Y SALIR DE CUENTA -->
@@ -1847,8 +1865,8 @@
               <input name="name" class="input" value="${esc(sh.name)}" required />
             </div>
             <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Ciudad / Subtítulo</label>
-              <input name="city" class="input" value="${esc(sh.city || "")}" />
+              <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad *</label>
+              <input name="city" class="input" value="${esc(sh.city || "")}" required />
             </div>
             <div class="field-box">
               <label style="font-size:11px;color:#a1a1aa;">Contraseña / PIN del Negocio *</label>
@@ -2097,7 +2115,13 @@
       if (el.dataset.action === "manual-name") { state.manualBookName = el.value; }
       else if (el.dataset.action === "manual-phone") { state.manualBookPhone = el.value; }
       else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
-      else if (el.dataset.action === "search-shop") { state.shopSearchQuery = el.value; render(); }
+      else if (el.dataset.action === "search-shop") {
+        state.shopSearchQuery = el.value;
+        const resultsContainer = document.getElementById("shop-search-results");
+        if (resultsContainer) {
+          resultsContainer.innerHTML = getFilteredShopsHtml(sortShopsAlphabetically(state.shops));
+        }
+      }
     });
 
     document.addEventListener("change", (e) => {
@@ -2188,7 +2212,6 @@
         const vapidKey = String(fd.get("vapidKey") || "").trim();
         state.globalPushConfig = { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey };
         await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
-        // Propagar automáticamente a todas las barberías registradas
         for (const s of state.shops) {
           await setDoc(getShopDoc("config", "shopSettings", s.id), { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey }, { merge: true });
         }
@@ -2232,12 +2255,10 @@
             await setDoc(dRef, { name: baseShop.name, city: baseShop.city, pin: baseShop.pin, createdAt: new Date().toISOString() });
           }
         }
-        // Sincronizar configuración Push global (creada por el Super Host) para todas las barberías
         const gPushSnap = await getDoc(getGlobalPushDoc());
         if (gPushSnap.exists()) {
           state.globalPushConfig = { ...state.globalPushConfig, ...gPushSnap.data() };
         } else {
-          // Si ya existía en Patillo's Barber, promoverla a global automáticamente
           const patCfg = await getDoc(getShopDoc("config", "shopSettings", "patillos_barber"));
           if (patCfg.exists() && patCfg.data().fcmVapidKey) {
             state.globalPushConfig = {
@@ -2260,7 +2281,6 @@
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (list.length > 0) state.shops = list;
 
-        // Si el cliente entró con enlace directo (?barberia=ID) y ya había elegido "Soy Cliente", añadir a favoritos y entrar
         if (state.accountMode === "CLIENT" && state.pendingInviteShopId && state.shops.some((s) => s.id === state.pendingInviteShopId)) {
           const invId = state.pendingInviteShopId;
           state.pendingInviteShopId = "";
