@@ -235,6 +235,14 @@
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; max-width: 100%; }
     .tab { padding: 8px 12px; border-radius: 11px; font-size: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--border); white-space: nowrap; flex-shrink: 0; }
     .tab.active { background: var(--amber-dark); color: #ffffff; border-color: var(--amber-dark); }
+    .weekday-pills { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+    .weekday-pill {
+      padding: 8px 2px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border); text-align: center; color: #a1a1aa;
+    }
+    .weekday-pill.active {
+      background: var(--amber-dark); border-color: var(--amber); color: #ffffff;
+    }
     .banner-install {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
@@ -343,9 +351,38 @@
       { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "1234", photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "" }
     ];
 
-    const MORNING_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"];
-    const AFTERNOON_SLOTS = ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
+    // Tramos completos desde las 08:00 de la mañana hasta las 22:00 de la noche (último turno 21:30)
+    const MORNING_SLOTS = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"];
+    const AFTERNOON_SLOTS = ["15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"];
     const ALL_SLOTS = [...MORNING_SLOTS, ...AFTERNOON_SLOTS];
+    const DEFAULT_AFTERNOON_HOURS = ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
+    const DEFAULT_FULL_DAY_HOURS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
+
+    const WEEKDAY_ITEMS = [
+      { dow: 1, short: "Lun", full: "Lunes" },
+      { dow: 2, short: "Mar", full: "Martes" },
+      { dow: 3, short: "Mié", full: "Miércoles" },
+      { dow: 4, short: "Jue", full: "Jueves" },
+      { dow: 5, short: "Vie", full: "Viernes" },
+      { dow: 6, short: "Sáb", full: "Sábado" },
+      { dow: 0, short: "Dom", full: "Domingo" }
+    ];
+
+    function buildDefaultWeeklySchedule(legacyHours = null) {
+      const baseFull = Array.isArray(legacyHours) && legacyHours.length > 0 ? [...legacyHours] : [...DEFAULT_FULL_DAY_HOURS];
+      const mondayDefault = Array.isArray(legacyHours) && legacyHours.length > 0
+        ? legacyHours.filter((t) => AFTERNOON_SLOTS.includes(t))
+        : [...DEFAULT_AFTERNOON_HOURS];
+      return {
+        "1": mondayDefault,
+        "2": [...baseFull],
+        "3": [...baseFull],
+        "4": [...baseFull],
+        "5": [...baseFull],
+        "6": [],
+        "0": []
+      };
+    }
 
     const urlInviteShopId = (() => {
       try {
@@ -373,6 +410,7 @@
       activeShopId: initialActiveShopId,
       clientSection: "HUB",
       hostTab: "BOOKINGS",
+      selectedConfigDow: 1,
       shops: [...DEFAULT_SHOPS],
       pendingInviteShopId: urlInviteShopId,
       favoriteShopIds: (() => {
@@ -394,6 +432,7 @@
         address: "",
         contactPhone: "",
         photoUrl: "",
+        weeklySchedule: buildDefaultWeeklySchedule(),
         suspendedBySuperHost: false,
         shopClosureMode: "OPEN",
         shopClosedUntil: "",
@@ -721,6 +760,46 @@
       return String(name || "PB").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
     }
 
+    function getWeeklyScheduleMap() {
+      if (state.settings.weeklySchedule && typeof state.settings.weeklySchedule === "object") {
+        return state.settings.weeklySchedule;
+      }
+      return buildDefaultWeeklySchedule(state.settings.regularHours);
+    }
+
+    function getRegularHoursSetForDow(dow) {
+      const ws = getWeeklyScheduleMap();
+      const arr = Array.isArray(ws[String(dow)]) ? ws[String(dow)] : [];
+      return new Set(arr);
+    }
+
+    function formatSlotCountAsHours(slotCount) {
+      if (!slotCount || slotCount <= 0) return "Cerr.";
+      const hours = slotCount * 0.5;
+      return `${Number.isInteger(hours) ? hours : hours.toFixed(1).replace(".", ",")}h`;
+    }
+
+    function getRegularShiftLabelsForDow(dow) {
+      const reg = getRegularHoursSetForDow(dow);
+      const mSlots = MORNING_SLOTS.filter((t) => reg.has(t));
+      const aSlots = AFTERNOON_SLOTS.filter((t) => reg.has(t));
+      const mLabel = mSlots.length > 0
+        ? `Mañana (${mSlots[0]} – ${minsToTime(timeToMins(mSlots[mSlots.length - 1]) + 30)})`
+        : "Mañana (08:00 – 15:00)";
+      const aLabel = aSlots.length > 0
+        ? `Tarde (${aSlots[0]} – ${minsToTime(timeToMins(aSlots[aSlots.length - 1]) + 30)})`
+        : "Tarde (15:00 – 22:00)";
+      return { mLabel, aLabel };
+    }
+
+    function getOpenDaysHeaderLabel() {
+      const ws = getWeeklyScheduleMap();
+      const openNames = WEEKDAY_ITEMS.filter((w) => Array.isArray(ws[String(w.dow)]) && ws[String(w.dow)].length > 0).map((w) => w.short);
+      if (openNames.length === 0) return "Sin días habituales activos";
+      if (openNames.length === 5 && openNames.join(",") === "Lun,Mar,Mié,Jue,Vie") return "Reservas online · Lunes a Viernes";
+      return `Reservas online · ${openNames.join(", ")}`;
+    }
+
     (function initSelectedDate() {
       const now = new Date();
       if (now.getDay() === 6) state.selectedDateStr = toDateStr(addDays(now, 2));
@@ -917,7 +996,11 @@
       const isSundayAfter20 = now.getDay() === 0 && now.getHours() >= 20;
       const totalWeeks = 4 + (isSundayAfter20 ? 1 : 0) + (state.settings.extraWeeksUnlocked || 0);
       const lastWeekMonday = addDays(currentWeekMonday, (totalWeeks - 1) * 7);
-      const maxDate = addDays(lastWeekMonday, 4);
+      const ws = getWeeklyScheduleMap();
+      const hasSundayOpen = Array.isArray(ws["0"]) && ws["0"].length > 0;
+      const hasSaturdayOpen = Array.isArray(ws["6"]) && ws["6"].length > 0;
+      const endOffset = hasSundayOpen ? 6 : hasSaturdayOpen ? 5 : 4;
+      const maxDate = addDays(lastWeekMonday, endOffset);
       const daysUntilSunday = now.getDay() === 0 ? 0 : 7 - now.getDay();
       const nextSunday = addDays(minDate, daysUntilSunday);
       const nextUnlock = new Date(nextSunday.getFullYear(), nextSunday.getMonth(), nextSunday.getDate(), 20, 0, 0, 0);
@@ -927,8 +1010,9 @@
 
     function getDaySlots(dateStr, now, reqDuration = 30, ignoreBookingId = null) {
       const d = parseDateStr(dateStr);
+      const dow = d.getDay();
       const ov = state.overrides[dateStr] || {};
-      const monMorningClosed = d.getDay() === 1 && !ov.allowMondayMorning && ov.status !== "OPEN_EXTRA";
+      const regularSet = getRegularHoursSetForDow(dow);
       const enabledHours = new Set(ov.enabledHours || []);
       const disabledHours = new Set(ov.disabledHours || []);
 
@@ -950,8 +1034,10 @@
         if (disabledHours.has(time)) return true;
         if (enabledHours.has(time)) return false;
         if (ov.status === "CLOSED_HOLIDAY") return true;
-        if ((d.getDay() === 0 || d.getDay() === 6) && ov.status !== "OPEN_EXTRA") return true;
-        if (shift === "MORNING" && monMorningClosed) return true;
+        if (ov.status === "OPEN_EXTRA") {
+          return regularSet.size > 0 ? !regularSet.has(time) : !DEFAULT_FULL_DAY_HOURS.includes(time);
+        }
+        if (!regularSet.has(time)) return true;
         return false;
       };
 
@@ -959,19 +1045,23 @@
         const start = combineDateTime(dateStr, time);
         const bk = occ[time] || null;
         const wl = state.waitlist.filter((w) => w.date === dateStr && w.startTime === time && w.status === "WAITING");
-        if (isHourClosedBySchedule(time, shift)) return { time, shift, status: "DISABLED" };
-        if (bk) return { time, shift, status: "BOOKED", booking: bk, waitlist: wl };
-        if (start <= now) return { time, shift, status: "PAST" };
+        const isRegular = regularSet.has(time);
+        const isExplicitlyEnabled = enabledHours.has(time);
+        if (isHourClosedBySchedule(time, shift)) {
+          return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
+        }
+        if (bk) return { time, shift, status: "BOOKED", booking: bk, waitlist: wl, isRegular, isExplicitlyEnabled };
+        if (start <= now) return { time, shift, status: "PAST", isRegular, isExplicitlyEnabled };
         if (needed > 1) {
           const arr = shift === "MORNING" ? MORNING_SLOTS : AFTERNOON_SLOTS;
           const idx = arr.indexOf(time);
-          if (idx === -1 || idx + needed > arr.length) return { time, shift, status: "DISABLED" };
+          if (idx === -1 || idx + needed > arr.length) return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
           for (let i = 1; i < needed; i++) {
             const nextT = arr[idx + i];
-            if (occ[nextT] || isHourClosedBySchedule(nextT, shift)) return { time, shift, status: "DISABLED" };
+            if (occ[nextT] || isHourClosedBySchedule(nextT, shift)) return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
           }
         }
-        return { time, shift, status: "AVAILABLE", waitlist: wl };
+        return { time, shift, status: "AVAILABLE", waitlist: wl, isRegular, isExplicitlyEnabled };
       };
 
       return [
@@ -982,8 +1072,10 @@
 
     function getDayStatus(dateStr, now) {
       const d = parseDateStr(dateStr);
+      const dow = d.getDay();
       const ov = state.overrides[dateStr] || {};
       const h = getHorizon(now);
+      const regularSet = getRegularHoursSetForDow(dow);
       const hasCustomHours = (ov.enabledHours && ov.enabledHours.length > 0);
       if (state.settings.suspendedBySuperHost) {
         return { code: "CLOSED", label: "Barbería suspendida", bookable: false };
@@ -998,8 +1090,9 @@
       if (ov.status === "CLOSED_HOLIDAY" && !hasCustomHours) {
         return { code: "CLOSED", label: ov.reason || "Cerrado / Festivo", bookable: false };
       }
-      if ((d.getDay() === 0 || d.getDay() === 6) && ov.status !== "OPEN_EXTRA" && !hasCustomHours) {
-        return { code: "WEEKEND", label: "Cerrado (Fin de semana)", bookable: false };
+      if (regularSet.size === 0 && ov.status !== "OPEN_EXTRA" && !hasCustomHours) {
+        const isWknd = dow === 0 || dow === 6;
+        return { code: "WEEKEND", label: isWknd ? "Cerrado (Fin de semana)" : "Cerrado este día", bookable: false };
       }
       if (d > h.maxDate && ov.status !== "OPEN_EXTRA" && !hasCustomHours) {
         return { code: "LOCKED", label: "Semana aún no abierta", bookable: false, nextUnlock: h.nextUnlock };
@@ -1044,6 +1137,7 @@
         address: shopMeta.address || "",
         contactPhone: shopMeta.contactPhone || "",
         photoUrl: shopMeta.photoUrl || "",
+        weeklySchedule: buildDefaultWeeklySchedule(),
         suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
         shopClosureMode: shopMeta.shopClosureMode || "OPEN",
         shopClosedUntil: shopMeta.shopClosedUntil || "",
@@ -1068,6 +1162,7 @@
             address: shopMeta.address || "",
             contactPhone: shopMeta.contactPhone || "",
             photoUrl: shopMeta.photoUrl || "",
+            weeklySchedule: buildDefaultWeeklySchedule(),
             suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
             shopClosureMode: shopMeta.shopClosureMode || "OPEN",
             shopClosedUntil: shopMeta.shopClosedUntil || "",
@@ -1077,6 +1172,10 @@
           });
         } else {
           const data = cfgSnap.data();
+          if (!data.weeklySchedule) {
+            const migratedWeekly = buildDefaultWeeklySchedule(data.regularHours);
+            await setDoc(cfgRef, { weeklySchedule: migratedWeekly }, { merge: true });
+          }
           if (data.fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
             state.globalPushConfig.fcmVapidKey = data.fcmVapidKey;
             state.globalPushConfig.pushWorkerUrl = data.pushWorkerUrl || DEFAULT_WORKER_URL;
@@ -1107,7 +1206,11 @@
 
       shopUnsubs.push(onSnapshot(getShopDoc("config", "shopSettings", shopId), (snap) => {
         if (snap.exists()) {
-          state.settings = { ...state.settings, ...snap.data() };
+          const incoming = snap.data();
+          if (!incoming.weeklySchedule) {
+            incoming.weeklySchedule = buildDefaultWeeklySchedule(incoming.regularHours);
+          }
+          state.settings = { ...state.settings, ...incoming };
           if (state.settings.shopClosedUntil) state.closureUntilInput = state.settings.shopClosedUntil;
           if (typeof state.settings.shopClosureReason === "string") state.closureReasonInput = state.settings.shopClosureReason;
         }
@@ -1588,7 +1691,6 @@
       const currentPhoto = state.settings.photoUrl || currentShopObj.photoUrl || "";
       const shopClosure = getClosureState(state.settings, todayStr);
 
-      // Si el negocio está suspendido por el Super Host y entra el dueño de negocio (no Super Host), bloquear acceso
       if (state.accountMode === "BUSINESS" && state.settings.suspendedBySuperHost) {
         root.innerHTML = `
           <header>
@@ -1659,7 +1761,7 @@
                     ? `<span class="closed-pill">🔒 ${esc(shopClosure.badge)}</span>`
                     : `<span class="live-pill"><span class="live-dot"></span>En vivo</span>`}
                 </div>
-                <p class="subtitle">Reservas online · Lunes a Viernes</p>
+                <p class="subtitle">${esc(getOpenDaysHeaderLabel())}</p>
               </div>
             </div>
             <div class="header-actions">
@@ -1753,7 +1855,6 @@
           html += `</div>`;
         }
 
-        // Si está cerrada de forma indefinida o suspendida por Super Host, ocultamos los pasos de reserva
         if (!state.settings.suspendedBySuperHost && state.settings.shopClosureMode !== "INDEFINITE") {
           html += `
             <div class="card">
@@ -1805,10 +1906,10 @@
             `;
           }
 
-          const ovDay = state.overrides[state.selectedDateStr] || {};
-          const showMondayClosedBanner = parseDateStr(state.selectedDateStr).getDay() === 1 &&
-            !ovDay.allowMondayMorning && ovDay.status !== "OPEN_EXTRA" &&
-            !MORNING_SLOTS.some((t) => (ovDay.enabledHours || []).includes(t));
+          const selectedDow = parseDateStr(state.selectedDateStr).getDay();
+          const morningSlotsVisible = daySlots.filter((s) => s.shift === "MORNING" && (s.isRegular || s.isExplicitlyEnabled || s.status === "BOOKED"));
+          const afternoonSlotsVisible = daySlots.filter((s) => s.shift === "AFTERNOON" && (s.isRegular || s.isExplicitlyEnabled || s.status === "BOOKED"));
+          const shiftLabels = getRegularShiftLabelsForDow(selectedDow);
 
           html += `
             <div class="main-grid">
@@ -1843,14 +1944,16 @@
                   </div>
                 ` : `
                   <div style="margin-bottom:14px;">
-                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Mañana (10:00 – 14:00)</div>
-                    ${showMondayClosedBanner
-                      ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Lunes mañana cerrado</div>`
-                      : `<div class="slots-grid">${daySlots.filter((s) => s.shift === "MORNING").map((s) => renderSlot(s, np)).join("")}</div>`}
+                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">${esc(shiftLabels.mLabel)}</div>
+                    ${morningSlotsVisible.length === 0
+                      ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Cerrado por la mañana</div>`
+                      : `<div class="slots-grid">${morningSlotsVisible.map((s) => renderSlot(s, np)).join("")}</div>`}
                   </div>
                   <div>
-                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">Tarde (16:00 – 20:00)</div>
-                    <div class="slots-grid">${daySlots.filter((s) => s.shift === "AFTERNOON").map((s) => renderSlot(s, np)).join("")}</div>
+                    <div class="subtitle" style="font-weight:700;text-transform:uppercase;">${esc(shiftLabels.aLabel)}</div>
+                    ${afternoonSlotsVisible.length === 0
+                      ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:6px;font-size:12px;color:#71717a;text-align:center;">Cerrado por la tarde</div>`
+                      : `<div class="slots-grid">${afternoonSlotsVisible.map((s) => renderSlot(s, np)).join("")}</div>`}
                   </div>
                 `}
               </div>
@@ -2059,23 +2162,76 @@
           </div>
         `;
       } else if (state.hostTab === "CALENDAR") {
+        const selectedDow = Number(state.selectedConfigDow);
+        const dayInfo = WEEKDAY_ITEMS.find((w) => w.dow === selectedDow) || WEEKDAY_ITEMS[0];
+        const regularSetForDay = getRegularHoursSetForDow(selectedDow);
+
         const ovDateObj = parseDateStr(state.overrideDate);
         const ov = state.overrides[state.overrideDate] || {};
         const enabledSet = new Set(ov.enabledHours || []);
         const disabledSet = new Set(ov.disabledHours || []);
-        const isMon = ovDateObj.getDay() === 1;
-        const isWknd = ovDateObj.getDay() === 0 || ovDateObj.getDay() === 6;
+        const ovRegularSet = getRegularHoursSetForDow(ovDateObj.getDay());
 
-        const isSlotCurrentlyOpen = (t, idx) => {
+        const isSlotCurrentlyOpen = (t) => {
           if (disabledSet.has(t)) return false;
           if (enabledSet.has(t)) return true;
           if (ov.status === "CLOSED_HOLIDAY") return false;
-          if (isWknd && ov.status !== "OPEN_EXTRA") return false;
-          if (isMon && idx < MORNING_SLOTS.length && !ov.allowMondayMorning && ov.status !== "OPEN_EXTRA") return false;
-          return true;
+          if (ov.status === "OPEN_EXTRA") {
+            return ovRegularSet.size > 0 ? ovRegularSet.has(t) : DEFAULT_FULL_DAY_HOURS.includes(t);
+          }
+          return ovRegularSet.has(t);
         };
 
         out += `
+          <div class="card" style="border-color:rgba(16,185,129,0.4);">
+            <span class="step-label" style="color:#34d399;">Horario Habitual por Día de la Semana</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Configura cada día (Lun a Dom)</h3>
+            <p class="subtitle" style="margin-bottom:10px;">
+              Selecciona un día (por ejemplo <strong>Lun</strong> si no abres por la mañana) y deja en <strong style="color:#34d399;">verde</strong> solo sus horas habituales de trabajo.
+            </p>
+
+            <div class="weekday-pills">
+              ${WEEKDAY_ITEMS.map((w) => {
+                const cnt = getRegularHoursSetForDow(w.dow).size;
+                const isSel = w.dow === selectedDow;
+                return `
+                  <button type="button" class="weekday-pill ${isSel ? "active" : ""}" data-action="select-config-dow" data-dow="${w.dow}">
+                    <div>${w.short}</div>
+                    <div style="font-size:9px;opacity:.85;margin-top:2px;">${esc(formatSlotCountAsHours(cnt))}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="row-between" style="margin-bottom:10px;background:var(--bg);padding:9px 11px;border-radius:11px;border:1px solid var(--border);">
+              <strong style="font-size:13px;color:#93c5fd;">Horario habitual: ${esc(dayInfo.full)} (${esc(formatSlotCountAsHours(regularSetForDay.size))})</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-dark" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="FULL">Mañana + Tarde</button>
+                <button type="button" class="btn-dark" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="AFTERNOON">Solo Tarde</button>
+                <button type="button" class="btn-danger" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="CLOSED">Cerrar ${esc(dayInfo.short)}</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <div class="subtitle" style="font-weight:700;text-transform:uppercase;margin-bottom:6px;">Mañana (08:00 – 15:00) · ${esc(dayInfo.full)}</div>
+              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
+                ${MORNING_SLOTS.map((t) => {
+                  const active = regularSetForDay.has(t);
+                  return `<button type="button" class="hour-chip ${active ? "open" : "closed"}" data-action="toggle-regular-hour" data-time="${t}">${t}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="subtitle" style="font-weight:700;text-transform:uppercase;margin-bottom:6px;">Tarde / Noche (15:00 – 22:00) · ${esc(dayInfo.full)}</div>
+              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
+                ${AFTERNOON_SLOTS.map((t) => {
+                  const active = regularSetForDay.has(t);
+                  return `<button type="button" class="hour-chip ${active ? "open" : "closed"}" data-action="toggle-regular-hour" data-time="${t}">${t}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
           <div class="card" style="border-color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "rgba(239,68,68,0.5)" : "rgba(59,130,246,0.35)"};">
             <span class="step-label" style="color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "#f87171" : "#60a5fa"};">Vacaciones / Cierre Temporal de Tienda</span>
             <h3 class="section-title" style="margin-bottom:6px;">Estado de Apertura de ${esc(state.settings.shopName)}</h3>
@@ -2118,8 +2274,8 @@
           </div>
 
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos y Horas</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Elige fecha para abrir/cerrar el día o pulsa sobre horas concretas para habilitarlas o quitarlas.</p>
+            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos y Horas Extra</h3>
+            <p class="subtitle" style="margin-bottom:12px;">Elige una fecha concreta para abrir/cerrar el día o pulsa sobre una hora en <strong style="color:#f87171;">rojo</strong> para habilitarla solo ese día.</p>
             <div class="form-grid-2" style="margin-bottom:12px;">
               <div class="field-box">
                 <label style="font-size:11px;color:#a1a1aa;">Fecha</label>
@@ -2137,11 +2293,11 @@
             </div>
 
             <div style="border-top:1px solid var(--border);padding-top:14px;">
-              <span class="step-label">Horario del ${esc(formatHumanDate(state.overrideDate))}</span>
-              <p class="subtitle" style="margin-bottom:10px;">Toca una hora en <strong style="color:#34d399;">verde</strong> para quitarla, o en <strong style="color:#f87171;">rojo</strong> para habilitarla.</p>
+              <span class="step-label">Horario del ${esc(formatHumanDate(state.overrideDate))} (08:00 – 22:00)</span>
+              <p class="subtitle" style="margin-bottom:10px;">Toca una hora en <strong style="color:#34d399;">verde</strong> para quitarla ese día, o en <strong style="color:#f87171;">rojo</strong> para habilitarla.</p>
               <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
-                ${ALL_SLOTS.map((t, idx) => {
-                  const open = isSlotCurrentlyOpen(t, idx);
+                ${ALL_SLOTS.map((t) => {
+                  const open = isSlotCurrentlyOpen(t);
                   return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-hour" data-time="${t}" data-open="${open ? "1" : "0"}">${t}</button>`;
                 }).join("")}
               </div>
@@ -2577,8 +2733,38 @@
         showToast("Semana extra abierta", "Se ha notificado a los clientes.", "ok");
       }
       else if (act === "sub-week") { await setDoc(getShopDoc("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true }); }
+      else if (act === "select-config-dow") {
+        state.selectedConfigDow = Number(btn.dataset.dow);
+        render();
+      }
+      else if (act === "preset-dow") {
+        const dow = Number(state.selectedConfigDow);
+        const preset = btn.dataset.preset;
+        const ws = { ...getWeeklyScheduleMap() };
+        if (preset === "FULL") ws[String(dow)] = [...DEFAULT_FULL_DAY_HOURS];
+        else if (preset === "AFTERNOON") ws[String(dow)] = [...DEFAULT_AFTERNOON_HOURS];
+        else ws[String(dow)] = [];
+        state.settings.weeklySchedule = ws;
+        await setDoc(getShopDoc("config", "shopSettings"), { weeklySchedule: ws }, { merge: true });
+        const dayObj = WEEKDAY_ITEMS.find((w) => w.dow === dow);
+        showToast(`Horario de ${dayObj?.full || "día"} guardado`, "Actualizado para todas las semanas.", "ok");
+      }
+      else if (act === "toggle-regular-hour") {
+        const time = btn.dataset.time;
+        const dow = Number(state.selectedConfigDow);
+        const ws = { ...getWeeklyScheduleMap() };
+        const reg = getRegularHoursSetForDow(dow);
+        const wasActive = reg.has(time);
+        if (wasActive) reg.delete(time);
+        else reg.add(time);
+        ws[String(dow)] = ALL_SLOTS.filter((t) => reg.has(t));
+        state.settings.weeklySchedule = ws;
+        await setDoc(getShopDoc("config", "shopSettings"), { weeklySchedule: ws }, { merge: true });
+        const dayObj = WEEKDAY_ITEMS.find((w) => w.dow === dow);
+        showToast(wasActive ? `${dayObj?.short}: ${time} quitada` : `${dayObj?.short}: ${time} añadida`, "Horario habitual actualizado.", "ok");
+      }
       else if (act === "ov-open") {
-        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", allowMondayMorning: true, enabledHours: [], disabledHours: [] });
+        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", enabledHours: [], disabledHours: [] });
         dispatchBackgroundPush({
           broadcastClients: true,
           excludeUid: state.uid,
@@ -2742,6 +2928,7 @@
         await setDoc(getDirectoryDoc(slug), { name, city, address, contactPhone, pin, photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "", createdAt: new Date().toISOString() });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
           adminPin: pin, extraWeeksUnlocked: 0, shopName: name, city, address, contactPhone, photoUrl: "",
+          weeklySchedule: buildDefaultWeeklySchedule(),
           suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "",
           pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
         });
