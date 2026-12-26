@@ -92,6 +92,7 @@
       padding: 7px 13px; border-radius: 999px; font-size: 11px; font-weight: 800;
       letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
     }
+    .btn-entrar:hover { background: #3b82f6; }
     .btn-danger {
       background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
       padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
@@ -233,6 +234,12 @@
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 20px; max-width: 440px; margin: 0 auto; text-align: center;
     }
+    .info-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; color: #93c5fd;
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 1px 6px; border-radius: 6px; margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -309,8 +316,8 @@
     const DEFAULT_WORKER_URL = "https://patillos-push.tripato24.workers.dev";
 
     const DEFAULT_SHOPS = [
-      { id: "patillos_barber", name: "Patillo's Barber", city: "Barbería Oficial", pin: "8064", photoUrl: "" },
-      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Barbería Oficial", pin: "1234", photoUrl: "" }
+      { id: "patillos_barber", name: "Patillo's Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "8064", photoUrl: "" },
+      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "1234", photoUrl: "" }
     ];
 
     const MORNING_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"];
@@ -356,6 +363,9 @@
         adminPin: "8064",
         extraWeeksUnlocked: 0,
         shopName: "Patillo's Barber",
+        city: "",
+        address: "",
+        contactPhone: "",
         photoUrl: "",
         pushWorkerUrl: DEFAULT_WORKER_URL,
         fcmVapidKey: ""
@@ -464,37 +474,44 @@
       showToast(photoUrl ? "Foto actualizada" : "Foto eliminada", "Los clientes ya ven la imagen actualizada al buscar la barbería.", "ok");
     }
 
+    function renderShopDirectoryCard(s) {
+      const isFav = state.favoriteShopIds.includes(s.id);
+      const subText = s.address
+        ? `📍 ${s.address}${s.city ? ` (${s.city})` : ""}`
+        : `📍 ${s.city || "Reservas online"}`;
+      return `
+        <div class="shop-card">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
+            <div style="min-width:0;flex:1;">
+              <strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</strong>
+              <div class="subtitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(subText)}</div>
+              <button type="button" class="info-pill" data-action="open-shop-info" data-id="${esc(s.id)}">ℹ️ Info</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "Quitar de favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
+            <button type="button" class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
+          </div>
+        </div>
+      `;
+    }
+
     function getFilteredShopsHtml(sortedShops) {
       const q = normalizeSearchText(state.shopSearchQuery);
       const filteredShops = sortedShops.filter((s) => {
         if (!q) return true;
         const nameNorm = normalizeSearchText(s.name);
         const cityNorm = normalizeSearchText(s.city);
-        return nameNorm.includes(q) || cityNorm.includes(q);
+        const addrNorm = normalizeSearchText(s.address);
+        return nameNorm.includes(q) || cityNorm.includes(q) || addrNorm.includes(q);
       });
 
       if (filteredShops.length === 0) {
         return `<p class="subtitle" style="padding:10px 0;">No se encontró ninguna barbería por ese nombre o ciudad.</p>`;
       }
 
-      return filteredShops.map((s) => {
-        const isFav = state.favoriteShopIds.includes(s.id);
-        return `
-          <div class="shop-card">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-              <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
-              <div style="min-width:0;">
-                <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <button data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "En favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
-              <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      return filteredShops.map((s) => renderShopDirectoryCard(s)).join("");
     }
 
     function getShopShareLink(shopId) {
@@ -933,6 +950,9 @@
         adminPin: shopMeta.pin || "8064",
         extraWeeksUnlocked: 0,
         shopName: shopMeta.name,
+        city: shopMeta.city || "",
+        address: shopMeta.address || "",
+        contactPhone: shopMeta.contactPhone || "",
         photoUrl: shopMeta.photoUrl || "",
         pushWorkerUrl: getActiveWorkerUrl(),
         fcmVapidKey: getActiveVapidKey()
@@ -948,18 +968,26 @@
             adminPin: shopMeta.pin || "8064",
             extraWeeksUnlocked: 0,
             shopName: shopMeta.name,
+            city: shopMeta.city || "",
+            address: shopMeta.address || "",
+            contactPhone: shopMeta.contactPhone || "",
             photoUrl: shopMeta.photoUrl || "",
             pushWorkerUrl: getActiveWorkerUrl(),
             fcmVapidKey: getActiveVapidKey()
           });
         } else {
-          if (cfgSnap.data().fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
-            state.globalPushConfig.fcmVapidKey = cfgSnap.data().fcmVapidKey;
-            state.globalPushConfig.pushWorkerUrl = cfgSnap.data().pushWorkerUrl || DEFAULT_WORKER_URL;
+          const data = cfgSnap.data();
+          if (data.fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
+            state.globalPushConfig.fcmVapidKey = data.fcmVapidKey;
+            state.globalPushConfig.pushWorkerUrl = data.pushWorkerUrl || DEFAULT_WORKER_URL;
             await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
           }
-          if (cfgSnap.data().photoUrl && !shopMeta.photoUrl) {
-            await setDoc(getDirectoryDoc(shopId), { photoUrl: cfgSnap.data().photoUrl }, { merge: true });
+          const syncDir = {};
+          if (data.photoUrl && !shopMeta.photoUrl) syncDir.photoUrl = data.photoUrl;
+          if (data.address && !shopMeta.address) syncDir.address = data.address;
+          if (data.contactPhone && !shopMeta.contactPhone) syncDir.contactPhone = data.contactPhone;
+          if (Object.keys(syncDir).length > 0) {
+            await setDoc(getDirectoryDoc(shopId), syncDir, { merge: true });
           }
         }
         const s1 = getShopDoc("services", "srv_corte", shopId);
@@ -1248,6 +1276,16 @@
                     <input name="city" class="input" placeholder="Ej. Fuengirola" required />
                   </div>
                 </div>
+                <div class="form-grid-2">
+                  <div class="field-box">
+                    <label style="font-size:11px;color:#a1a1aa;">Dirección del local</label>
+                    <input name="address" class="input" placeholder="Ej. Calle Larios 14" />
+                  </div>
+                  <div class="field-box">
+                    <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto</label>
+                    <input name="contactPhone" type="tel" class="input" placeholder="Ej. 612 345 678" />
+                  </div>
+                </div>
                 <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Contraseña / PIN del Negocio *</label>
                   <input name="pin" class="input" placeholder="Ej. 2468" maxlength="12" required />
@@ -1258,14 +1296,14 @@
 
             <div class="card">
               <h2 class="section-title" style="margin-bottom:6px;">Barberías Registradas (${sortedShops.length})</h2>
-              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o foto de perfil.</p>
+              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o información del local.</p>
               ${sortedShops.map((s) => `
-                <div class="shop-card">
+                <div class="shop-card" style="cursor:default;">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
                     <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">📍 ${esc(s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
+                      <div class="subtitle">📍 ${esc(s.address || s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
                     </div>
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -1341,26 +1379,13 @@
               <h2 class="section-title">★ Mis Barberías Favoritas</h2>
               ${favoriteShops.length === 0 ? `
                 <p class="subtitle" style="margin-top:8px;">Aún no tienes ninguna barbería en favoritos. Busca tu barbería abajo y pulsa en <strong>☆</strong> o entra desde el enlace que te comparta tu barbero.</p>
-              ` : favoriteShops.map((s) => `
-                <div class="shop-card">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                    <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
-                    <div style="min-width:0;">
-                      <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
-                      <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
-                    </div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <button data-action="toggle-fav" data-id="${esc(s.id)}" title="Quitar de favoritos" style="font-size:18px;color:#facc15;padding:4px;">★</button>
-                    <button class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
-                  </div>
-                </div>
-              `).join("")}
+              ` : favoriteShops.map((s) => renderShopDirectoryCard(s)).join("")}
             </div>
 
             <div class="card">
               <span class="step-label">Explorar</span>
               <h2 class="section-title">🔍 Buscar mi Barbería</h2>
+              <p class="subtitle" style="margin-top:2px;">Pulsa en <strong>ℹ️ Info</strong> para ver dirección y teléfono del local, o en <strong>Entrar</strong> para reservar.</p>
               <input id="shop-search-input" class="input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Busca por nombre o ciudad (ej. Fuengirola)..." style="margin-top:10px;margin-bottom:6px;" />
               <div id="shop-search-results">
                 ${getFilteredShopsHtml(sortedShops)}
@@ -1438,6 +1463,7 @@
                 ${isPushActive ? "🔔 Push ON" : "🔕 Push OFF"}
               </button>
               ${!isBusinessView ? `
+                <button class="btn-dark" data-action="open-shop-info" data-id="${esc(state.activeShopId)}" title="Información de la barbería">ℹ️</button>
                 <button class="btn-dark" data-action="toggle-fav" data-id="${esc(state.activeShopId)}" style="color:${isCurrentFav ? "#facc15" : "#a1a1aa"};">${isCurrentFav ? "★" : "☆"}</button>
                 <button class="btn-dark" data-action="open-notifs">Avisos${myNotifs.length > 0 ? ` (${myNotifs.length})` : ""}</button>
                 <button class="btn-dark" data-action="open-profile">👤</button>
@@ -1656,6 +1682,10 @@
       const shopInviteLink = getShopShareLink(state.activeShopId);
       const currentShopObj = state.shops.find((s) => s.id === state.activeShopId) || { name: state.settings.shopName, photoUrl: state.settings.photoUrl };
       const currentPhoto = state.settings.photoUrl || currentShopObj.photoUrl || "";
+      const currentCity = state.settings.city || currentShopObj.city || "";
+      const currentAddress = state.settings.address || currentShopObj.address || "";
+      const currentContactPhone = state.settings.contactPhone || currentShopObj.contactPhone || "";
+
       const confirmed = state.bookings
         .filter((b) => b.status === "CONFIRMED" && (!state.filterDate || b.date === state.filterDate))
         .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
@@ -1855,22 +1885,45 @@
         `;
       } else if (state.hostTab === "SETTINGS") {
         out += `
-          <div class="card" style="border-color:rgba(59,130,246,0.35);">
-            <span class="step-label">Imagen Pública de la Barbería</span>
-            <h3 class="section-title" style="margin-bottom:6px;">Foto de Perfil de ${esc(state.settings.shopName)}</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Esta foto aparecerá en el buscador y en favoritos de tus clientes en lugar de las iniciales.</p>
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div class="card" style="border-color:rgba(59,130,246,0.4);">
+            <span class="step-label">Ficha Pública para Clientes</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Información de la Barbería</h3>
+            <p class="subtitle" style="margin-bottom:14px;">Estos datos y la foto de perfil se mostrarán cuando un cliente toque tu barbería en el buscador o en favoritos.</p>
+
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg);padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
               <div class="shop-avatar" style="width:68px;height:68px;border-radius:16px;font-size:18px;">
                 ${currentPhoto ? `<img src="${esc(currentPhoto)}" alt="${esc(state.settings.shopName)}" />` : esc(getInitials(state.settings.shopName))}
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
-                <label class="btn-amber" style="cursor:pointer;text-align:center;">
+                <label class="btn-dark" style="cursor:pointer;text-align:center;border-color:rgba(59,130,246,0.45);color:#93c5fd;">
                   📷 ${currentPhoto ? "Cambiar Foto de Perfil" : "Subir Foto de Perfil"}
                   <input type="file" accept="image/*" data-action="upload-shop-photo" data-shop-id="${esc(state.activeShopId)}" style="display:none;" />
                 </label>
                 ${currentPhoto ? `<button type="button" class="btn-danger" data-action="remove-shop-photo" data-shop-id="${esc(state.activeShopId)}">Quitar foto (usar iniciales)</button>` : ""}
               </div>
             </div>
+
+            <form data-form="save-shop-info" style="display:grid;gap:12px;">
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Nombre de la barbería *</label>
+                <input name="shopName" class="input" value="${esc(state.settings.shopName)}" required />
+              </div>
+              <div class="form-grid-2">
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad</label>
+                  <input name="city" class="input" value="${esc(currentCity)}" placeholder="Ej. Fuengirola" />
+                </div>
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto del local</label>
+                  <input name="contactPhone" type="tel" class="input" value="${esc(currentContactPhone)}" placeholder="Ej. 612 345 678" />
+                </div>
+              </div>
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Dirección exacta del local</label>
+                <input name="address" class="input" value="${esc(currentAddress)}" placeholder="Ej. Av. Condes de San Isidro 18" />
+              </div>
+              <button type="submit" class="btn-amber">Guardar Información de la Barbería</button>
+            </form>
           </div>
 
           <div class="card">
@@ -1903,7 +1956,54 @@
       const m = state.modal;
       const sortedShops = sortShopsAlphabetically(state.shops);
       let inner = "";
-      if (m.type === "BOOK" || m.type === "WAITLIST") {
+      if (m.type === "SHOP_INFO") {
+        const sh = state.shops.find((s) => s.id === m.shopId);
+        if (!sh) return "";
+        const isFav = state.favoriteShopIds.includes(sh.id);
+        const rawPhone = String(sh.contactPhone || "").trim();
+        const telClean = normPhone(rawPhone);
+        inner = `
+          <div class="row-between" style="margin-bottom:14px;">
+            <span class="step-label" style="margin:0;">Información del Local</span>
+            <button data-action="close-modal" style="padding:4px 6px;font-size:16px;color:#a1a1aa;">✕</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <div class="shop-avatar" style="width:68px;height:68px;border-radius:18px;font-size:20px;">
+              ${renderShopAvatarContent(sh)}
+            </div>
+            <div style="min-width:0;flex:1;">
+              <h3 style="font-size:18px;font-weight:800;line-height:1.25;">${esc(sh.name)}</h3>
+              ${sh.city ? `<div class="subtitle" style="margin-top:4px;font-size:12px;">🏙️ ${esc(sh.city)}</div>` : ""}
+            </div>
+          </div>
+
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;display:grid;gap:10px;font-size:13px;margin-bottom:16px;">
+            <div>
+              <div style="font-size:11px;color:#a1a1aa;font-weight:600;">📍 Dirección</div>
+              <div style="margin-top:2px;font-weight:600;">${sh.address ? esc(sh.address) : (sh.city ? esc(sh.city) : "Dirección no especificada")}</div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:10px;">
+              <div style="font-size:11px;color:#a1a1aa;font-weight:600;">📞 Teléfono de contacto</div>
+              ${rawPhone ? `
+                <div style="margin-top:3px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong style="color:#60a5fa;font-size:14px;">${esc(rawPhone)}</strong>
+                  ${telClean.length >= 6 ? `<a href="tel:${esc(rawPhone)}" class="btn-dark" style="padding:6px 10px;font-size:11px;color:#34d399;border-color:rgba(16,185,129,0.4);">Llamar ahora</a>` : ""}
+                </div>
+              ` : `<div style="margin-top:2px;color:#71717a;">Teléfono no especificado</div>`}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-dark" data-action="toggle-fav" data-id="${esc(sh.id)}" style="color:${isFav ? "#facc15" : "#d4d4d8"};">
+              ${isFav ? "★ En favoritos" : "☆ Favorito"}
+            </button>
+            <button type="button" class="btn-amber" data-action="enter-shop-client" data-id="${esc(sh.id)}" style="flex:1;">
+              Entrar y Pedir Cita
+            </button>
+          </div>
+        `;
+      } else if (m.type === "BOOK" || m.type === "WAITLIST") {
         inner = `
           <div class="row-between" style="margin-bottom:12px;">
             <h3 class="section-title">${m.type === "BOOK" ? "Confirmar tu Cita" : "Unirse a Lista de Espera"}</h3>
@@ -1979,9 +2079,19 @@
               <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
               <input name="name" class="input" value="${esc(sh.name)}" required />
             </div>
+            <div class="form-grid-2">
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad</label>
+                <input name="city" class="input" value="${esc(sh.city || "")}" />
+              </div>
+              <div class="field-box">
+                <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto</label>
+                <input name="contactPhone" type="tel" class="input" value="${esc(sh.contactPhone || "")}" placeholder="Ej. 612 345 678" />
+              </div>
+            </div>
             <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad *</label>
-              <input name="city" class="input" value="${esc(sh.city || "")}" required />
+              <label style="font-size:11px;color:#a1a1aa;">Dirección del local</label>
+              <input name="address" class="input" value="${esc(sh.address || "")}" placeholder="Ej. Calle Larios 14" />
             </div>
             <div class="field-box">
               <label style="font-size:11px;color:#a1a1aa;">Contraseña / PIN del Negocio *</label>
@@ -2061,7 +2171,11 @@
         state.modal = null;
         persistSession();
         render();
+      } else if (act === "open-shop-info") {
+        state.modal = { type: "SHOP_INFO", shopId: btn.dataset.id };
+        render();
       } else if (act === "enter-shop-client") {
+        state.modal = null;
         state.clientSection = "BOOKING";
         await subscribeToShop(btn.dataset.id);
         render();
@@ -2317,12 +2431,14 @@
       } else if (kind === "create-shop") {
         const name = String(fd.get("name") || "").trim();
         const city = String(fd.get("city") || "").trim() || "Barbería Oficial";
+        const address = String(fd.get("address") || "").trim();
+        const contactPhone = String(fd.get("contactPhone") || "").trim();
         const pin = String(fd.get("pin") || "").trim();
         if (!name || !pin) return;
         const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + Date.now().toString(36).slice(-3);
-        await setDoc(getDirectoryDoc(slug), { name, city, pin, photoUrl: "", createdAt: new Date().toISOString() });
+        await setDoc(getDirectoryDoc(slug), { name, city, address, contactPhone, pin, photoUrl: "", createdAt: new Date().toISOString() });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
-          adminPin: pin, extraWeeksUnlocked: 0, shopName: name, photoUrl: "",
+          adminPin: pin, extraWeeksUnlocked: 0, shopName: name, city, address, contactPhone, photoUrl: "",
           pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
         });
         await setDoc(getShopDoc("services", "srv_corte", slug), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
@@ -2332,12 +2448,28 @@
         const sid = form.dataset.id;
         const name = String(fd.get("name") || "").trim();
         const city = String(fd.get("city") || "").trim();
+        const address = String(fd.get("address") || "").trim();
+        const contactPhone = String(fd.get("contactPhone") || "").trim();
         const pin = String(fd.get("pin") || "").trim();
-        await setDoc(getDirectoryDoc(sid), { name, city, pin }, { merge: true });
-        await setDoc(getShopDoc("config", "shopSettings", sid), { shopName: name, adminPin: pin }, { merge: true });
+        await setDoc(getDirectoryDoc(sid), { name, city, address, contactPhone, pin }, { merge: true });
+        await setDoc(getShopDoc("config", "shopSettings", sid), { shopName: name, city, address, contactPhone, adminPin: pin }, { merge: true });
         state.modal = null;
         render();
         showToast("Barbería actualizada", name, "ok");
+      } else if (kind === "save-shop-info") {
+        const sid = state.activeShopId;
+        if (!sid) return;
+        const shopName = String(fd.get("shopName") || "").trim();
+        const city = String(fd.get("city") || "").trim();
+        const address = String(fd.get("address") || "").trim();
+        const contactPhone = String(fd.get("contactPhone") || "").trim();
+        if (!shopName) return;
+        await setDoc(getDirectoryDoc(sid), { name: shopName, city, address, contactPhone }, { merge: true });
+        await setDoc(getShopDoc("config", "shopSettings", sid), { shopName, city, address, contactPhone }, { merge: true });
+        state.settings = { ...state.settings, shopName, city, address, contactPhone };
+        state.shops = state.shops.map((s) => (s.id === sid ? { ...s, name: shopName, city, address, contactPhone } : s));
+        render();
+        showToast("Información guardada", "Los clientes ya ven la dirección y contacto actualizados.", "ok");
       } else if (kind === "save-global-push") {
         const workerUrl = String(fd.get("workerUrl") || "").trim();
         const vapidKey = String(fd.get("vapidKey") || "").trim();
@@ -2383,7 +2515,15 @@
         for (const baseShop of DEFAULT_SHOPS) {
           const dRef = getDirectoryDoc(baseShop.id);
           if (!(await getDoc(dRef)).exists()) {
-            await setDoc(dRef, { name: baseShop.name, city: baseShop.city, pin: baseShop.pin, photoUrl: "", createdAt: new Date().toISOString() });
+            await setDoc(dRef, {
+              name: baseShop.name,
+              city: baseShop.city,
+              address: baseShop.address || "",
+              contactPhone: baseShop.contactPhone || "",
+              pin: baseShop.pin,
+              photoUrl: "",
+              createdAt: new Date().toISOString()
+            });
           }
         }
         const gPushSnap = await getDoc(getGlobalPushDoc());
