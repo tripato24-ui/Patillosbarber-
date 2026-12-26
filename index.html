@@ -51,7 +51,7 @@
       width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       display: flex; align-items: center; justify-content: center; color: #ffffff;
-      flex-shrink: 0;
+      flex-shrink: 0; overflow: hidden;
     }
     .title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .title-row h1 { font-size: 15px; font-weight: 700; word-break: break-word; }
@@ -174,8 +174,12 @@
       padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px;
     }
     .shop-avatar {
-      width: 42px; height: 42px; border-radius: 12px; background: #0f1115; border: 1px solid #2e333f;
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #60a5fa; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 12px; background: #0f1115; border: 1px solid #2e333f;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #60a5fa;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .shop-avatar img, .logo-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .input {
       display: block; width: 100%; max-width: 100%; min-width: 0; height: 40px;
@@ -305,15 +309,14 @@
     const DEFAULT_WORKER_URL = "https://patillos-push.tripato24.workers.dev";
 
     const DEFAULT_SHOPS = [
-      { id: "patillos_barber", name: "Patillo's Barber", city: "Barbería Oficial", pin: "8064" },
-      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Barbería Oficial", pin: "1234" }
+      { id: "patillos_barber", name: "Patillo's Barber", city: "Barbería Oficial", pin: "8064", photoUrl: "" },
+      { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Barbería Oficial", pin: "1234", photoUrl: "" }
     ];
 
     const MORNING_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30"];
     const AFTERNOON_SLOTS = ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
     const ALL_SLOTS = [...MORNING_SLOTS, ...AFTERNOON_SLOTS];
 
-    // Capturar enlace de invitación ?barberia=ID si el cliente entra desde el link del barbero
     const urlInviteShopId = (() => {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -353,6 +356,7 @@
         adminPin: "8064",
         extraWeeksUnlocked: 0,
         shopName: "Patillo's Barber",
+        photoUrl: "",
         pushWorkerUrl: DEFAULT_WORKER_URL,
         fcmVapidKey: ""
       },
@@ -414,6 +418,53 @@
         .trim();
     }
 
+    function renderShopAvatarContent(shopObj) {
+      if (shopObj && shopObj.photoUrl) {
+        return `<img src="${esc(shopObj.photoUrl)}" alt="${esc(shopObj.name || "Barbería")}" />`;
+      }
+      return esc(getInitials(shopObj?.name || "PB"));
+    }
+
+    function compressImageToDataUrl(file, maxSize = 260, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagen no válido."));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+              if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            } else {
+              if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveShopPhoto(shopId, photoUrl) {
+      if (!shopId) return;
+      await setDoc(getDirectoryDoc(shopId), { photoUrl }, { merge: true });
+      await setDoc(getShopDoc("config", "shopSettings", shopId), { photoUrl }, { merge: true });
+      if (state.activeShopId === shopId) {
+        state.settings.photoUrl = photoUrl;
+      }
+      state.shops = state.shops.map((s) => (s.id === shopId ? { ...s, photoUrl } : s));
+      render();
+      showToast(photoUrl ? "Foto actualizada" : "Foto eliminada", "Los clientes ya ven la imagen actualizada al buscar la barbería.", "ok");
+    }
+
     function getFilteredShopsHtml(sortedShops) {
       const q = normalizeSearchText(state.shopSearchQuery);
       const filteredShops = sortedShops.filter((s) => {
@@ -432,7 +483,7 @@
         return `
           <div class="shop-card">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-              <div class="shop-avatar">${esc(getInitials(s.name))}</div>
+              <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
               <div style="min-width:0;">
                 <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
                 <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
@@ -861,6 +912,7 @@
         adminPin: shopMeta.pin || "8064",
         extraWeeksUnlocked: 0,
         shopName: shopMeta.name,
+        photoUrl: shopMeta.photoUrl || "",
         pushWorkerUrl: getActiveWorkerUrl(),
         fcmVapidKey: getActiveVapidKey()
       };
@@ -875,13 +927,19 @@
             adminPin: shopMeta.pin || "8064",
             extraWeeksUnlocked: 0,
             shopName: shopMeta.name,
+            photoUrl: shopMeta.photoUrl || "",
             pushWorkerUrl: getActiveWorkerUrl(),
             fcmVapidKey: getActiveVapidKey()
           });
-        } else if (cfgSnap.data().fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
-          state.globalPushConfig.fcmVapidKey = cfgSnap.data().fcmVapidKey;
-          state.globalPushConfig.pushWorkerUrl = cfgSnap.data().pushWorkerUrl || DEFAULT_WORKER_URL;
-          await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
+        } else {
+          if (cfgSnap.data().fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
+            state.globalPushConfig.fcmVapidKey = cfgSnap.data().fcmVapidKey;
+            state.globalPushConfig.pushWorkerUrl = cfgSnap.data().pushWorkerUrl || DEFAULT_WORKER_URL;
+            await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
+          }
+          if (cfgSnap.data().photoUrl && !shopMeta.photoUrl) {
+            await setDoc(getDirectoryDoc(shopId), { photoUrl: cfgSnap.data().photoUrl }, { merge: true });
+          }
         }
         const s1 = getShopDoc("services", "srv_corte", shopId);
         if (!(await getDoc(s1)).exists()) {
@@ -1099,9 +1157,11 @@
         root.innerHTML = `
           <div class="welcome-wrap">
             <div class="logo-box" style="width:68px;height:68px;border-radius:20px;margin-bottom:18px;box-shadow:0 12px 35px rgba(37,99,235,0.35);">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
-              </svg>
+              ${invitedShop && invitedShop.photoUrl ? `<img src="${esc(invitedShop.photoUrl)}" alt="${esc(invitedShop.name)}" />` : `
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>
+                </svg>
+              `}
             </div>
             <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">Reservas Barbería</h1>
             <p class="subtitle" style="font-size:13px;margin-top:6px;margin-bottom:24px;">
@@ -1173,11 +1233,11 @@
 
             <div class="card">
               <h2 class="section-title" style="margin-bottom:6px;">Barberías Registradas (${sortedShops.length})</h2>
-              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o probar las notificaciones de cada una.</p>
+              <p class="subtitle" style="margin-bottom:10px;">Ordenadas alfabéticamente. Pulsa <strong>Gestionar</strong> para entrar a configurar horarios, tarifas o foto de perfil.</p>
               ${sortedShops.map((s) => `
                 <div class="shop-card">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                    <div class="shop-avatar">${esc(getInitials(s.name))}</div>
+                    <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
                       <div class="subtitle">📍 ${esc(s.city || "Barbería")} · PIN: <strong style="color:#60a5fa;">${esc(s.pin)}</strong></div>
@@ -1251,7 +1311,6 @@
               </div>
             ` : ""}
 
-            <!-- MIS BARBERÍAS FAVORITAS -->
             <div class="card" style="border-color:rgba(59,130,246,0.35);">
               <span class="step-label">Acceso Directo</span>
               <h2 class="section-title">★ Mis Barberías Favoritas</h2>
@@ -1260,7 +1319,7 @@
               ` : favoriteShops.map((s) => `
                 <div class="shop-card">
                   <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                    <div class="shop-avatar">${esc(getInitials(s.name))}</div>
+                    <div class="shop-avatar">${renderShopAvatarContent(s)}</div>
                     <div style="min-width:0;">
                       <strong style="font-size:14px;display:block;">${esc(s.name)}</strong>
                       <div class="subtitle">📍 ${esc(s.city || "Reservas online")}</div>
@@ -1274,7 +1333,6 @@
               `).join("")}
             </div>
 
-            <!-- BUSCAR MI BARBERÍA POR NOMBRE O CIUDAD -->
             <div class="card">
               <span class="step-label">Explorar</span>
               <h2 class="section-title">🔍 Buscar mi Barbería</h2>
@@ -1284,7 +1342,6 @@
               </div>
             </div>
 
-            <!-- PERFIL Y SALIR DE CUENTA -->
             <div class="card row-between">
               <div>
                 <strong>👤 Mi Perfil de Cliente</strong>
@@ -1305,6 +1362,8 @@
       const now = new Date();
       const np = normPhone(state.clientProfile.phone);
       const isBusinessView = state.accountMode === "BUSINESS" || state.accountMode === "SUPERHOST";
+      const currentShopObj = state.shops.find((s) => s.id === state.activeShopId) || { name: state.settings.shopName, photoUrl: state.settings.photoUrl };
+      const currentPhoto = state.settings.photoUrl || currentShopObj.photoUrl || "";
 
       const myBookings = state.bookings
         .filter((b) => b.status === "CONFIRMED" && ((np.length >= 6 && normPhone(b.clientPhone) === np) || b.authUid === state.uid))
@@ -1340,6 +1399,7 @@
               ` : state.accountMode === "SUPERHOST" ? `
                 <button class="btn-dark" data-action="back-to-superhost" style="padding:8px 10px;" title="Volver a lista de barberías">← Host</button>
               ` : ""}
+              ${currentPhoto ? `<div class="logo-box" style="width:36px;height:36px;"><img src="${esc(currentPhoto)}" alt="${esc(state.settings.shopName)}" /></div>` : ""}
               <div style="min-width:0;">
                 <div class="title-row">
                   <h1>${esc(state.settings.shopName)}</h1>
@@ -1569,6 +1629,8 @@
     function renderHostPanel(now, horizon) {
       const isSuperHost = state.accountMode === "SUPERHOST";
       const shopInviteLink = getShopShareLink(state.activeShopId);
+      const currentShopObj = state.shops.find((s) => s.id === state.activeShopId) || { name: state.settings.shopName, photoUrl: state.settings.photoUrl };
+      const currentPhoto = state.settings.photoUrl || currentShopObj.photoUrl || "";
       const confirmed = state.bookings
         .filter((b) => b.status === "CONFIRMED" && (!state.filterDate || b.date === state.filterDate))
         .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
@@ -1768,6 +1830,24 @@
         `;
       } else if (state.hostTab === "SETTINGS") {
         out += `
+          <div class="card" style="border-color:rgba(59,130,246,0.35);">
+            <span class="step-label">Imagen Pública de la Barbería</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Foto de Perfil de ${esc(state.settings.shopName)}</h3>
+            <p class="subtitle" style="margin-bottom:12px;">Esta foto aparecerá en el buscador y en favoritos de tus clientes en lugar de las iniciales.</p>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div class="shop-avatar" style="width:68px;height:68px;border-radius:16px;font-size:18px;">
+                ${currentPhoto ? `<img src="${esc(currentPhoto)}" alt="${esc(state.settings.shopName)}" />` : esc(getInitials(state.settings.shopName))}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
+                <label class="btn-amber" style="cursor:pointer;text-align:center;">
+                  📷 ${currentPhoto ? "Cambiar Foto de Perfil" : "Subir Foto de Perfil"}
+                  <input type="file" accept="image/*" data-action="upload-shop-photo" data-shop-id="${esc(state.activeShopId)}" style="display:none;" />
+                </label>
+                ${currentPhoto ? `<button type="button" class="btn-danger" data-action="remove-shop-photo" data-shop-id="${esc(state.activeShopId)}">Quitar foto (usar iniciales)</button>` : ""}
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <h3 class="section-title" style="margin-bottom:6px;">Contraseña / PIN del Negocio</h3>
             <p class="subtitle" style="margin-bottom:12px;">Esta es la contraseña con la que entra ${esc(state.settings.shopName)} a su panel.</p>
@@ -1859,6 +1939,16 @@
         if (!sh) return "";
         inner = `
           <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Editar Barbería</h3><button data-action="close-modal">✕</button></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--bg);padding:10px;border-radius:12px;border:1px solid var(--border);">
+            <div class="shop-avatar" style="width:52px;height:52px;">${renderShopAvatarContent(sh)}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+              <label class="btn-dark" style="cursor:pointer;text-align:center;">
+                📷 ${sh.photoUrl ? "Cambiar foto" : "Subir foto"}
+                <input type="file" accept="image/*" data-action="upload-shop-photo" data-shop-id="${esc(sh.id)}" style="display:none;" />
+              </label>
+              ${sh.photoUrl ? `<button type="button" class="btn-danger" style="padding:5px 8px;font-size:11px;" data-action="remove-shop-photo" data-shop-id="${esc(sh.id)}">Quitar foto</button>` : ""}
+            </div>
+          </div>
           <form data-form="update-shop" data-id="${esc(sh.id)}" style="display:grid;gap:10px;">
             <div class="field-box">
               <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
@@ -1968,6 +2058,8 @@
       } else if (act === "open-edit-shop") {
         state.modal = { type: "EDIT_SHOP", shopId: btn.dataset.id };
         render();
+      } else if (act === "remove-shop-photo") {
+        await saveShopPhoto(btn.dataset.shopId, "");
       } else if (act === "delete-shop") {
         const sid = btn.dataset.id;
         if (sid === "patillos_barber") return;
@@ -2124,7 +2216,7 @@
       }
     });
 
-    document.addEventListener("change", (e) => {
+    document.addEventListener("change", async (e) => {
       const el = e.target;
       if (el.dataset.action === "filter-date") { state.filterDate = el.value; render(); }
       else if (el.dataset.action === "ov-date") { state.overrideDate = el.value; render(); }
@@ -2132,6 +2224,17 @@
       else if (el.dataset.action === "manual-date") { state.manualBookDate = el.value; render(); }
       else if (el.dataset.action === "manual-srv") { state.manualBookServiceId = el.value; render(); }
       else if (el.dataset.action === "resched-date" && state.modal) { state.modal.newDate = el.value; render(); }
+      else if (el.dataset.action === "upload-shop-photo") {
+        const file = el.files && el.files[0];
+        const sid = el.dataset.shopId;
+        if (!file || !sid) return;
+        try {
+          const compressed = await compressImageToDataUrl(file, 260, 0.82);
+          await saveShopPhoto(sid, compressed);
+        } catch (err) {
+          showToast("Error con la foto", err.message, "err");
+        }
+      }
     });
 
     document.addEventListener("submit", async (e) => {
@@ -2189,9 +2292,9 @@
         const pin = String(fd.get("pin") || "").trim();
         if (!name || !pin) return;
         const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + Date.now().toString(36).slice(-3);
-        await setDoc(getDirectoryDoc(slug), { name, city, pin, createdAt: new Date().toISOString() });
+        await setDoc(getDirectoryDoc(slug), { name, city, pin, photoUrl: "", createdAt: new Date().toISOString() });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
-          adminPin: pin, extraWeeksUnlocked: 0, shopName: name,
+          adminPin: pin, extraWeeksUnlocked: 0, shopName: name, photoUrl: "",
           pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
         });
         await setDoc(getShopDoc("services", "srv_corte", slug), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
@@ -2252,7 +2355,7 @@
         for (const baseShop of DEFAULT_SHOPS) {
           const dRef = getDirectoryDoc(baseShop.id);
           if (!(await getDoc(dRef)).exists()) {
-            await setDoc(dRef, { name: baseShop.name, city: baseShop.city, pin: baseShop.pin, createdAt: new Date().toISOString() });
+            await setDoc(dRef, { name: baseShop.name, city: baseShop.city, pin: baseShop.pin, photoUrl: "", createdAt: new Date().toISOString() });
           }
         }
         const gPushSnap = await getDoc(getGlobalPushDoc());
