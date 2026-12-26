@@ -339,6 +339,8 @@
         const paramShop = (params.get("barberia") || params.get("shop") || "").trim();
         if (paramShop) {
           localStorage.setItem(PENDING_INVITE_KEY, paramShop);
+          // Limpiar el parámetro de la URL actual para que al cerrar/reabrir la app entre en el menú principal normal
+          window.history.replaceState(null, "", window.location.pathname + window.location.hash);
           return paramShop;
         }
         return localStorage.getItem(PENDING_INVITE_KEY) || "";
@@ -349,11 +351,14 @@
       try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
     })();
 
+    const initialAccountMode = savedSession?.accountMode || "WELCOME";
+    const initialActiveShopId = initialAccountMode === "BUSINESS" ? (savedSession?.activeShopId || null) : null;
+
     const state = {
       uid: null,
-      accountMode: savedSession?.accountMode || "WELCOME",
-      activeShopId: savedSession?.activeShopId || null,
-      clientSection: savedSession?.activeShopId ? "BOOKING" : "HUB",
+      accountMode: initialAccountMode,
+      activeShopId: initialActiveShopId,
+      clientSection: "HUB",
       hostTab: "BOOKINGS",
       shops: [...DEFAULT_SHOPS],
       pendingInviteShopId: urlInviteShopId,
@@ -556,9 +561,11 @@
 
     function persistSession() {
       try {
+        // Para clientes siempre guardamos el menú principal ("HUB") como pantalla inicial por defecto
+        const savedShopForSession = state.accountMode === "BUSINESS" ? state.activeShopId : null;
         localStorage.setItem(SESSION_KEY, JSON.stringify({
           accountMode: state.accountMode,
-          activeShopId: state.activeShopId
+          activeShopId: savedShopForSession
         }));
       } catch {}
     }
@@ -2185,7 +2192,11 @@
         await subscribeToShop(btn.dataset.id);
         render();
       } else if (act === "back-to-hub") {
+        shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
+        shopUnsubs = [];
+        state.activeShopId = null;
         state.clientSection = "HUB";
+        persistSession();
         render();
       } else if (act === "superhost-enter-shop") {
         state.hostTab = "BOOKINGS";
@@ -2568,7 +2579,7 @@
         render();
       });
 
-      if (state.activeShopId && (state.accountMode === "BUSINESS" || state.accountMode === "SUPERHOST" || (state.accountMode === "CLIENT" && state.clientSection === "BOOKING"))) {
+      if (state.activeShopId && state.accountMode === "BUSINESS") {
         await subscribeToShop(state.activeShopId);
       } else {
         render();
