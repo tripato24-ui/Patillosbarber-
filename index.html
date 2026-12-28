@@ -203,9 +203,15 @@
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .input {
-      display: block; width: 100%; max-width: 100%; min-width: 0; height: 40px;
-      background: var(--bg); border: 1px solid #3f3f46; border-radius: 11px;
-      padding: 8px 11px; font-size: 13px; margin-top: 5px; -webkit-appearance: none; appearance: none;
+      display: block; width: 100%; max-width: 100%; min-width: 0; height: 42px;
+      background: var(--bg); border: 1px solid #3f3f46; border-radius: 12px;
+      padding: 8px 12px; font-size: 13px; margin-top: 5px; -webkit-appearance: none; appearance: none;
+    }
+    select.input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
     }
     input[type="date"].input {
       width: 100% !important;
@@ -215,12 +221,13 @@
     }
     .input:focus { outline: none; border-color: var(--amber); }
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
-      background: var(--card); border: 1px solid #3f3f46; border-radius: 18px;
-      width: 100%; max-width: 430px; padding: 16px; max-height: 90vh; overflow-y: auto; overflow-x: hidden;
+      background: var(--card); border: 1px solid #3f3f46; border-radius: 20px;
+      width: 100%; max-width: 430px; padding: 18px; max-height: 90vh; overflow-y: auto; overflow-x: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
     }
     .toast-box {
       position: fixed; bottom: 16px; right: 14px; left: 14px; max-width: 380px; margin-left: auto;
@@ -262,10 +269,176 @@
     }
     .hour-chip.open { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
     .hour-chip.closed { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #f87171; text-decoration: line-through; }
-    .welcome-wrap {
-      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; max-width: 440px; margin: 0 auto; text-align: center;
+
+    /* PANTALLA DE ENTRADA REDISEÑADA */
+    .welcome-screen {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(200, 161, 86, 0.16) 0%, rgba(37, 99, 235, 0.08) 38%, rgba(15, 17, 21, 0) 70%),
+        var(--bg);
     }
+    .welcome-box {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .welcome-emblem {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #23272e, #121418);
+      border: 2px solid #c8a156;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(200, 161, 86, 0.22);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .welcome-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f5df9c;
+      background: rgba(200, 161, 86, 0.12);
+      border: 1px solid rgba(200, 161, 86, 0.35);
+      margin-bottom: 10px;
+    }
+    .welcome-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .welcome-desc {
+      font-size: 13px;
+      color: #a1a1aa;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      max-width: 340px;
+    }
+    .role-cards {
+      width: 100%;
+      display: grid;
+      gap: 12px;
+    }
+    .role-card {
+      width: 100%;
+      text-align: left;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .role-card:active {
+      transform: scale(0.985);
+    }
+    .role-card.client {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(23, 26, 33, 0.96));
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.14);
+    }
+    .role-card.client:hover {
+      border-color: #60a5fa;
+    }
+    .role-card.business {
+      background: linear-gradient(135deg, rgba(200, 161, 86, 0.12), rgba(23, 26, 33, 0.96));
+      border: 1px solid rgba(200, 161, 86, 0.35);
+    }
+    .role-card.business:hover {
+      border-color: #c8a156;
+    }
+    .role-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .role-icon.client {
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+    .role-icon.business {
+      background: rgba(200, 161, 86, 0.16);
+      border: 1px solid rgba(245, 223, 156, 0.3);
+    }
+    .role-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .role-kicker {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+    .role-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .role-sub {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .role-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .role-arrow.client {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .role-arrow.business {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5df9c;
+      border: 1px solid rgba(245, 223, 156, 0.25);
+    }
+    .welcome-footer {
+      margin-top: 22px;
+      font-size: 11px;
+      color: #71717a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .info-pill {
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 10px; font-weight: 700; color: #93c5fd;
@@ -1468,40 +1641,57 @@
       const root = document.getElementById("app");
       const sortedShops = sortShopsAlphabetically(state.shops);
 
-      // 1. PANTALLA INICIAL DE ELECCIÓN: CLIENTE VS NEGOCIO / HOST
+      // 1. PANTALLA INICIAL DE ELECCIÓN REDISEÑADA: CLIENTE VS NEGOCIO / HOST
       if (state.accountMode === "WELCOME") {
         const invitedShop = state.pendingInviteShopId ? sortedShops.find((s) => s.id === state.pendingInviteShopId) : null;
         root.innerHTML = `
-          <div class="welcome-wrap">
-            <div class="logo-box" style="width:74px;height:74px;border-radius:20px;margin-bottom:18px;box-shadow:0 12px 35px rgba(200,161,86,0.28);">
-              ${invitedShop && invitedShop.photoUrl
-                ? `<img src="${esc(invitedShop.photoUrl)}" alt="${esc(invitedShop.name)}" />`
-                : `<img src="${APP_EMBLEM_SVG}" alt="Reservas Barbería" />`}
+          <div class="welcome-screen">
+            <div class="welcome-box">
+              <div class="welcome-emblem">
+                ${invitedShop && invitedShop.photoUrl
+                  ? `<img src="${esc(invitedShop.photoUrl)}" alt="${esc(invitedShop.name)}" />`
+                  : `<img src="${APP_EMBLEM_SVG}" alt="Reservas Barbería" />`}
+              </div>
+
+              <span class="welcome-badge">✂️ Agenda Online 24/7</span>
+              <h1 class="welcome-title">Reservas Barbería</h1>
+              <p class="welcome-desc">
+                ${invitedShop
+                  ? `Has recibido el enlace directo de <strong style="color:#60a5fa;">${esc(invitedShop.name)}</strong>`
+                  : "Elige cómo deseas entrar para gestionar o reservar tu cita al instante"}
+              </p>
+
+              <div class="role-cards">
+                <button type="button" class="role-card client" data-action="choose-client">
+                  <div class="role-icon client">💈</div>
+                  <div class="role-body">
+                    <span class="role-kicker" style="color:#60a5fa;">Acceso Rápido</span>
+                    <div class="role-title">Soy Cliente</div>
+                    <div class="role-sub">
+                      ${invitedShop
+                        ? `Añade ${esc(invitedShop.name)} a tus favoritos y pide hora.`
+                        : "Busca tu barbería por nombre o ciudad y reserva tu turno."}
+                    </div>
+                  </div>
+                  <div class="role-arrow client">→</div>
+                </button>
+
+                <button type="button" class="role-card business" data-action="open-biz-login">
+                  <div class="role-icon business">🔑</div>
+                  <div class="role-body">
+                    <span class="role-kicker" style="color:#f5df9c;">Panel Profesional</span>
+                    <div class="role-title">Soy Negocio / Host</div>
+                    <div class="role-sub">Administra tu agenda, horarios, tarifas o acceso Super Host.</div>
+                  </div>
+                  <div class="role-arrow business">→</div>
+                </button>
+              </div>
+
+              <div class="welcome-footer">
+                <span class="live-dot"></span>
+                <span>Sincronización en tiempo real</span>
+              </div>
             </div>
-            <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">Reservas Barbería</h1>
-            <p class="subtitle" style="font-size:13px;margin-top:6px;margin-bottom:24px;">
-              ${invitedShop ? `Has recibido el enlace directo de <strong style="color:#60a5fa;">${esc(invitedShop.name)}</strong>` : "Elige cómo quieres acceder a la plataforma"}
-            </p>
-
-            <button class="card" data-action="choose-client" style="width:100%;text-align:left;border-color:rgba(59,130,246,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <div>
-                <span class="step-label">Acceso Rápido Anónimo</span>
-                <strong style="font-size:17px;">Soy Cliente</strong>
-                <div class="subtitle" style="margin-top:3px;">
-                  ${invitedShop ? `Añadirá ${esc(invitedShop.name)} a tus favoritos automáticamente.` : "Busca tu barbería por nombre o ciudad, guárdala en favoritos y reserva."}
-                </div>
-              </div>
-              <span class="btn-entrar">Entrar</span>
-            </button>
-
-            <button class="card" data-action="open-biz-login" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <div>
-                <span class="step-label" style="color:#a1a1aa;">Administración</span>
-                <strong style="font-size:17px;">Soy Negocio / Host</strong>
-                <div class="subtitle" style="margin-top:3px;">Gestiona tu barbería con tu contraseña o entra como Super Host.</div>
-              </div>
-              <span class="btn-dark">Acceder</span>
-            </button>
           </div>
           ${state.modal ? renderModal(null, new Date()) : ""}
         `;
@@ -2387,23 +2577,33 @@
       if (m.type === "BIZ_LOGIN") {
         const sortedShops = sortShopsAlphabetically(state.shops);
         inner = `
-          <div class="row-between" style="margin-bottom:12px;">
-            <h3 class="section-title">Acceso Negocio / Host</h3>
-            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
+          <div class="row-between" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="role-icon business" style="width:38px;height:38px;border-radius:11px;font-size:17px;">🔑</div>
+              <div>
+                <h3 class="section-title">Acceso Negocio / Host</h3>
+                <div class="subtitle">Selecciona tu cuenta para continuar</div>
+              </div>
+            </div>
+            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;padding:4px;">✕</button>
           </div>
           <form data-form="biz-login" style="display:grid;gap:12px;">
             <div class="field-box">
-              <label style="font-size:12px;color:#a1a1aa;">Selecciona tu barbería</label>
+              <label style="font-size:12px;color:#a1a1aa;">Barbería o Administración *</label>
               <select name="shopId" class="input" required>
-                ${sortedShops.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
+                <option value="" disabled selected>— Elige tu barbería o Super Host —</option>
+                ${sortedShops.map((s) => `<option value="${esc(s.id)}">💈 ${esc(s.name)}</option>`).join("")}
                 <option value="__SUPERHOST__">👑 Super Host (Administrador General)</option>
               </select>
             </div>
             <div class="field-box">
-              <label style="font-size:12px;color:#a1a1aa;">Contraseña / PIN</label>
-              <input name="pass" type="password" class="input" placeholder="••••" autofocus required />
+              <label style="font-size:12px;color:#a1a1aa;">Contraseña / PIN *</label>
+              <input name="pass" type="password" class="input" placeholder="Introduce tu clave..." required />
             </div>
-            <button type="submit" class="btn-amber" style="width:100%;">Entrar al Panel</button>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button type="button" class="btn-dark" style="flex:1;" data-action="close-modal">Cancelar</button>
+              <button type="submit" class="btn-amber" style="flex:2;">Entrar al Panel</button>
+            </div>
           </form>
         `;
       } else if (m.type === "SHOP_INFO") {
@@ -2929,6 +3129,10 @@
       if (fType === "biz-login") {
         const sid = String(fd.get("shopId") || "");
         const pass = String(fd.get("pass") || "").trim();
+        if (!sid) {
+          showToast("Selecciona una cuenta", "Elige primero tu barbería o Super Host en el desplegable.", "err");
+          return;
+        }
         if (sid === "__SUPERHOST__") {
           if (pass === SUPER_HOST_PASS) {
             state.accountMode = "SUPERHOST";
