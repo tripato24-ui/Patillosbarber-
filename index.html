@@ -1195,7 +1195,12 @@
       dayBks.forEach((bk) => {
         const s = timeToMins(bk.startTime);
         const blocks = Math.max(1, Math.ceil((bk.durationMinutes || 30) / 30));
-        for (let i = 0; i < blocks; i++) occ[minsToTime(s + i * 30)] = bk;
+        for (let i = 0; i < blocks; i++) {
+          occ[minsToTime(s + i * 30)] = {
+            booking: bk,
+            isContinuation: i > 0
+          };
+        }
       });
       const needed = Math.max(1, Math.ceil(reqDuration / 30));
 
@@ -1215,22 +1220,28 @@
 
       const make = (time, shift) => {
         const start = combineDateTime(dateStr, time);
-        const bk = occ[time] || null;
+        const occEntry = occ[time] || null;
+        const bk = occEntry ? occEntry.booking : null;
+        const isContinuation = occEntry ? occEntry.isContinuation : false;
         const wl = state.waitlist.filter((w) => w.date === dateStr && w.startTime === time && w.status === "WAITING");
         const isRegular = regularSet.has(time);
         const isExplicitlyEnabled = enabledHours.has(time);
         if (isHourClosedBySchedule(time, shift)) {
-          return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
+          return { time, shift, status: "DISABLED", reason: "Cerrado", isRegular, isExplicitlyEnabled };
         }
-        if (bk) return { time, shift, status: "BOOKED", booking: bk, waitlist: wl, isRegular, isExplicitlyEnabled };
-        if (start <= now) return { time, shift, status: "PAST", isRegular, isExplicitlyEnabled };
+        if (bk) return { time, shift, status: "BOOKED", booking: bk, isContinuation, waitlist: wl, isRegular, isExplicitlyEnabled };
+        if (start <= now) return { time, shift, status: "PAST", reason: "Pasada", isRegular, isExplicitlyEnabled };
         if (needed > 1) {
           const arr = shift === "MORNING" ? MORNING_SLOTS : AFTERNOON_SLOTS;
           const idx = arr.indexOf(time);
-          if (idx === -1 || idx + needed > arr.length) return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
+          if (idx === -1 || idx + needed > arr.length) {
+            return { time, shift, status: "DISABLED", reason: `Sin ${reqDuration}m`, isRegular, isExplicitlyEnabled };
+          }
           for (let i = 1; i < needed; i++) {
             const nextT = arr[idx + i];
-            if (occ[nextT] || isHourClosedBySchedule(nextT, shift)) return { time, shift, status: "DISABLED", isRegular, isExplicitlyEnabled };
+            if (occ[nextT] || isHourClosedBySchedule(nextT, shift)) {
+              return { time, shift, status: "DISABLED", reason: `Sin ${reqDuration}m`, isRegular, isExplicitlyEnabled };
+            }
           }
         }
         return { time, shift, status: "AVAILABLE", waitlist: wl, isRegular, isExplicitlyEnabled };
@@ -2176,7 +2187,15 @@
       if (slot.status === "BOOKED") {
         const isMine = (np.length >= 6 && normPhone(slot.booking?.clientPhone) === np) || slot.booking?.authUid === state.uid;
         if (isMine) {
-          return `<div class="slot-free slot-mine"><span class="slot-time" style="color:#93c5fd;">${slot.time}</span><span style="font-size:11px;font-weight:700;color:#60a5fa;">Tu cita</span></div>`;
+          return `<div class="slot-free slot-mine"><span class="slot-time" style="color:#93c5fd;">${slot.time}</span><span style="font-size:11px;font-weight:700;color:#60a5fa;">${slot.isContinuation ? "Tu cita (cont.)" : "Tu cita"}</span></div>`;
+        }
+        if (slot.isContinuation) {
+          return `
+            <div class="slot-disabled">
+              <span class="slot-time" style="font-size:12px;text-decoration:line-through;">${slot.time}</span>
+              <span>Ocupado</span>
+            </div>
+          `;
         }
         const inWait = slot.waitlist?.some((w) => (np.length >= 6 && normPhone(w.clientPhone) === np) || w.authUid === state.uid);
         return `
@@ -2190,7 +2209,8 @@
               : `<button class="wait-btn" data-action="open-wait" data-time="${slot.time}">+ Lista espera</button>`}
           </div>
         `;
-      }
+      return `<div class="slot-disabled"><span class="slot-time" style="font-size:12px;">${slot.time}</span><span>${esc(slot.reason || "No disp.")}</span></div>`;
+    }
       return `<div class="slot-disabled"><span class="slot-time" style="font-size:12px;">${slot.time}</span><span>No disp.</span></div>`;
     }
 
