@@ -351,7 +351,6 @@
       { id: "sergio_delgado_barber", name: "Sergio Delgado Barber", city: "Fuengirola", address: "", contactPhone: "", pin: "1234", photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "" }
     ];
 
-    // Tramos completos desde las 08:00 de la mañana hasta las 22:00 de la noche (último turno 21:30)
     const MORNING_SLOTS = ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"];
     const AFTERNOON_SLOTS = ["15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"];
     const ALL_SLOTS = [...MORNING_SLOTS, ...AFTERNOON_SLOTS];
@@ -1168,13 +1167,27 @@
             shopClosedUntil: shopMeta.shopClosedUntil || "",
             shopClosureReason: shopMeta.shopClosureReason || "",
             pushWorkerUrl: getActiveWorkerUrl(),
-            fcmVapidKey: getActiveVapidKey()
+            fcmVapidKey: getActiveVapidKey(),
+            servicesSeeded: true
           });
+          await setDoc(getShopDoc("services", "srv_corte", shopId), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+          await setDoc(getShopDoc("services", "srv_corte_barba", shopId), { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
         } else {
           const data = cfgSnap.data();
           if (!data.weeklySchedule) {
             const migratedWeekly = buildDefaultWeeklySchedule(data.regularHours);
             await setDoc(cfgRef, { weeklySchedule: migratedWeekly }, { merge: true });
+          }
+          if (!data.servicesSeeded) {
+            const s1 = getShopDoc("services", "srv_corte", shopId);
+            if (!(await getDoc(s1)).exists()) {
+              await setDoc(s1, { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+            }
+            const s2 = getShopDoc("services", "srv_corte_barba", shopId);
+            if (!(await getDoc(s2)).exists()) {
+              await setDoc(s2, { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
+            }
+            await setDoc(cfgRef, { servicesSeeded: true }, { merge: true });
           }
           if (data.fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
             state.globalPushConfig.fcmVapidKey = data.fcmVapidKey;
@@ -1193,14 +1206,6 @@
           if (Object.keys(syncDir).length > 0) {
             await setDoc(getDirectoryDoc(shopId), syncDir, { merge: true });
           }
-        }
-        const s1 = getShopDoc("services", "srv_corte", shopId);
-        if (!(await getDoc(s1)).exists()) {
-          await setDoc(s1, { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
-        }
-        const s2 = getShopDoc("services", "srv_corte_barba", shopId);
-        if (!(await getDoc(s2)).exists()) {
-          await setDoc(s2, { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
         }
       } catch (e) { console.error(e); }
 
@@ -1222,8 +1227,8 @@
 
       shopUnsubs.push(onSnapshot(getShopCol("services", shopId), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 99) - (b.order || 99));
+        state.services = list;
         if (list.length > 0) {
-          state.services = list;
           if (!list.some((s) => s.id === state.selectedServiceId)) state.selectedServiceId = list[0].id;
           if (!list.some((s) => s.id === state.manualBookServiceId)) state.manualBookServiceId = list[0].id;
         }
@@ -2197,176 +2202,178 @@
                 return `
                   <button type="button" class="weekday-pill ${isSel ? "active" : ""}" data-action="select-config-dow" data-dow="${w.dow}">
                     <div>${w.short}</div>
-                    <div style="font-size:9px;opacity:.85;margin-top:2px;">${esc(formatSlotCountAsHours(cnt))}</div>
+                    <div style="font-size:9px;opacity:.85;margin-top:2px;">${formatSlotCountAsHours(cnt)}</div>
                   </button>
                 `;
               }).join("")}
             </div>
 
-            <div class="row-between" style="margin-bottom:10px;background:var(--bg);padding:9px 11px;border-radius:11px;border:1px solid var(--border);">
-              <strong style="font-size:13px;color:#93c5fd;">Horario habitual: ${esc(dayInfo.full)} (${esc(formatSlotCountAsHours(regularSetForDay.size))})</strong>
+            <div class="row-between" style="margin-bottom:10px;">
+              <strong style="font-size:13px;color:#93c5fd;">Horario habitual del ${esc(dayInfo.full)} (${formatSlotCountAsHours(regularSetForDay.size)} / ${regularSetForDay.size} tramos):</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn-dark" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="FULL">Mañana + Tarde</button>
-                <button type="button" class="btn-dark" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="AFTERNOON">Solo Tarde</button>
-                <button type="button" class="btn-danger" style="padding:5px 8px;font-size:11px;" data-action="preset-dow" data-preset="CLOSED">Cerrar ${esc(dayInfo.short)}</button>
+                <button type="button" class="btn-dark" style="padding:6px 9px;font-size:11px;" data-action="dow-preset" data-preset="FULL">Mañana + Tarde</button>
+                <button type="button" class="btn-dark" style="padding:6px 9px;font-size:11px;" data-action="dow-preset" data-preset="AFTERNOON">Solo Tarde</button>
+                <button type="button" class="btn-danger" style="padding:6px 9px;font-size:11px;" data-action="dow-preset" data-preset="CLOSE">Cerrar día</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div class="subtitle" style="font-weight:700;margin-bottom:6px;">Mañana (08:00 – 15:00)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                ${MORNING_SLOTS.map((t) => {
+                  const open = regularSetForDay.has(t);
+                  return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-reg-hour" data-dow="${selectedDow}" data-time="${t}">${t}</button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <div class="subtitle" style="font-weight:700;margin-bottom:6px;">Tarde / Noche (15:00 – 22:00)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                ${AFTERNOON_SLOTS.map((t) => {
+                  const open = regularSetForDay.has(t);
+                  return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-reg-hour" data-dow="${selectedDow}" data-time="${t}">${t}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="step-label">Excepciones Puntuales (Días Sueltos)</span>
+            <h3 class="section-title" style="margin-bottom:10px;">Personalizar Horas o Cerrar un Día Concreto</h3>
+            <div class="field-box" style="margin-bottom:12px;">
+              <label style="font-size:11px;color:#a1a1aa;">Selecciona el día concreto del calendario</label>
+              <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <div class="subtitle" style="font-weight:700;margin-bottom:6px;">Mañana de este día (08:00 – 15:00)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+                ${MORNING_SLOTS.map((t) => {
+                  const open = isSlotCurrentlyOpen(t);
+                  return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-ov-hour" data-time="${t}">${t}</button>`;
+                }).join("")}
               </div>
             </div>
 
             <div style="margin-bottom:12px;">
-              <div class="subtitle" style="font-weight:700;text-transform:uppercase;margin-bottom:6px;">Mañana (08:00 – 15:00) · ${esc(dayInfo.full)}</div>
-              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
-                ${MORNING_SLOTS.map((t) => {
-                  const active = regularSetForDay.has(t);
-                  return `<button type="button" class="hour-chip ${active ? "open" : "closed"}" data-action="toggle-regular-hour" data-time="${t}">${t}</button>`;
-                }).join("")}
-              </div>
-            </div>
-            <div>
-              <div class="subtitle" style="font-weight:700;text-transform:uppercase;margin-bottom:6px;">Tarde / Noche (15:00 – 22:00) · ${esc(dayInfo.full)}</div>
-              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
+              <div class="subtitle" style="font-weight:700;margin-bottom:6px;">Tarde / Noche de este día (15:00 – 22:00)</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
                 ${AFTERNOON_SLOTS.map((t) => {
-                  const active = regularSetForDay.has(t);
-                  return `<button type="button" class="hour-chip ${active ? "open" : "closed"}" data-action="toggle-regular-hour" data-time="${t}">${t}</button>`;
-                }).join("")}
-              </div>
-            </div>
-          </div>
-
-          <div class="card" style="border-color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "rgba(239,68,68,0.5)" : "rgba(59,130,246,0.35)"};">
-            <span class="step-label" style="color:${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? "#f87171" : "#60a5fa"};">Vacaciones / Cierre Temporal de Tienda</span>
-            <h3 class="section-title" style="margin-bottom:6px;">Estado de Apertura de ${esc(state.settings.shopName)}</h3>
-            <p class="subtitle" style="margin-bottom:12px;">
-              ${shopClosure.isClosed && !state.settings.suspendedBySuperHost
-                ? `Actualmente tu barbería figura como <strong style="color:#f87171;">${esc(shopClosure.badge)}</strong> y los clientes no pueden pedir citas.`
-                : "Úsalo cuando cojas vacaciones o cierres unos días: podrás elegir cerrarla hasta una fecha concreta o hasta nuevo aviso."}
-            </p>
-
-            ${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? `
-              <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:12px;margin-bottom:12px;">
-                <strong style="font-size:13px;color:#fecaca;display:block;">🔒 ${esc(shopClosure.title)}</strong>
-                <button type="button" class="btn-success" data-action="shop-reopen" style="margin-top:10px;width:100%;">🔓 Reabrir Barbería Ahora</button>
-              </div>
-            ` : ""}
-
-            <div class="form-grid-2" style="margin-bottom:10px;">
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Cerrada hasta esta fecha (incluida)</label>
-                <input type="date" class="input" value="${esc(state.closureUntilInput)}" data-action="closure-until" />
-              </div>
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Motivo para tus clientes (opcional)</label>
-                <input type="text" class="input" value="${esc(state.closureReasonInput)}" placeholder="Ej. Vacaciones de verano, Reforma..." data-action="closure-reason" />
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-danger" data-action="shop-close-until">Cerrar hasta la fecha elegida</button>
-              <button type="button" class="btn-danger" data-action="shop-close-indefinite">Cerrar hasta nuevo aviso</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="section-title">Ventana de Reserva</h3>
-            <p class="subtitle" style="margin:6px 0 12px;">Abierta hasta: <strong style="color:#34d399;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong></p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-amber" data-action="add-week">+1 semana extra</button>
-              ${(state.settings.extraWeeksUnlocked || 0) > 0 ? `<button class="btn-dark" data-action="sub-week">-1 semana</button>` : ""}
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="section-title" style="margin-bottom:6px;">Días Sueltos, Festivos y Horas Extra</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Elige una fecha concreta para abrir/cerrar el día o pulsa sobre una hora en <strong style="color:#f87171;">rojo</strong> para habilitarla solo ese día.</p>
-            <div class="form-grid-2" style="margin-bottom:12px;">
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Fecha</label>
-                <input type="date" class="input" value="${esc(state.overrideDate)}" data-action="ov-date" />
-              </div>
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Motivo si bloqueas (opcional)</label>
-                <input type="text" class="input" value="${esc(state.holidayReason)}" placeholder="Ej. Festivo, Cambio de turno..." data-action="ov-reason" />
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-              <button class="btn-dark" style="color:#34d399;border-color:rgba(16,185,129,0.4);" data-action="ov-open">Habilitar día</button>
-              <button class="btn-danger" data-action="ov-close">Bloquear día</button>
-              ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-clear">Restaurar normal</button>` : ""}
-            </div>
-
-            <div style="border-top:1px solid var(--border);padding-top:14px;">
-              <span class="step-label">Horario del ${esc(formatHumanDate(state.overrideDate))} (08:00 – 22:00)</span>
-              <p class="subtitle" style="margin-bottom:10px;">Toca una hora en <strong style="color:#34d399;">verde</strong> para quitarla ese día, o en <strong style="color:#f87171;">rojo</strong> para habilitarla.</p>
-              <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:6px;">
-                ${ALL_SLOTS.map((t) => {
                   const open = isSlotCurrentlyOpen(t);
-                  return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-hour" data-time="${t}" data-open="${open ? "1" : "0"}">${t}</button>`;
+                  return `<button type="button" class="hour-chip ${open ? "open" : "closed"}" data-action="toggle-ov-hour" data-time="${t}">${t}</button>`;
                 }).join("")}
               </div>
+            </div>
+
+            <div class="field-box" style="margin-bottom:10px;">
+              <label style="font-size:11px;color:#a1a1aa;">Motivo si cierras el día completo</label>
+              <input class="input" value="${esc(state.holidayReason)}" data-action="ov-reason" placeholder="Ej. Festivo / Asuntos propios" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-dark" data-action="ov-open">Abrir día completo</button>
+              <button class="btn-danger" data-action="ov-close">Bloquear día entero</button>
+              ${state.overrides[state.overrideDate] ? `<button class="btn-dark" data-action="ov-reset">Restaurar horario habitual</button>` : ""}
+            </div>
+          </div>
+
+          <div class="card" style="border-color:rgba(239,68,68,0.4);">
+            <span class="step-label" style="color:#f87171;">Vacaciones o Cierre Temporal del Local</span>
+            <h3 class="section-title" style="margin-bottom:6px;">Cerrar Barbería Temporalmente</h3>
+            <p class="subtitle" style="margin-bottom:12px;">
+              Si te vas de vacaciones o necesitas cerrar varios días, elige hasta qué día estará cerrada la barbería o ciérrala hasta nuevo aviso.
+            </p>
+            ${shopClosure.isClosed && !state.settings.suspendedBySuperHost ? `
+              <div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);border-radius:12px;padding:12px;margin-bottom:12px;">
+                <strong style="color:#fca5a5;font-size:13px;">Estado actual: ${esc(shopClosure.title)}</strong>
+                <div style="margin-top:8px;">
+                  <button type="button" class="btn-success" data-action="reopen-shop-now">🔓 Abrir Barbería Ahora</button>
+                </div>
+              </div>
+            ` : `
+              <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#6ee7b7;">
+                ✓ Estado actual: <strong>Barbería Abierta</strong>
+              </div>
+            `}
+            <div class="field-box" style="margin-bottom:10px;">
+              <label style="font-size:11px;color:#a1a1aa;">Motivo visible para tus clientes (opcional)</label>
+              <input class="input" value="${esc(state.closureReasonInput)}" data-action="closure-reason-input" placeholder="Ej. Vacaciones de verano / Reformas" />
+            </div>
+            <div class="field-box" style="margin-bottom:10px;">
+              <label style="font-size:11px;color:#a1a1aa;">Cerrar hasta el día (inclusive):</label>
+              <input type="date" class="input" value="${esc(state.closureUntilInput)}" data-action="closure-until-input" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-danger" data-action="close-shop-until">📅 Cerrar hasta esta fecha</button>
+              <button type="button" class="btn-danger" data-action="close-shop-indefinite">🔒 Cerrar hasta nuevo aviso</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">Ventana de 4 Semanas + Domingos 20:00</h3>
+            <p class="subtitle" style="margin:6px 0 12px;">Abierto actualmente hasta el <strong style="color:#60a5fa;">${esc(formatHumanDate(toDateStr(horizon.maxDate)))}</strong> (+${state.settings.extraWeeksUnlocked || 0} semanas extra).</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-amber" data-action="add-week">Abrir +1 semana extra</button>
+              ${(state.settings.extraWeeksUnlocked || 0) > 0 ? `<button class="btn-dark" data-action="sub-week">-1 semana</button>` : ""}
             </div>
           </div>
         `;
       } else if (state.hostTab === "SETTINGS") {
         out += `
-          <div class="card" style="border-color:rgba(59,130,246,0.4);">
-            <span class="step-label">Ficha Pública para Clientes</span>
-            <h3 class="section-title" style="margin-bottom:6px;">Información de la Barbería</h3>
-            <p class="subtitle" style="margin-bottom:14px;">Estos datos y la foto de perfil se mostrarán cuando un cliente toque tu barbería en el buscador o en favoritos.</p>
-
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--bg);padding:12px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
-              <div class="shop-avatar" style="width:68px;height:68px;border-radius:16px;font-size:18px;">
-                ${currentPhoto ? `<img src="${esc(currentPhoto)}" alt="${esc(state.settings.shopName)}" />` : esc(getInitials(state.settings.shopName))}
+          <div class="card" style="border-color:rgba(59,130,246,0.38);">
+            <span class="step-label">Imagen Pública</span>
+            <h3 class="section-title" style="margin-bottom:10px;">Foto de Perfil de la Barbería</h3>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div class="shop-avatar" style="width:68px;height:68px;border-radius:18px;font-size:20px;">
+                ${renderShopAvatarContent({ name: state.settings.shopName, photoUrl: currentPhoto })}
               </div>
-              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
-                <label class="btn-dark" style="cursor:pointer;text-align:center;border-color:rgba(59,130,246,0.45);color:#93c5fd;">
-                  📷 ${currentPhoto ? "Cambiar Foto de Perfil" : "Subir Foto de Perfil"}
-                  <input type="file" accept="image/*" data-action="upload-shop-photo" data-shop-id="${esc(state.activeShopId)}" style="display:none;" />
-                </label>
-                ${currentPhoto ? `<button type="button" class="btn-danger" data-action="remove-shop-photo" data-shop-id="${esc(state.activeShopId)}">Quitar foto (usar iniciales)</button>` : ""}
+              <div style="flex:1;min-width:200px;">
+                <p class="subtitle" style="margin-bottom:8px;">Esta foto aparecerá junto al nombre de tu barbería cuando los clientes la busquen y en su lista de favoritos.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label class="btn-amber" style="cursor:pointer;">
+                    📷 Subir / Cambiar Foto
+                    <input type="file" accept="image/*" data-action="upload-shop-photo" style="display:none;" />
+                  </label>
+                  ${currentPhoto ? `<button type="button" class="btn-danger" data-action="remove-shop-photo">Quitar Foto</button>` : ""}
+                </div>
               </div>
             </div>
+          </div>
 
-            <form data-form="save-shop-info" style="display:grid;gap:12px;">
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Nombre de la barbería *</label>
-                <input name="shopName" class="input" value="${esc(state.settings.shopName)}" required />
-              </div>
+          <div class="card">
+            <span class="step-label">Información Pública (Botón Info)</span>
+            <h3 class="section-title" style="margin-bottom:10px;">Datos de Contacto y Ubicación</h3>
+            <form data-form="save-shop-info" style="display:grid;gap:10px;">
               <div class="form-grid-2">
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">Nombre de la barbería *</label>
+                  <input name="shopName" class="input" value="${esc(state.settings.shopName)}" required />
+                </div>
                 <div class="field-box">
                   <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad</label>
                   <input name="city" class="input" value="${esc(currentCity)}" placeholder="Ej. Fuengirola" />
                 </div>
+              </div>
+              <div class="form-grid-2">
                 <div class="field-box">
-                  <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto del local</label>
+                  <label style="font-size:11px;color:#a1a1aa;">Dirección completa del local</label>
+                  <input name="address" class="input" value="${esc(currentAddress)}" placeholder="Ej. Calle Larios 14" />
+                </div>
+                <div class="field-box">
+                  <label style="font-size:11px;color:#a1a1aa;">Teléfono público de contacto</label>
                   <input name="contactPhone" type="tel" class="input" value="${esc(currentContactPhone)}" placeholder="Ej. 612 345 678" />
                 </div>
               </div>
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Dirección exacta del local</label>
-                <input name="address" class="input" value="${esc(currentAddress)}" placeholder="Ej. Av. Condes de San Isidro 18" />
-              </div>
-              <button type="submit" class="btn-amber">Guardar Información de la Barbería</button>
+              <button type="submit" class="btn-amber">Guardar Datos de la Barbería</button>
             </form>
           </div>
 
           <div class="card">
-            <h3 class="section-title" style="margin-bottom:6px;">Contraseña / PIN del Negocio</h3>
-            <p class="subtitle" style="margin-bottom:12px;">Esta es la contraseña con la que entra ${esc(state.settings.shopName)} a su panel.</p>
-            <form data-form="save-pin" style="display:grid;gap:10px;">
-              <div class="field-box">
-                <input name="pin" class="input" value="${esc(state.settings.adminPin || "8064")}" maxlength="12" required />
-              </div>
-              <button type="submit" class="btn-amber">Guardar Contraseña</button>
+            <h3 class="section-title" style="margin-bottom:8px;">Cambiar Contraseña / PIN del Negocio</h3>
+            <form data-form="save-pin" style="display:flex;gap:8px;">
+              <input name="pin" class="input" style="margin:0;flex:1;" value="${esc(state.settings.adminPin)}" maxlength="12" required />
+              <button type="submit" class="btn-amber">Guardar</button>
             </form>
-          </div>
-
-          <div class="card" style="border-color:rgba(16,185,129,0.35);">
-            <span class="step-label" style="color:#34d399;">Notificaciones en Segundo Plano</span>
-            <h3 class="section-title" style="margin-bottom:6px;">Estado Push de ${esc(state.settings.shopName)}</h3>
-            <p class="subtitle" style="margin-bottom:12px;">
-              Dispositivos vinculados a esta barbería: <strong>${state.pushSubs.length}</strong><br>
-              Servidor Push: <strong>${getActiveVapidKey() ? "Activo y configurado por Super Host ✓" : "Pendiente de configurar por Super Host"}</strong>
-              ${state.lastFcmError ? `<br><span style="color:#f87171;">⚠️ ${esc(state.lastFcmError)}</span>` : ""}
-            </p>
-            <button type="button" class="btn-dark" style="width:100%;" data-action="test-push">Probar Push en este dispositivo (5s)</button>
           </div>
         `;
       }
@@ -2375,163 +2382,154 @@
 
     function renderModal(selectedSrv, now) {
       const m = state.modal;
-      const sortedShops = sortShopsAlphabetically(state.shops);
       let inner = "";
-      if (m.type === "SHOP_INFO") {
-        const sh = state.shops.find((s) => s.id === m.shopId);
-        if (!sh) return "";
-        const isFav = state.favoriteShopIds.includes(sh.id);
-        const closure = getClosureState(sh);
-        const rawPhone = String(sh.contactPhone || "").trim();
-        const telClean = normPhone(rawPhone);
-        inner = `
-          <div class="row-between" style="margin-bottom:14px;">
-            <span class="step-label" style="margin:0;">Información del Local</span>
-            <button data-action="close-modal" style="padding:4px 6px;font-size:16px;color:#a1a1aa;">✕</button>
-          </div>
 
-          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-            <div class="shop-avatar" style="width:68px;height:68px;border-radius:18px;font-size:20px;">
-              ${renderShopAvatarContent(sh)}
-            </div>
-            <div style="min-width:0;flex:1;">
-              <h3 style="font-size:18px;font-weight:800;line-height:1.25;">${esc(sh.name)}</h3>
-              ${sh.city ? `<div class="subtitle" style="margin-top:4px;font-size:12px;">🏙️ ${esc(sh.city)}</div>` : ""}
-              ${closure.isClosed ? `<div style="margin-top:5px;"><span class="closed-pill">🔒 ${esc(closure.badge)}</span></div>` : ""}
-            </div>
-          </div>
-
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px;display:grid;gap:10px;font-size:13px;margin-bottom:16px;">
-            <div>
-              <div style="font-size:11px;color:#a1a1aa;font-weight:600;">📍 Dirección</div>
-              <div style="margin-top:2px;font-weight:600;">${sh.address ? esc(sh.address) : (sh.city ? esc(sh.city) : "Dirección no especificada")}</div>
-            </div>
-            <div style="border-top:1px solid var(--border);padding-top:10px;">
-              <div style="font-size:11px;color:#a1a1aa;font-weight:600;">📞 Teléfono de contacto</div>
-              ${rawPhone ? `
-                <div style="margin-top:3px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <strong style="color:#60a5fa;font-size:14px;">${esc(rawPhone)}</strong>
-                  ${telClean.length >= 6 ? `<a href="tel:${esc(rawPhone)}" class="btn-dark" style="padding:6px 10px;font-size:11px;color:#34d399;border-color:rgba(16,185,129,0.4);">Llamar ahora</a>` : ""}
-                </div>
-              ` : `<div style="margin-top:2px;color:#71717a;">Teléfono no especificado</div>`}
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" class="btn-dark" data-action="toggle-fav" data-id="${esc(sh.id)}" style="color:${isFav ? "#facc15" : "#d4d4d8"};">
-              ${isFav ? "★ En favoritos" : "☆ Favorito"}
-            </button>
-            <button type="button" class="btn-amber" data-action="enter-shop-client" data-id="${esc(sh.id)}" style="flex:1;">
-              Entrar
-            </button>
-          </div>
-        `;
-      } else if (m.type === "BOOK" || m.type === "WAITLIST") {
+      if (m.type === "BIZ_LOGIN") {
+        const sortedShops = sortShopsAlphabetically(state.shops);
         inner = `
           <div class="row-between" style="margin-bottom:12px;">
-            <h3 class="section-title">${m.type === "BOOK" ? "Confirmar tu Cita" : "Unirse a Lista de Espera"}</h3>
-            <button data-action="close-modal">✕</button>
+            <h3 class="section-title">Acceso Negocio / Host</h3>
+            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
           </div>
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;margin-bottom:12px;">
-            <div>Barbería: <strong>${esc(state.settings.shopName)}</strong></div>
-            <div style="margin-top:4px;">Día y hora: <strong style="color:#60a5fa;">${esc(formatHumanDate(state.selectedDateStr))} · ${esc(m.time)}</strong></div>
-            ${m.type === "BOOK" && selectedSrv ? `<div style="margin-top:4px;">Servicio: <strong>${esc(selectedSrv.name)} (${selectedSrv.price} € · ${selectedSrv.durationMinutes || 30}m)</strong></div>` : ""}
+          <form data-form="biz-login" style="display:grid;gap:12px;">
+            <div class="field-box">
+              <label style="font-size:12px;color:#a1a1aa;">Selecciona tu barbería</label>
+              <select name="shopId" class="input" required>
+                ${sortedShops.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
+                <option value="__SUPERHOST__">👑 Super Host (Administrador General)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <label style="font-size:12px;color:#a1a1aa;">Contraseña / PIN</label>
+              <input name="pass" type="password" class="input" placeholder="••••" autofocus required />
+            </div>
+            <button type="submit" class="btn-amber" style="width:100%;">Entrar al Panel</button>
+          </form>
+        `;
+      } else if (m.type === "SHOP_INFO") {
+        const shop = state.shops.find((s) => s.id === m.shopId) || {
+          name: state.settings.shopName,
+          city: state.settings.city,
+          address: state.settings.address,
+          contactPhone: state.settings.contactPhone,
+          photoUrl: state.settings.photoUrl
+        };
+        const cleanPhone = normPhone(shop.contactPhone);
+        const closure = getClosureState(shop);
+        inner = `
+          <div class="row-between" style="margin-bottom:14px;">
+            <h3 class="section-title">Información de la Barbería</h3>
+            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
           </div>
-          <form data-form="${m.type === "BOOK" ? "confirm-book" : "confirm-wait"}" data-time="${esc(m.time)}">
-            <label style="font-size:12px;">Tu Nombre *</label>
-            <input name="name" class="input" required value="${esc(state.clientProfile.name)}" placeholder="Ej. Carlos Gómez" style="margin-bottom:10px;" />
-            <label style="font-size:12px;">Tu Teléfono (WhatsApp) *</label>
-            <input name="phone" type="tel" class="input" required value="${esc(state.clientProfile.phone)}" placeholder="Ej. 612 345 678" style="margin-bottom:14px;" />
-            <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div class="shop-avatar" style="width:58px;height:58px;border-radius:16px;font-size:18px;">
+              ${renderShopAvatarContent(shop)}
+            </div>
+            <div>
+              <strong style="font-size:16px;display:block;">${esc(shop.name)}</strong>
+              <span class="subtitle">${esc(shop.city || "Barbería")}</span>
+              ${closure.isClosed ? `<div style="margin-top:4px;"><span class="closed-pill">🔒 ${esc(closure.badge)}</span></div>` : ""}
+            </div>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:10px;font-size:13px;">
+            <div>
+              <span style="font-size:11px;color:#a1a1aa;display:block;">📍 Dirección</span>
+              <strong>${esc(shop.address || shop.city || "No especificada")}</strong>
+            </div>
+            <div>
+              <span style="font-size:11px;color:#a1a1aa;display:block;">📞 Teléfono de contacto</span>
+              ${cleanPhone
+                ? `<a href="tel:${esc(shop.contactPhone)}" style="color:#60a5fa;font-weight:700;text-decoration:none;">${esc(shop.contactPhone)} (Pulsa para llamar)</a>`
+                : `<span style="color:#71717a;">No especificado</span>`}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button class="btn-dark" style="flex:1;" data-action="close-modal">Cerrar</button>
+            ${state.accountMode === "CLIENT" && !state.activeShopId
+              ? `<button class="btn-amber" style="flex:1;" data-action="enter-shop-client" data-id="${esc(shop.id)}">Entrar a Reservar</button>`
+              : ""}
+          </div>
+        `;
+      } else if (m.type === "EDIT_SHOP") {
+        const s = state.shops.find((x) => x.id === m.shopId);
+        if (!s) return "";
+        const isSuspended = Boolean(s.suspendedBySuperHost);
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="section-title">Editar Barbería</h3>
+            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--bg);padding:10px;border-radius:12px;border:1px solid var(--border);">
+            <div class="shop-avatar" style="width:52px;height:52px;">${renderShopAvatarContent(s)}</div>
+            <div style="flex:1;">
+              <label class="btn-dark" style="cursor:pointer;font-size:11px;">
+                📷 Cambiar Foto
+                <input type="file" accept="image/*" data-action="superhost-upload-photo" data-id="${esc(s.id)}" style="display:none;" />
+              </label>
+              ${s.photoUrl ? `<button type="button" class="btn-danger" style="padding:6px 8px;font-size:11px;margin-left:4px;" data-action="superhost-remove-photo" data-id="${esc(s.id)}">Quitar</button>` : ""}
+            </div>
+          </div>
+          <form data-form="edit-shop" data-id="${esc(s.id)}" style="display:grid;gap:10px;">
+            <div class="field-box">
+              <label style="font-size:11px;color:#a1a1aa;">Nombre de la barbería</label>
+              <input name="name" class="input" value="${esc(s.name)}" required />
+            </div>
+            <div class="field-box">
+              <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad</label>
+              <input name="city" class="input" value="${esc(s.city || "")}" required />
+            </div>
+            <div class="field-box">
+              <label style="font-size:11px;color:#a1a1aa;">Dirección</label>
+              <input name="address" class="input" value="${esc(s.address || "")}" />
+            </div>
+            <div class="field-box">
+              <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto</label>
+              <input name="contactPhone" type="tel" class="input" value="${esc(s.contactPhone || "")}" />
+            </div>
+            <div class="field-box">
+              <label style="font-size:11px;color:#a1a1aa;">Contraseña / PIN</label>
+              <input name="pin" class="input" value="${esc(s.pin)}" maxlength="12" required />
+            </div>
+            <button type="submit" class="btn-amber" style="width:100%;">Guardar Cambios</button>
+          </form>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:#a1a1aa;">Estado de suscripción:</span>
+            ${isSuspended
+              ? `<button type="button" class="btn-success" data-action="superhost-toggle-suspend" data-id="${esc(s.id)}" data-suspend="0">🔓 Reabrir Barbería</button>`
+              : `<button type="button" class="btn-danger" data-action="superhost-toggle-suspend" data-id="${esc(s.id)}" data-suspend="1">🔒 Cerrar / Suspender</button>`}
+          </div>
+        `;
+      } else if (m.type === "BOOK" || m.type === "WAIT") {
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="section-title">${m.type === "BOOK" ? "Confirmar Cita" : "Lista de Espera"}</h3>
+            <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
+          </div>
+          <div style="background:var(--bg);padding:12px;border-radius:12px;font-size:12px;margin-bottom:12px;">
+            <div>Día y hora: <strong style="color:#60a5fa;text-transform:capitalize;">${esc(formatHumanDate(state.selectedDateStr))} · ${esc(m.time)}</strong></div>
+            ${m.type === "BOOK" ? `<div style="margin-top:4px;">Servicio: <strong>${esc(selectedSrv.name)} (${selectedSrv.price} €)</strong></div>` : ""}
+          </div>
+          <form data-form="${m.type === "BOOK" ? "confirm-book" : "confirm-wait"}" data-time="${esc(m.time)}" style="display:grid;gap:10px;">
+            <div class="field-box"><label style="font-size:12px;color:#a1a1aa;">Tu Nombre *</label><input name="name" class="input" value="${esc(state.clientProfile.name)}" required /></div>
+            <div class="field-box"><label style="font-size:12px;color:#a1a1aa;">Tu Teléfono *</label><input name="phone" type="tel" class="input" value="${esc(state.clientProfile.phone)}" required /></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
               <button type="button" class="btn-dark" data-action="close-modal">Cancelar</button>
-              <button type="submit" class="btn-amber">${m.type === "BOOK" ? `Confirmar (${selectedSrv?.price || 10} €)` : "Apuntarme"}</button>
+              <button type="submit" class="btn-amber">${m.type === "BOOK" ? "Confirmar Cita" : "Unirme a Espera"}</button>
             </div>
           </form>
         `;
       } else if (m.type === "PROFILE") {
         inner = `
-          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">👤 Mi Perfil</h3><button data-action="close-modal">✕</button></div>
-          <p class="subtitle" style="margin-bottom:12px;">Tu navegación es anónima. Estos datos solo se usan para que el barbero reconozca tus reservas y avisarte.</p>
-          <form data-form="save-profile">
-            <label style="font-size:11px;color:#a1a1aa;">Tu Nombre</label>
-            <input name="name" class="input" required value="${esc(state.clientProfile.name)}" placeholder="Tu nombre" style="margin-bottom:10px;" />
-            <label style="font-size:11px;color:#a1a1aa;">Tu Teléfono</label>
-            <input name="phone" type="tel" class="input" required value="${esc(state.clientProfile.phone)}" placeholder="Tu teléfono" style="margin-bottom:14px;" />
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Tu Perfil de Cliente</h3><button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button></div>
+          <p class="subtitle" style="margin-bottom:10px;">Tus datos se guardan localmente para agilizar tus reservas y sincronizar tus citas en cualquier barbería.</p>
+          <form data-form="save-profile" style="display:grid;gap:10px;">
+            <div class="field-box"><label style="font-size:12px;color:#a1a1aa;">Nombre</label><input name="name" class="input" value="${esc(state.clientProfile.name)}" required /></div>
+            <div class="field-box"><label style="font-size:12px;color:#a1a1aa;">Teléfono</label><input name="phone" type="tel" class="input" value="${esc(state.clientProfile.phone)}" required /></div>
             <button type="submit" class="btn-amber" style="width:100%;">Guardar Datos</button>
           </form>
-          <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
-            <button type="button" class="btn-danger" data-action="logout-account" style="width:100%;text-align:center;">Salir de cuenta (cambiar entre Cliente / Negocio)</button>
-          </div>
-        `;
-      } else if (m.type === "BIZ_LOGIN") {
-        inner = `
-          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Acceso Negocio / Host</h3><button data-action="close-modal">✕</button></div>
-          <p class="subtitle" style="margin-bottom:12px;">Selecciona tu barbería e introduce su contraseña, o escribe directamente la contraseña de Super Host.</p>
-          <form data-form="check-biz-login" style="display:grid;gap:12px;">
-            <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Seleccionar Barbería</label>
-              <select name="shopId" class="input">
-                <option value="">-- Selecciona una barbería (o usa contraseña Host) --</option>
-                ${sortedShops.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}
-              </select>
-            </div>
-            <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Contraseña *</label>
-              <input name="pin" type="password" class="input" placeholder="Contraseña del negocio o Host" required autofocus />
-            </div>
-            <button type="submit" class="btn-amber" style="width:100%;">Entrar al Panel</button>
-          </form>
-        `;
-      } else if (m.type === "EDIT_SHOP") {
-        const sh = state.shops.find((s) => s.id === m.shopId);
-        if (!sh) return "";
-        inner = `
-          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Editar Barbería</h3><button data-action="close-modal">✕</button></div>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:var(--bg);padding:10px;border-radius:12px;border:1px solid var(--border);">
-            <div class="shop-avatar" style="width:52px;height:52px;">${renderShopAvatarContent(sh)}</div>
-            <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
-              <label class="btn-dark" style="cursor:pointer;text-align:center;">
-                📷 ${sh.photoUrl ? "Cambiar foto" : "Subir foto"}
-                <input type="file" accept="image/*" data-action="upload-shop-photo" data-shop-id="${esc(sh.id)}" style="display:none;" />
-              </label>
-              ${sh.photoUrl ? `<button type="button" class="btn-danger" style="padding:5px 8px;font-size:11px;" data-action="remove-shop-photo" data-shop-id="${esc(sh.id)}">Quitar foto</button>` : ""}
-            </div>
-          </div>
-          <form data-form="update-shop" data-id="${esc(sh.id)}" style="display:grid;gap:10px;">
-            <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Nombre *</label>
-              <input name="name" class="input" value="${esc(sh.name)}" required />
-            </div>
-            <div class="form-grid-2">
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Ciudad / Localidad</label>
-                <input name="city" class="input" value="${esc(sh.city || "")}" />
-              </div>
-              <div class="field-box">
-                <label style="font-size:11px;color:#a1a1aa;">Teléfono de contacto</label>
-                <input name="contactPhone" type="tel" class="input" value="${esc(sh.contactPhone || "")}" placeholder="Ej. 612 345 678" />
-              </div>
-            </div>
-            <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Dirección del local</label>
-              <input name="address" class="input" value="${esc(sh.address || "")}" placeholder="Ej. Calle Larios 14" />
-            </div>
-            <div class="field-box">
-              <label style="font-size:11px;color:#a1a1aa;">Contraseña / PIN del Negocio *</label>
-              <input name="pin" class="input" value="${esc(sh.pin || "")}" required />
-            </div>
-            <button type="submit" class="btn-amber" style="width:100%;">Guardar Cambios</button>
-          </form>
-        `;
-      } else if (m.type === "RESCHEDULE") {
-        const bk = state.bookings.find((b) => b.id === m.bookingId);
-        const rDate = m.newDate || bk?.date || state.selectedDateStr;
-        const freeSlots = bk ? getDaySlots(rDate, now, bk.durationMinutes || 30, bk.id).filter((s) => s.status === "AVAILABLE") : [];
-        inner = `
-          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Mover Cita</h3><button data-action="close-modal">✕</button></div>
-          <input type="date" class="input" value="${esc(rDate)}" data-action="resched-date" style="margin-bottom:10px;" />
-          <div class="slots-grid" style="max-height:180px;overflow-y:auto;">
-            ${freeSlots.map((s) => `<button class="btn-dark" data-action="do-resched" data-date="${esc(rDate)}" data-time="${esc(s.time)}">${s.time}</button>`).join("")}
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span class="subtitle">¿Quieres cambiar a cuenta Negocio / Host?</span>
+            <button type="button" class="btn-danger" data-action="logout-account">Salir de cuenta</button>
           </div>
         `;
       } else if (m.type === "NOTIFS") {
@@ -2539,53 +2537,118 @@
         const list = state.notifications.filter((n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid));
         inner = `
           <div class="row-between" style="margin-bottom:12px;">
-            <h3 class="section-title">Avisos (${list.length})</h3>
+            <h3 class="section-title">Avisos en ${esc(state.settings.shopName)}</h3>
             <div style="display:flex;align-items:center;gap:8px;">
-              ${list.length > 0 ? `<button class="btn-danger" style="padding:5px 10px;font-size:11px;" data-action="clear-all-notifs">Borrar todos</button>` : ""}
-              <button data-action="close-modal" style="padding:4px 6px;font-size:16px;color:#a1a1aa;">✕</button>
+              ${list.length > 0 ? `<button type="button" class="btn-danger" style="padding:5px 10px;font-size:11px;" data-action="clear-all-notifs">Borrar todos</button>` : ""}
+              <button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button>
             </div>
           </div>
-          <div style="max-height:320px;overflow-y:auto;">
-            ${list.length === 0 ? `<p class="subtitle" style="padding:12px 0;">No tienes avisos recientes.</p>` : list.map((n) => `
-              <div class="list-item" style="align-items:flex-start;">
-                <div style="font-size:12px;flex:1;">
-                  <strong style="color:#60a5fa;">${esc(n.title)}</strong>
-                  <div style="margin-top:2px;">${esc(n.message)}</div>
-                </div>
-                <button data-action="dismiss-notif" data-id="${esc(n.id)}" title="Borrar aviso" style="color:#a1a1aa;padding:2px 6px;font-size:14px;line-height:1;">✕</button>
-              </div>
-            `).join("")}
+          ${list.length === 0 ? `<p class="subtitle">No tienes avisos recientes en esta barbería.</p>` : list.map((n) => `
+            <div class="list-item" style="align-items:flex-start;">
+              <div style="font-size:12px;flex:1;"><strong style="color:#60a5fa;">${esc(n.title)}</strong><div>${esc(n.message)}</div></div>
+              <button data-action="dismiss-notif" data-id="${esc(n.id)}" title="Borrar aviso" style="color:#a1a1aa;padding:2px 6px;font-size:14px;line-height:1;">✕</button>
+            </div>
+          `).join("")}
+        `;
+      } else if (m.type === "CONFIRM_DEL_SRV") {
+        const srv = state.services.find((s) => s.id === m.serviceId);
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="section-title">Eliminar Tarifa</h3>
+            <button data-action="close-modal" title="Cancelar" style="font-size:18px;color:#a1a1aa;">✕</button>
+          </div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px;">
+            <p>¿Seguro que quieres eliminar este plan de tarifa?</p>
+            ${srv ? `<div style="margin-top:8px;font-weight:700;color:#60a5fa;">${esc(srv.name)} · ${srv.price} € (${srv.durationMinutes || 30} min)</div>` : ""}
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-dark" data-action="close-modal">Cancelar</button>
+            <button type="button" class="btn-danger" data-action="confirm-del-srv" data-id="${esc(m.serviceId)}">Confirmar eliminación</button>
+          </div>
+        `;
+      } else if (m.type === "RESCHED") {
+        const bk = state.bookings.find((b) => b.id === m.bookingId);
+        if (!bk) return "";
+        const targetDate = m.newDate || bk.date;
+        const free = getDaySlots(targetDate, now, bk.durationMinutes || 30, bk.id).filter((s) => s.status === "AVAILABLE");
+        inner = `
+          <div class="row-between" style="margin-bottom:12px;"><h3 class="section-title">Mover Cita (${esc(bk.clientName)})</h3><button data-action="close-modal" style="font-size:18px;color:#a1a1aa;">✕</button></div>
+          <div class="field-box"><label style="font-size:12px;color:#a1a1aa;">Nueva fecha</label><input type="date" class="input" value="${esc(targetDate)}" data-action="resched-date" /></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;">
+            ${free.map((s) => `<button class="btn-dark" data-action="confirm-resched" data-id="${esc(bk.id)}" data-date="${esc(targetDate)}" data-time="${esc(s.time)}">${esc(s.time)}</button>`).join("")}
           </div>
         `;
       }
       return `<div class="modal-backdrop"><div class="modal">${inner}</div></div>`;
     }
 
+    document.addEventListener("input", (e) => {
+      const act = e.target.dataset.action;
+      if (act === "search-shop") {
+        state.shopSearchQuery = e.target.value;
+        const resultsContainer = document.getElementById("shop-search-results");
+        if (resultsContainer) {
+          resultsContainer.innerHTML = getFilteredShopsHtml(sortShopsAlphabetically(state.shops));
+        }
+      }
+      else if (act === "ov-reason") state.holidayReason = e.target.value;
+      else if (act === "closure-reason-input") state.closureReasonInput = e.target.value;
+      else if (act === "manual-name") state.manualBookName = e.target.value;
+      else if (act === "manual-phone") state.manualBookPhone = e.target.value;
+    });
+
+    document.addEventListener("change", async (e) => {
+      const act = e.target.dataset.action;
+      if (act === "filter-date") { state.filterDate = e.target.value; render(); }
+      else if (act === "ov-date") { state.overrideDate = e.target.value; render(); }
+      else if (act === "closure-until-input") { state.closureUntilInput = e.target.value; }
+      else if (act === "resched-date" && state.modal) { state.modal.newDate = e.target.value; render(); }
+      else if (act === "manual-date") { state.manualBookDate = e.target.value; render(); }
+      else if (act === "manual-srv") { state.manualBookServiceId = e.target.value; render(); }
+      else if (act === "upload-shop-photo") {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          await saveShopPhoto(state.activeShopId, dataUrl);
+        } catch (err) {
+          showToast("Error con la imagen", err.message, "err");
+        }
+      }
+      else if (act === "superhost-upload-photo") {
+        const file = e.target.files?.[0];
+        const sid = e.target.dataset.id;
+        if (!file || !sid) return;
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          await saveShopPhoto(sid, dataUrl);
+        } catch (err) {
+          showToast("Error con la imagen", err.message, "err");
+        }
+      }
+    });
+
     document.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const act = btn.dataset.action;
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      const act = el.dataset.action;
 
       if (act === "choose-client") {
         state.accountMode = "CLIENT";
-        const inviteId = state.pendingInviteShopId;
-        if (inviteId && state.shops.some((s) => s.id === inviteId)) {
-          addFavoriteShopSilent(inviteId);
+        state.clientSection = "HUB";
+        state.activeShopId = null;
+        if (state.pendingInviteShopId) {
+          addFavoriteShopSilent(state.pendingInviteShopId);
           state.pendingInviteShopId = "";
-          try { localStorage.removeItem(PENDING_INVITE_KEY); } catch {}
-          state.clientSection = "BOOKING";
-          await subscribeToShop(inviteId);
-          showToast("Añadida a favoritos ★", `${state.settings.shopName} se ha guardado en tu acceso directo.`, "ok");
-        } else {
-          state.clientSection = "HUB";
-          state.activeShopId = null;
-          persistSession();
         }
+        persistSession();
         render();
-      } else if (act === "open-biz-login") {
+      }
+      else if (act === "open-biz-login") {
         state.modal = { type: "BIZ_LOGIN" };
         render();
-      } else if (act === "logout-account") {
+      }
+      else if (act === "logout-account") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
         state.accountMode = "WELCOME";
@@ -2594,268 +2657,265 @@
         state.modal = null;
         persistSession();
         render();
-      } else if (act === "open-shop-info") {
-        state.modal = { type: "SHOP_INFO", shopId: btn.dataset.id };
+      }
+      else if (act === "toggle-fav") toggleFavoriteShop(el.dataset.id);
+      else if (act === "open-shop-info") {
+        state.modal = { type: "SHOP_INFO", shopId: el.dataset.id };
         render();
-      } else if (act === "enter-shop-client") {
+      }
+      else if (act === "enter-shop-client") {
+        const shopId = el.dataset.id;
         state.modal = null;
-        state.clientSection = "BOOKING";
-        await subscribeToShop(btn.dataset.id);
+        state.accountMode = "CLIENT";
+        state.clientSection = "SHOP";
+        await subscribeToShop(shopId);
         render();
-      } else if (act === "back-to-hub") {
+      }
+      else if (act === "back-to-hub") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
         state.activeShopId = null;
         state.clientSection = "HUB";
         persistSession();
         render();
-      } else if (act === "superhost-enter-shop") {
+      }
+      else if (act === "superhost-enter-shop") {
         state.hostTab = "BOOKINGS";
-        await subscribeToShop(btn.dataset.id);
+        await subscribeToShop(el.dataset.id);
         render();
-      } else if (act === "back-to-superhost") {
+      }
+      else if (act === "back-to-superhost") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
         state.activeShopId = null;
         persistSession();
         render();
-      } else if (act === "superhost-toggle-suspend") {
-        const sid = btn.dataset.id;
-        const shouldSuspend = btn.dataset.suspend === "1";
+      }
+      else if (act === "superhost-toggle-suspend") {
+        const sid = el.dataset.id;
+        const shouldSuspend = el.dataset.suspend === "1";
         await toggleSuperHostSuspend(sid, shouldSuspend);
-      } else if (act === "shop-close-until") {
+      }
+      else if (act === "open-edit-shop") {
+        state.modal = { type: "EDIT_SHOP", shopId: el.dataset.id };
+        render();
+      }
+      else if (act === "delete-shop") {
+        const sid = el.dataset.id;
+        if (sid === "patillos_barber") return;
+        await deleteDoc(getDirectoryDoc(sid));
+        showToast("Barbería eliminada", "Se ha eliminado del directorio.");
+      }
+      else if (act === "remove-shop-photo") {
+        await saveShopPhoto(state.activeShopId, "");
+      }
+      else if (act === "superhost-remove-photo") {
+        await saveShopPhoto(el.dataset.id, "");
+      }
+      else if (act === "close-shop-until") {
         if (!state.closureUntilInput) {
-          showToast("Elige una fecha", "Selecciona hasta qué día permanecerá cerrada la barbería.", "err");
+          showToast("Elige una fecha", "Selecciona hasta qué día estará cerrada la barbería.", "err");
           return;
         }
         await updateShopClosureStatus(state.activeShopId, "UNTIL_DATE", state.closureUntilInput, state.closureReasonInput);
-        showToast("Barbería cerrada", `Cerrada hasta el ${formatHumanDate(state.closureUntilInput)}.`, "ok");
-      } else if (act === "shop-close-indefinite") {
+        showToast("Barbería cerrada", `Cerrada hasta el ${formatHumanDate(state.closureUntilInput)}.`, "err");
+      }
+      else if (act === "close-shop-indefinite") {
         await updateShopClosureStatus(state.activeShopId, "INDEFINITE", "", state.closureReasonInput);
-        showToast("Barbería cerrada", "Cerrada hasta nuevo aviso.", "ok");
-      } else if (act === "shop-reopen") {
+        showToast("Barbería cerrada", "Cerrada hasta nuevo aviso.", "err");
+      }
+      else if (act === "reopen-shop-now") {
         await updateShopClosureStatus(state.activeShopId, "OPEN", "", "");
-        showToast("Barbería abierta", "Tus clientes ya pueden volver a reservar citas.", "ok");
-      } else if (act === "toggle-fav") {
-        toggleFavoriteShop(btn.dataset.id);
-      } else if (act === "open-edit-shop") {
-        state.modal = { type: "EDIT_SHOP", shopId: btn.dataset.id };
-        render();
-      } else if (act === "remove-shop-photo") {
-        await saveShopPhoto(btn.dataset.shopId, "");
-      } else if (act === "delete-shop") {
-        const sid = btn.dataset.id;
-        if (sid === "patillos_barber") return;
-        await deleteDoc(getDirectoryDoc(sid));
-        showToast("Barbería eliminada", "Se ha quitado del directorio.");
-      } else if (act === "toggle-push") {
-        const sid = state.activeShopId;
-        if (!sid) return;
-        if (!("Notification" in window)) {
-          showToast("Instala la App", "En iPhone/iPad pulsa Compartir → Añadir a pantalla de inicio primero.", "err");
-          return;
-        }
-        const currentlyOn = isShopPushEnabled(sid) && Notification.permission === "granted";
-        if (currentlyOn) {
-          await disableDevicePushToken(sid);
-        } else {
-          const p = await Notification.requestPermission();
-          if (p === "granted") {
-            setShopPushPref(sid, true);
-            await registerDevicePushToken(false, sid);
-          } else {
-            setShopPushPref(sid, false);
-            showToast("Permiso bloqueado", "Activa las notificaciones en Ajustes de tu móvil/navegador.", "err");
-          }
-          render();
-        }
-      } else if (act === "test-push") {
-        const sid = state.activeShopId;
-        setShopPushPref(sid, true);
-        const tok = await registerDevicePushToken(false, sid);
-        if (!tok) { render(); return; }
-        showToast("Bloquea el móvil ahora", "Enviando notificación de prueba en 5 segundos...", "ok");
-        setTimeout(async () => {
-          const res = await dispatchBackgroundPush({
-            directTokens: [tok],
-            title: `✂️ Prueba Push · ${state.settings.shopName}`,
-            body: "¡Notificaciones individualizadas funcionando correctamente!"
-          });
-          if (!res || !res.ok || !res.sent) {
-            showToast("Error del Worker", JSON.stringify(res), "err");
-          }
-        }, 5000);
-        render();
-      } else if (act === "close-install") { state.hideInstallBanner = true; render(); }
-      else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
-      else if (act === "open-profile") { state.modal = { type: "PROFILE" }; render(); }
-      else if (act === "close-modal") { state.modal = null; render(); }
-      else if (act === "select-srv") { state.selectedServiceId = btn.dataset.id; render(); }
-      else if (act === "select-day") { state.selectedDateStr = btn.dataset.date; render(); }
+        showToast("Barbería abierta", "Los clientes ya pueden reservar citas de nuevo.", "ok");
+      }
+      else if (act === "select-srv") { state.selectedServiceId = el.dataset.id; render(); }
+      else if (act === "select-day") { state.selectedDateStr = el.dataset.date; render(); }
       else if (act === "prev-month") { const d = new Date(state.viewYear, state.viewMonth - 1, 1); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
       else if (act === "next-month") { const d = new Date(state.viewYear, state.viewMonth + 1, 1); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
       else if (act === "today-month") { const d = new Date(); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
-      else if (act === "open-book") { state.modal = { type: "BOOK", time: btn.dataset.time }; render(); }
-      else if (act === "open-wait") { state.modal = { type: "WAITLIST", time: btn.dataset.time }; render(); }
-      else if (act === "cancel-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, false); }
-      else if (act === "host-del-bk") { const bk = state.bookings.find((b) => b.id === btn.dataset.id); if (bk) cancelBooking(bk, true, false); }
-      else if (act === "leave-wait") { await deleteDoc(getShopDoc("waitlist", btn.dataset.id)); showToast("Lista de espera", "Has salido de la lista."); }
-      else if (act === "host-del-wait") { await deleteDoc(getShopDoc("waitlist", btn.dataset.id)); showToast("Eliminado", "Cliente quitado de la lista de espera."); }
-      else if (act === "claim-slot") { confirmBooking({ date: btn.dataset.date, time: btn.dataset.time, serviceId: btn.dataset.srv }); }
-      else if (act === "dismiss-notif") { await updateDoc(getShopDoc("notifications", btn.dataset.id), { dismissed: true }); }
+      else if (act === "open-book") { state.modal = { type: "BOOK", time: el.dataset.time }; render(); }
+      else if (act === "open-wait") { state.modal = { type: "WAIT", time: el.dataset.time }; render(); }
+      else if (act === "open-profile") { state.modal = { type: "PROFILE" }; render(); }
+      else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
+      else if (act === "close-modal") { state.modal = null; render(); }
+      else if (act === "close-install") { state.hideInstallBanner = true; render(); }
+      else if (act === "toggle-push") {
+        const shopId = state.activeShopId;
+        if (!shopId) return;
+        const notifPerm = "Notification" in window ? Notification.permission : "unsupported";
+        if (isShopPushEnabled(shopId) && notifPerm === "granted") {
+          await disableDevicePushToken(shopId);
+          return;
+        }
+        if ("Notification" in window) {
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") {
+            setShopPushPref(shopId, true);
+            await registerDevicePushToken(false, shopId);
+            render();
+          } else {
+            showToast("Permiso bloqueado", "Activa las notificaciones en Ajustes del móvil.", "err");
+          }
+        }
+      }
+      else if (act === "cancel-bk") {
+        const bk = state.bookings.find((b) => b.id === el.dataset.id);
+        if (bk) await cancelBooking(bk, false);
+      }
+      else if (act === "host-del-bk") {
+        const bk = state.bookings.find((b) => b.id === el.dataset.id);
+        if (bk) await cancelBooking(bk, true);
+      }
+      else if (act === "leave-wait" || act === "host-del-wait") {
+        await deleteDoc(getShopDoc("waitlist", el.dataset.id));
+        showToast("Eliminado", "Quitado de la lista de espera.");
+      }
+      else if (act === "dismiss-notif") {
+        await updateDoc(getShopDoc("notifications", el.dataset.id), { dismissed: true });
+      }
       else if (act === "clear-all-notifs") {
         const np = normPhone(state.clientProfile.phone);
         const list = state.notifications.filter((n) => !n.dismissed && ((np.length >= 6 && normPhone(n.targetPhone) === np) || n.targetUid === state.uid));
-        await Promise.all(list.map((n) => updateDoc(getShopDoc("notifications", n.id), { dismissed: true })));
-        showToast("Avisos borrados", "Se han eliminado todos los avisos pendientes.");
+        for (const n of list) {
+          await updateDoc(getShopDoc("notifications", n.id), { dismissed: true });
+        }
+        showToast("Avisos borrados", "Se han limpiado todos tus avisos pendientes.");
       }
-      else if (act === "host-tab") { state.hostTab = btn.dataset.tab; render(); }
+      else if (act === "claim-slot") {
+        await confirmBooking({ date: el.dataset.date, time: el.dataset.time, serviceId: el.dataset.srv });
+      }
+      else if (act === "host-tab") { state.hostTab = el.dataset.tab; render(); }
       else if (act === "clear-filter") { state.filterDate = ""; render(); }
       else if (act === "copy-link") {
         const u = getShopShareLink(state.activeShopId);
         if (navigator.share) { try { await navigator.share({ title: state.settings.shopName, url: u }); return; } catch {} }
-        try { await navigator.clipboard.writeText(u); showToast("Enlace directo copiado", `Quien abra este enlace tendrá ${state.settings.shopName} en favoritos.`, "ok"); } catch {}
-      } else if (act === "copy-global-link") {
+        try { await navigator.clipboard.writeText(u); showToast("Enlace directo copiado", "Compártelo con tus clientes: al abrirlo se añadirá a sus favoritos.", "ok"); } catch {}
+      }
+      else if (act === "copy-global-link") {
         const u = getGlobalAppLink();
         if (navigator.share) { try { await navigator.share({ title: "Reservas Barbería", url: u }); return; } catch {} }
         try { await navigator.clipboard.writeText(u); showToast("Enlace global copiado", "Abre directamente la portada general de la app.", "ok"); } catch {}
-      } else if (act === "del-srv") { await deleteDoc(getShopDoc("services", btn.dataset.id)); showToast("Tarifa eliminada", "Servicio borrado."); }
-      else if (act === "add-week") {
-        const nextExtra = (state.settings.extraWeeksUnlocked || 0) + 1;
-        await setDoc(getShopDoc("config", "shopSettings"), { extraWeeksUnlocked: nextExtra }, { merge: true });
-        const newHorizon = getHorizon(new Date());
-        dispatchBackgroundPush({
-          broadcastClients: true,
-          excludeUid: state.uid,
-          title: `✂️ ¡Nuevos días disponibles en ${state.settings.shopName}!`,
-          body: `Ya puedes reservar cita hasta el ${formatHumanDate(toDateStr(newHorizon.maxDate))}.`
-        });
-        showToast("Semana extra abierta", "Se ha notificado a los clientes.", "ok");
       }
-      else if (act === "sub-week") { await setDoc(getShopDoc("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true }); }
-      else if (act === "select-config-dow") {
-        state.selectedConfigDow = Number(btn.dataset.dow);
+      else if (act === "del-srv") {
+        state.modal = { type: "CONFIRM_DEL_SRV", serviceId: el.dataset.id };
         render();
       }
-      else if (act === "preset-dow") {
-        const dow = Number(state.selectedConfigDow);
-        const preset = btn.dataset.preset;
-        const ws = { ...getWeeklyScheduleMap() };
-        if (preset === "FULL") ws[String(dow)] = [...DEFAULT_FULL_DAY_HOURS];
-        else if (preset === "AFTERNOON") ws[String(dow)] = [...DEFAULT_AFTERNOON_HOURS];
-        else ws[String(dow)] = [];
-        state.settings.weeklySchedule = ws;
-        await setDoc(getShopDoc("config", "shopSettings"), { weeklySchedule: ws }, { merge: true });
-        const dayObj = WEEKDAY_ITEMS.find((w) => w.dow === dow);
-        showToast(`Horario de ${dayObj?.full || "día"} guardado`, "Actualizado para todas las semanas.", "ok");
+      else if (act === "confirm-del-srv") {
+        const sid = el.dataset.id;
+        state.modal = null;
+        state.services = state.services.filter((s) => s.id !== sid);
+        if (state.selectedServiceId === sid && state.services.length > 0) state.selectedServiceId = state.services[0].id;
+        if (state.manualBookServiceId === sid && state.services.length > 0) state.manualBookServiceId = state.services[0].id;
+        render();
+        await setDoc(getShopDoc("config", "shopSettings"), { servicesSeeded: true }, { merge: true });
+        await deleteDoc(getShopDoc("services", sid));
+        showToast("Tarifa eliminada", "El plan de tarifa se ha borrado definitivamente.", "ok");
       }
-      else if (act === "toggle-regular-hour") {
-        const time = btn.dataset.time;
-        const dow = Number(state.selectedConfigDow);
+      else if (act === "add-week") {
+        await setDoc(getShopDoc("config", "shopSettings"), { extraWeeksUnlocked: (state.settings.extraWeeksUnlocked || 0) + 1 }, { merge: true });
+      }
+      else if (act === "sub-week") {
+        await setDoc(getShopDoc("config", "shopSettings"), { extraWeeksUnlocked: Math.max(0, (state.settings.extraWeeksUnlocked || 0) - 1) }, { merge: true });
+      }
+      else if (act === "select-config-dow") {
+        state.selectedConfigDow = Number(el.dataset.dow);
+        render();
+      }
+      else if (act === "dow-preset") {
+        const dowKey = String(state.selectedConfigDow);
+        const preset = el.dataset.preset;
         const ws = { ...getWeeklyScheduleMap() };
-        const reg = getRegularHoursSetForDow(dow);
-        const wasActive = reg.has(time);
-        if (wasActive) reg.delete(time);
-        else reg.add(time);
-        ws[String(dow)] = ALL_SLOTS.filter((t) => reg.has(t));
-        state.settings.weeklySchedule = ws;
+        if (preset === "FULL") ws[dowKey] = [...DEFAULT_FULL_DAY_HOURS];
+        else if (preset === "AFTERNOON") ws[dowKey] = [...DEFAULT_AFTERNOON_HOURS];
+        else ws[dowKey] = [];
         await setDoc(getShopDoc("config", "shopSettings"), { weeklySchedule: ws }, { merge: true });
-        const dayObj = WEEKDAY_ITEMS.find((w) => w.dow === dow);
-        showToast(wasActive ? `${dayObj?.short}: ${time} quitada` : `${dayObj?.short}: ${time} añadida`, "Horario habitual actualizado.", "ok");
+        showToast("Horario actualizado", "Aplicado a todos los días de la semana correspondientes.", "ok");
+      }
+      else if (act === "toggle-reg-hour") {
+        const dowKey = String(el.dataset.dow);
+        const t = el.dataset.time;
+        const ws = { ...getWeeklyScheduleMap() };
+        const cur = new Set(Array.isArray(ws[dowKey]) ? ws[dowKey] : []);
+        if (cur.has(t)) cur.delete(t); else cur.add(t);
+        ws[dowKey] = ALL_SLOTS.filter((slot) => cur.has(slot));
+        await setDoc(getShopDoc("config", "shopSettings"), { weeklySchedule: ws }, { merge: true });
+      }
+      else if (act === "toggle-ov-hour") {
+        const t = el.dataset.time;
+        const ds = state.overrideDate;
+        const ov = { ...(state.overrides[ds] || {}) };
+        const ovDateObj = parseDateStr(ds);
+        const regularSet = getRegularHoursSetForDow(ovDateObj.getDay());
+        const en = new Set(ov.enabledHours || []);
+        const dis = new Set(ov.disabledHours || []);
+        const isCurrentlyOpen = (() => {
+          if (dis.has(t)) return false;
+          if (en.has(t)) return true;
+          if (ov.status === "CLOSED_HOLIDAY") return false;
+          if (ov.status === "OPEN_EXTRA") {
+            return regularSet.size > 0 ? regularSet.has(t) : DEFAULT_FULL_DAY_HOURS.includes(t);
+          }
+          return regularSet.has(t);
+        })();
+        if (isCurrentlyOpen) {
+          en.delete(t);
+          dis.add(t);
+        } else {
+          dis.delete(t);
+          en.add(t);
+        }
+        ov.enabledHours = [...en];
+        ov.disabledHours = [...dis];
+        if (ov.status === "CLOSED_HOLIDAY" && ov.enabledHours.length > 0) delete ov.status;
+        await setDoc(getShopDoc("calendarOverrides", ds), ov);
       }
       else if (act === "ov-open") {
-        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", enabledHours: [], disabledHours: [] });
-        dispatchBackgroundPush({
-          broadcastClients: true,
-          excludeUid: state.uid,
-          title: `✂️ ¡Nuevo día abierto en ${state.settings.shopName}!`,
-          body: `Se han habilitado citas el ${formatHumanDate(state.overrideDate)}.`
-        });
-        showToast("Día completo habilitado", `${formatHumanDate(state.overrideDate)} (clientes notificados)`, "ok");
+        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "OPEN_EXTRA", enabledHours: [...DEFAULT_FULL_DAY_HOURS], disabledHours: [] });
+        showToast("Día abierto", "Todas las horas estándar habilitadas para ese día.", "ok");
       }
       else if (act === "ov-close") {
-        const cleanReason = (state.holidayReason || "").trim() || "Cerrado";
-        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: cleanReason, enabledHours: [], disabledHours: [] });
-        const aff = state.bookings.filter((b) => b.date === state.overrideDate && b.status === "CONFIRMED");
-        for (const bk of aff) await cancelBooking(bk, true, false);
-        showToast("Día bloqueado", `${formatHumanDate(state.overrideDate)} (${cleanReason})`);
-      } else if (act === "ov-clear") { await deleteDoc(getShopDoc("calendarOverrides", state.overrideDate)); showToast("Restaurado", "Horario normal aplicado."); }
-      else if (act === "toggle-hour") {
-        const time = btn.dataset.time;
-        const currentlyOpen = btn.dataset.open === "1";
-        const curOv = state.overrides[state.overrideDate] || {};
-        const en = new Set(curOv.enabledHours || []);
-        const dis = new Set(curOv.disabledHours || []);
-        if (currentlyOpen) {
-          en.delete(time);
-          dis.add(time);
-        } else {
-          dis.delete(time);
-          en.add(time);
-        }
-        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), {
-          ...curOv,
-          enabledHours: [...en],
-          disabledHours: [...dis]
-        });
-        showToast(currentlyOpen ? `Hora ${time} quitada` : `Hora ${time} habilitada`, formatHumanDate(state.overrideDate), "ok");
+        await setDoc(getShopDoc("calendarOverrides", state.overrideDate), { status: "CLOSED_HOLIDAY", reason: state.holidayReason || "Cerrado", enabledHours: [], disabledHours: [] });
+        const affected = state.bookings.filter((b) => b.date === state.overrideDate && b.status === "CONFIRMED");
+        for (const bk of affected) await cancelBooking(bk, true);
+        showToast("Día bloqueado", "No se admitirán citas en esa fecha.");
       }
-      else if (act === "open-resched") { state.modal = { type: "RESCHEDULE", bookingId: btn.dataset.id }; render(); }
-      else if (act === "do-resched") {
-        const bk = state.bookings.find((b) => b.id === state.modal.bookingId);
-        if (!bk) return;
-        const nd = btn.dataset.date, nt = btn.dataset.time;
-        await cancelBooking(bk, true, true);
-        await confirmBooking({
-          date: nd, time: nt, serviceId: bk.serviceId,
-          name: bk.clientName, phone: bk.clientPhone,
-          isHostManual: true, silentMove: true, originalAuthUid: bk.authUid
-        });
-        const title = `📅 Cambio de hora (${state.settings.shopName})`;
-        const message = `El barbero ha movido tu cita del ${formatHumanDate(bk.date)} (${bk.startTime}) al ${formatHumanDate(nd)} a las ${nt}.`;
-        await addDoc(getShopCol("notifications"), {
-          type: "HOST_RESCHEDULED", title, message,
-          slotDate: nd, slotTime: nt, targetPhone: bk.clientPhone, targetName: bk.clientName,
-          targetUid: bk.authUid || "", createdByUid: state.uid, dismissed: false, createdAt: new Date().toISOString()
-        });
-        dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, excludeUid: state.uid, title, body: message });
+      else if (act === "ov-reset") {
+        await deleteDoc(getShopDoc("calendarOverrides", state.overrideDate));
+        showToast("Restaurado", "Se aplica el horario habitual de ese día de la semana.");
       }
-    });
+      else if (act === "open-resched") {
+        state.modal = { type: "RESCHED", bookingId: el.dataset.id };
+        render();
+      }
+      else if (act === "confirm-resched") {
+        const bk = state.bookings.find((b) => b.id === el.dataset.id);
+        if (bk) {
+          const oldDate = bk.date;
+          const oldTime = bk.startTime;
+          const newDate = el.dataset.date;
+          const newTime = el.dataset.time;
 
-    document.addEventListener("input", (e) => {
-      const el = e.target;
-      if (el.dataset.action === "manual-name") { state.manualBookName = el.value; }
-      else if (el.dataset.action === "manual-phone") { state.manualBookPhone = el.value; }
-      else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
-      else if (el.dataset.action === "closure-reason") { state.closureReasonInput = el.value; }
-      else if (el.dataset.action === "search-shop") {
-        state.shopSearchQuery = el.value;
-        const resultsContainer = document.getElementById("shop-search-results");
-        if (resultsContainer) {
-          resultsContainer.innerHTML = getFilteredShopsHtml(sortShopsAlphabetically(state.shops));
-        }
-      }
-    });
+          await cancelBooking(bk, true, true);
+          await confirmBooking({
+            date: newDate,
+            time: newTime,
+            serviceId: bk.serviceId,
+            name: bk.clientName,
+            phone: bk.clientPhone,
+            isHostManual: true,
+            silentMove: true,
+            originalAuthUid: bk.authUid
+          });
 
-    document.addEventListener("change", async (e) => {
-      const el = e.target;
-      if (el.dataset.action === "filter-date") { state.filterDate = el.value; render(); }
-      else if (el.dataset.action === "ov-date") { state.overrideDate = el.value; render(); }
-      else if (el.dataset.action === "ov-reason") { state.holidayReason = el.value; }
-      else if (el.dataset.action === "closure-until") { state.closureUntilInput = el.value; }
-      else if (el.dataset.action === "closure-reason") { state.closureReasonInput = el.value; }
-      else if (el.dataset.action === "manual-date") { state.manualBookDate = el.value; render(); }
-      else if (el.dataset.action === "manual-srv") { state.manualBookServiceId = el.value; render(); }
-      else if (el.dataset.action === "resched-date" && state.modal) { state.modal.newDate = el.value; render(); }
-      else if (el.dataset.action === "upload-shop-photo") {
-        const file = el.files && el.files[0];
-        const sid = el.dataset.shopId;
-        if (!file || !sid) return;
-        try {
-          const compressed = await compressImageToDataUrl(file, 260, 0.82);
-          await saveShopPhoto(sid, compressed);
-        } catch (err) {
-          showToast("Error con la foto", err.message, "err");
+          const mTitle = `🔄 Cita movida en ${state.settings.shopName}`;
+          const mBody = `Tu cita del ${formatHumanDate(oldDate)} (${oldTime}) se ha cambiado al ${formatHumanDate(newDate)} a las ${newTime}.`;
+          await addDoc(getShopCol("notifications"), {
+            type: "HOST_MOVED", title: mTitle, message: mBody,
+            slotDate: newDate, slotTime: newTime, targetPhone: bk.clientPhone, targetName: bk.clientName,
+            targetUid: bk.authUid || "", createdByUid: state.uid, dismissed: false, createdAt: new Date().toISOString()
+          });
+          dispatchBackgroundPush({ targetPhone: bk.clientPhone, targetUid: bk.authUid, excludeUid: state.uid, title: mTitle, body: mBody });
+          showToast("Cita movida", `Cambiada al ${formatHumanDate(newDate)} a las ${newTime}.`, "ok");
         }
       }
     });
@@ -2863,79 +2923,67 @@
     document.addEventListener("submit", async (e) => {
       e.preventDefault();
       const form = e.target;
-      const kind = form.dataset.form;
+      const fType = form.dataset.form;
       const fd = new FormData(form);
-      if (kind === "confirm-book") {
-        await confirmBooking({ date: state.selectedDateStr, time: form.dataset.time, serviceId: state.selectedServiceId, name: fd.get("name"), phone: fd.get("phone") });
-      } else if (kind === "host-manual-book") {
-        await confirmBooking({ date: fd.get("date"), time: fd.get("time"), serviceId: fd.get("serviceId"), name: fd.get("name"), phone: fd.get("phone"), isHostManual: true });
-      } else if (kind === "confirm-wait") {
-        await joinWaitlist({ date: state.selectedDateStr, time: form.dataset.time, name: fd.get("name"), phone: fd.get("phone") });
-      } else if (kind === "save-profile") {
-        saveProfile(fd.get("name"), fd.get("phone"));
-        state.modal = null; render();
-        showToast("Perfil guardado", "Tus datos están sincronizados.", "ok");
-      } else if (kind === "check-biz-login") {
-        const pass = String(fd.get("pin") || "").trim();
-        const chosenShopId = String(fd.get("shopId") || "").trim();
-        if (pass === SUPER_HOST_PASS) {
-          state.accountMode = "SUPERHOST";
-          state.activeShopId = null;
-          state.modal = null;
-          persistSession();
-          render();
-          showToast("Bienvenido Super Host", "Tienes acceso global a todas las barberías.", "ok");
+
+      if (fType === "biz-login") {
+        const sid = String(fd.get("shopId") || "");
+        const pass = String(fd.get("pass") || "").trim();
+        if (sid === "__SUPERHOST__") {
+          if (pass === SUPER_HOST_PASS) {
+            state.accountMode = "SUPERHOST";
+            state.activeShopId = null;
+            state.modal = null;
+            persistSession();
+            render();
+            showToast("Super Host", "Acceso concedido al panel general.", "ok");
+          } else {
+            showToast("Contraseña incorrecta", "Verifica la contraseña de Super Host.", "err");
+          }
           return;
         }
-        if (!chosenShopId) {
-          showToast("Selecciona una barbería", "Elige tu barbería en el desplegable o escribe la contraseña de Super Host.", "err");
-          return;
-        }
-        const shopObj = state.shops.find((s) => s.id === chosenShopId);
-        let validPin = shopObj?.pin || "8064";
-        let isSuspended = Boolean(shopObj?.suspendedBySuperHost);
-        try {
-          const snap = await getDoc(getShopDoc("config", "shopSettings", chosenShopId));
-          if (snap.exists()) {
-            if (snap.data().adminPin) validPin = String(snap.data().adminPin);
-            if (typeof snap.data().suspendedBySuperHost === "boolean") isSuspended = snap.data().suspendedBySuperHost;
-          }
-        } catch {}
-        if (pass === String(validPin)) {
-          if (isSuspended) {
-            showToast("Servicio suspendido", "Esta barbería está cerrada por administración hasta nuevo aviso.", "err");
-            return;
-          }
+        const shop = state.shops.find((s) => s.id === sid);
+        const cfgSnap = await getDoc(getShopDoc("config", "shopSettings", sid));
+        const realPin = cfgSnap.exists() ? String(cfgSnap.data().adminPin || shop?.pin || "8064") : String(shop?.pin || "8064");
+        const isSuspended = cfgSnap.exists() ? Boolean(cfgSnap.data().suspendedBySuperHost) : Boolean(shop?.suspendedBySuperHost);
+        if (pass === realPin) {
           state.accountMode = "BUSINESS";
           state.hostTab = "BOOKINGS";
           state.modal = null;
-          await subscribeToShop(chosenShopId);
-          if (isShopPushEnabled(chosenShopId) && "Notification" in window && Notification.permission === "granted") {
-            registerDevicePushToken(true, chosenShopId);
-          }
+          await subscribeToShop(sid);
           render();
+          if (isSuspended) {
+            showToast("Barbería suspendida", "Esta cuenta está cerrada por administración.", "err");
+          }
         } else {
-          showToast("Contraseña incorrecta", "Revisa el PIN de la barbería seleccionada.", "err");
+          showToast("Contraseña incorrecta", "Verifica la contraseña de tu barbería.", "err");
         }
-      } else if (kind === "create-shop") {
+      }
+      else if (fType === "create-shop") {
         const name = String(fd.get("name") || "").trim();
-        const city = String(fd.get("city") || "").trim() || "Barbería Oficial";
+        const city = String(fd.get("city") || "").trim();
         const address = String(fd.get("address") || "").trim();
         const contactPhone = String(fd.get("contactPhone") || "").trim();
         const pin = String(fd.get("pin") || "").trim();
         if (!name || !pin) return;
-        const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + Date.now().toString(36).slice(-3);
-        await setDoc(getDirectoryDoc(slug), { name, city, address, contactPhone, pin, photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "", createdAt: new Date().toISOString() });
+        const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${Date.now().toString(36).slice(-4)}`;
+        await setDoc(getDirectoryDoc(slug), {
+          id: slug, name, city, address, contactPhone, pin, photoUrl: "", suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: ""
+        });
         await setDoc(getShopDoc("config", "shopSettings", slug), {
           adminPin: pin, extraWeeksUnlocked: 0, shopName: name, city, address, contactPhone, photoUrl: "",
           weeklySchedule: buildDefaultWeeklySchedule(),
           suspendedBySuperHost: false, shopClosureMode: "OPEN", shopClosedUntil: "", shopClosureReason: "",
-          pushWorkerUrl: getActiveWorkerUrl(), fcmVapidKey: getActiveVapidKey()
+          pushWorkerUrl: getActiveWorkerUrl(),
+          fcmVapidKey: getActiveVapidKey(),
+          servicesSeeded: true
         });
         await setDoc(getShopDoc("services", "srv_corte", slug), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+        await setDoc(getShopDoc("services", "srv_corte_barba", slug), { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
         form.reset();
-        showToast("Barbería creada", `"${name}" ya está disponible con sus notificaciones listas.`, "ok");
-      } else if (kind === "update-shop") {
+        showToast("Barbería creada", `${name} ya aparece en el buscador.`, "ok");
+      }
+      else if (fType === "edit-shop") {
         const sid = form.dataset.id;
         const name = String(fd.get("name") || "").trim();
         const city = String(fd.get("city") || "").trim();
@@ -2946,100 +2994,72 @@
         await setDoc(getShopDoc("config", "shopSettings", sid), { shopName: name, city, address, contactPhone, adminPin: pin }, { merge: true });
         state.modal = null;
         render();
-        showToast("Barbería actualizada", name, "ok");
-      } else if (kind === "save-shop-info") {
-        const sid = state.activeShopId;
-        if (!sid) return;
+        showToast("Barbería actualizada", "Cambios guardados.", "ok");
+      }
+      else if (fType === "save-global-push") {
+        const pushWorkerUrl = String(fd.get("workerUrl") || "").trim();
+        const fcmVapidKey = String(fd.get("vapidKey") || "").trim();
+        state.globalPushConfig = { pushWorkerUrl, fcmVapidKey };
+        await setDoc(getGlobalPushDoc(), { pushWorkerUrl, fcmVapidKey }, { merge: true });
+        showToast("Push Global guardado", "Todas las barberías usarán esta configuración Push.", "ok");
+      }
+      else if (fType === "confirm-book") await confirmBooking({ date: state.selectedDateStr, time: form.dataset.time, serviceId: state.selectedServiceId, name: fd.get("name"), phone: fd.get("phone") });
+      else if (fType === "confirm-wait") await joinWaitlist({ date: state.selectedDateStr, time: form.dataset.time, name: fd.get("name"), phone: fd.get("phone") });
+      else if (fType === "host-manual-book") await confirmBooking({ date: fd.get("date"), time: fd.get("time"), serviceId: fd.get("serviceId"), name: fd.get("name"), phone: fd.get("phone"), isHostManual: true });
+      else if (fType === "save-profile") { saveProfile(String(fd.get("name")), String(fd.get("phone"))); state.modal = null; render(); showToast("Perfil guardado", "Tus citas y avisos están sincronizados.", "ok"); }
+      else if (fType === "new-srv") {
+        const rawDur = Number(fd.get("dur"));
+        const durationMinutes = Number.isFinite(rawDur) && rawDur >= 5 ? Math.round(rawDur) : 30;
+        await addDoc(getShopCol("services"), { name: String(fd.get("name")).trim(), price: Number(fd.get("price")), durationMinutes, active: true, order: state.services.length + 1 });
+        form.reset();
+        showToast("Tarifa añadida", `Servicio de ${durationMinutes} minutos guardado.`, "ok");
+      }
+      else if (fType === "save-shop-info") {
         const shopName = String(fd.get("shopName") || "").trim();
         const city = String(fd.get("city") || "").trim();
         const address = String(fd.get("address") || "").trim();
         const contactPhone = String(fd.get("contactPhone") || "").trim();
-        if (!shopName) return;
-        await setDoc(getDirectoryDoc(sid), { name: shopName, city, address, contactPhone }, { merge: true });
-        await setDoc(getShopDoc("config", "shopSettings", sid), { shopName, city, address, contactPhone }, { merge: true });
-        state.settings = { ...state.settings, shopName, city, address, contactPhone };
-        state.shops = state.shops.map((s) => (s.id === sid ? { ...s, name: shopName, city, address, contactPhone } : s));
-        render();
-        showToast("Información guardada", "Los clientes ya ven la dirección y contacto actualizados.", "ok");
-      } else if (kind === "save-global-push") {
-        const workerUrl = String(fd.get("workerUrl") || "").trim();
-        const vapidKey = String(fd.get("vapidKey") || "").trim();
-        state.globalPushConfig = { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey };
-        await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
-        for (const s of state.shops) {
-          await setDoc(getShopDoc("config", "shopSettings", s.id), { pushWorkerUrl: workerUrl, fcmVapidKey: vapidKey }, { merge: true });
-        }
-        showToast("Push Global Guardado", "Todas las barberías tienen ya sus notificaciones activas.", "ok");
-      } else if (kind === "new-srv") {
-        const dur = Math.max(5, Number(fd.get("dur")) || 30);
-        await addDoc(getShopCol("services"), {
-          name: fd.get("name"),
-          price: Number(fd.get("price")),
-          durationMinutes: dur,
-          active: true,
-          order: state.services.length + 1
-        });
-        showToast("Tarifa creada", `${fd.get("name")} (${dur} min)`, "ok");
-      } else if (kind === "save-pin") {
-        const p = String(fd.get("pin")).trim();
-        if (p.length >= 4 && state.activeShopId) {
-          await setDoc(getShopDoc("config", "shopSettings"), { adminPin: p }, { merge: true });
-          await setDoc(getDirectoryDoc(state.activeShopId), { pin: p }, { merge: true });
-          showToast("Contraseña actualizada", "Nueva contraseña guardada para este negocio.", "ok");
-        }
+        await setDoc(getShopDoc("config", "shopSettings"), { shopName, city, address, contactPhone }, { merge: true });
+        await setDoc(getDirectoryDoc(state.activeShopId), { name: shopName, city, address, contactPhone }, { merge: true });
+        showToast("Información actualizada", "Los clientes ya ven los nuevos datos al pulsar en Info.", "ok");
+      }
+      else if (fType === "save-pin") {
+        const pin = String(fd.get("pin")).trim();
+        await setDoc(getShopDoc("config", "shopSettings"), { adminPin: pin }, { merge: true });
+        await setDoc(getDirectoryDoc(state.activeShopId), { pin }, { merge: true });
+        showToast("Contraseña guardada", "Nueva contraseña activa.", "ok");
       }
     });
 
-    render();
+    signInAnonymously(auth).catch((e) => console.error("Error auth:", e));
 
-    signInAnonymously(auth).catch((err) => {
-      console.warn("Auth fallback:", err);
-      state.uid = "guest_device";
-      render();
-    });
-
-    onAuthStateChanged(auth, async (u) => {
-      if (!u) return;
-      state.uid = u.uid;
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      state.uid = user.uid;
 
       try {
-        for (const baseShop of DEFAULT_SHOPS) {
-          const dRef = getDirectoryDoc(baseShop.id);
-          if (!(await getDoc(dRef)).exists()) {
-            await setDoc(dRef, {
-              name: baseShop.name,
-              city: baseShop.city,
-              address: baseShop.address || "",
-              contactPhone: baseShop.contactPhone || "",
-              pin: baseShop.pin,
-              photoUrl: "",
-              suspendedBySuperHost: false,
-              shopClosureMode: "OPEN",
-              shopClosedUntil: "",
-              shopClosureReason: "",
-              createdAt: new Date().toISOString()
-            });
+        for (const s of DEFAULT_SHOPS) {
+          const ref = getDirectoryDoc(s.id);
+          const snap = await getDoc(ref);
+          if (!snap.exists()) {
+            await setDoc(ref, s);
+          } else {
+            const d = snap.data();
+            const patch = {};
+            if (d.suspendedBySuperHost === undefined) patch.suspendedBySuperHost = false;
+            if (!d.shopClosureMode) patch.shopClosureMode = "OPEN";
+            if (Object.keys(patch).length > 0) await setDoc(ref, patch, { merge: true });
           }
         }
-        const gPushSnap = await getDoc(getGlobalPushDoc());
-        if (gPushSnap.exists()) {
-          state.globalPushConfig = { ...state.globalPushConfig, ...gPushSnap.data() };
-        } else {
-          const patCfg = await getDoc(getShopDoc("config", "shopSettings", "patillos_barber"));
-          if (patCfg.exists() && patCfg.data().fcmVapidKey) {
-            state.globalPushConfig = {
-              pushWorkerUrl: patCfg.data().pushWorkerUrl || DEFAULT_WORKER_URL,
-              fcmVapidKey: patCfg.data().fcmVapidKey
-            };
-            await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
-          }
+        const gpSnap = await getDoc(getGlobalPushDoc());
+        if (gpSnap.exists()) {
+          state.globalPushConfig = { ...state.globalPushConfig, ...gpSnap.data() };
         }
       } catch (e) { console.error(e); }
 
       onSnapshot(getGlobalPushDoc(), (snap) => {
         if (snap.exists()) {
           state.globalPushConfig = { ...state.globalPushConfig, ...snap.data() };
-          render();
         }
       });
 
@@ -3047,22 +3067,16 @@
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (list.length > 0) state.shops = list;
 
-        if (state.accountMode === "CLIENT" && state.pendingInviteShopId && state.shops.some((s) => s.id === state.pendingInviteShopId)) {
-          const invId = state.pendingInviteShopId;
-          state.pendingInviteShopId = "";
-          try { localStorage.removeItem(PENDING_INVITE_KEY); } catch {}
-          addFavoriteShopSilent(invId);
-          state.clientSection = "BOOKING";
-          await subscribeToShop(invId);
+        if (state.accountMode === "BUSINESS" && state.activeShopId && shopUnsubs.length === 0) {
+          await subscribeToShop(state.activeShopId);
         }
         render();
       });
 
-      if (state.activeShopId && state.accountMode === "BUSINESS") {
+      if (state.accountMode === "BUSINESS" && state.activeShopId) {
         await subscribeToShop(state.activeShopId);
-      } else {
-        render();
       }
+      render();
     });
   </script>
 </body>
