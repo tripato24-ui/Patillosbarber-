@@ -178,7 +178,11 @@
     .slot-mine { background: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.5); }
     .slot-disabled {
       background: rgba(15, 17, 21, 0.35); border: 1px solid #1e1e22; border-radius: 12px;
-      padding: 11px 10px; display: flex; justify-content: space-between; opacity: 0.45; font-size: 12px;
+      padding: 11px 10px; display: flex; justify-content: space-between; align-items: center; opacity: 0.55; font-size: 12px;
+    }
+    .slot-partial {
+      background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 12px;
+      padding: 11px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #fbbf24;
     }
     .wait-btn {
       width: 100%; padding: 5px; border-radius: 8px; background: #27272a;
@@ -1204,7 +1208,7 @@
       });
       const needed = Math.max(1, Math.ceil(reqDuration / 30));
 
-      const isHourClosedBySchedule = (time, shift) => {
+      const isHourClosedBySchedule = (time) => {
         if (state.settings.suspendedBySuperHost) return true;
         if (state.settings.shopClosureMode === "INDEFINITE") return true;
         if (state.settings.shopClosureMode === "UNTIL_DATE" && state.settings.shopClosedUntil && dateStr <= state.settings.shopClosedUntil) return true;
@@ -1226,21 +1230,42 @@
         const wl = state.waitlist.filter((w) => w.date === dateStr && w.startTime === time && w.status === "WAITING");
         const isRegular = regularSet.has(time);
         const isExplicitlyEnabled = enabledHours.has(time);
-        if (isHourClosedBySchedule(time, shift)) {
+
+        if (isHourClosedBySchedule(time)) {
           return { time, shift, status: "DISABLED", reason: "Cerrado", isRegular, isExplicitlyEnabled };
         }
-        if (bk) return { time, shift, status: "BOOKED", booking: bk, isContinuation, waitlist: wl, isRegular, isExplicitlyEnabled };
-        if (start <= now) return { time, shift, status: "PAST", reason: "Pasada", isRegular, isExplicitlyEnabled };
+        if (bk) {
+          return { time, shift, status: "BOOKED", booking: bk, isContinuation, waitlist: wl, isRegular, isExplicitlyEnabled };
+        }
+        if (start <= now) {
+          return { time, shift, status: "PAST", reason: "Pasada", isRegular, isExplicitlyEnabled };
+        }
         if (needed > 1) {
           const arr = shift === "MORNING" ? MORNING_SLOTS : AFTERNOON_SLOTS;
           const idx = arr.indexOf(time);
           if (idx === -1 || idx + needed > arr.length) {
-            return { time, shift, status: "DISABLED", reason: `Sin ${reqDuration}m`, isRegular, isExplicitlyEnabled };
+            return {
+              time,
+              shift,
+              status: "PARTIAL_30",
+              reason: `Solo 30m`,
+              detailReason: `A las ${time} solo queda 1 tramo libre antes del cierre de turno y tu tarifa requiere ${reqDuration} min.`,
+              isRegular,
+              isExplicitlyEnabled
+            };
           }
           for (let i = 1; i < needed; i++) {
             const nextT = arr[idx + i];
-            if (occ[nextT] || isHourClosedBySchedule(nextT, shift)) {
-              return { time, shift, status: "DISABLED", reason: `Sin ${reqDuration}m`, isRegular, isExplicitlyEnabled };
+            if (occ[nextT] || isHourClosedBySchedule(nextT)) {
+              return {
+                time,
+                shift,
+                status: "PARTIAL_30",
+                reason: `Solo 30m`,
+                detailReason: `A las ${time} solo hay 30 min libres porque a las ${nextT} no está disponible (tu tarifa dura ${reqDuration} min).`,
+                isRegular,
+                isExplicitlyEnabled
+              };
             }
           }
         }
@@ -1413,8 +1438,14 @@
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 99) - (b.order || 99));
         state.services = list;
         if (list.length > 0) {
-          if (!list.some((s) => s.id === state.selectedServiceId)) state.selectedServiceId = list[0].id;
-          if (!list.some((s) => s.id === state.manualBookServiceId)) state.manualBookServiceId = list[0].id;
+          if (!list.some((s) => s.id === state.selectedServiceId)) {
+            const defaultShort = list.find((s) => (s.durationMinutes || 30) <= 30) || list[0];
+            state.selectedServiceId = defaultShort.id;
+          }
+          if (!list.some((s) => s.id === state.manualBookServiceId)) {
+            const defaultShort = list.find((s) => (s.durationMinutes || 30) <= 30) || list[0];
+            state.manualBookServiceId = defaultShort.id;
+          }
         }
         render();
       }));
@@ -1530,6 +1561,10 @@
             dispatchBackgroundPush({ targetPhone: cleanPhone, excludeUid: state.uid, title: mTitle, body: mBody });
           }
         }
+
+        // Restablecer la tarifa seleccionada a una de 30 min para no ocultar tramos previos libres
+        const shortSrv = state.services.find((s) => s.active !== false && (s.durationMinutes || 30) <= 30);
+        if (shortSrv) state.selectedServiceId = shortSrv.id;
 
         state.modal = null;
         render();
@@ -2209,9 +2244,16 @@
               : `<button class="wait-btn" data-action="open-wait" data-time="${slot.time}">+ Lista espera</button>`}
           </div>
         `;
+      }
+      if (slot.status === "PARTIAL_30") {
+        return `
+          <button type="button" class="slot-partial" data-action="partial-slot-info" data-detail="${esc(slot.detailReason || "Solo quedan 30 min libres en este tramo.")}">
+            <span class="slot-time" style="font-size:13px;">${slot.time}</span>
+            <span style="font-size:10px;font-weight:700;">Solo 30m</span>
+          </button>
+        `;
+      }
       return `<div class="slot-disabled"><span class="slot-time" style="font-size:12px;">${slot.time}</span><span>${esc(slot.reason || "No disp.")}</span></div>`;
-    }
-      return `<div class="slot-disabled"><span class="slot-time" style="font-size:12px;">${slot.time}</span><span>No disp.</span></div>`;
     }
 
     function renderHostPanel(now, horizon) {
@@ -2955,6 +2997,9 @@
       else if (act === "today-month") { const d = new Date(); state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth(); render(); }
       else if (act === "open-book") { state.modal = { type: "BOOK", time: el.dataset.time }; render(); }
       else if (act === "open-wait") { state.modal = { type: "WAIT", time: el.dataset.time }; render(); }
+      else if (act === "partial-slot-info") {
+        showToast("Hueco de 30 minutos", el.dataset.detail || "Solo quedan 30 min libres en este tramo.", "err");
+      }
       else if (act === "open-profile") { state.modal = { type: "PROFILE" }; render(); }
       else if (act === "open-notifs") { state.modal = { type: "NOTIFS" }; render(); }
       else if (act === "close-modal") { state.modal = null; render(); }
