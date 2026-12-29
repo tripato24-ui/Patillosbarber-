@@ -9,6 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="Patillo's Barber" />
   <title>Patillo's Barber — Reservas Online</title>
 
+  <!-- Preconexión rápida a Firebase y Google APIs para acelerar carga inicial -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2323272e'/%3E%3Cstop offset='100%25' stop-color='%23121418'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5df9c'/%3E%3Cstop offset='50%25' stop-color='%23c8a156'/%3E%3Cstop offset='100%25' stop-color='%238c6829'/%3E%3C/linearGradient%3E%3ClinearGradient id='steel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='50%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3CclipPath id='poleClip'%3E%3Crect x='228' y='118' width='56' height='276' rx='10'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23111317'/%3E%3Crect x='18' y='18' width='476' height='476' rx='100' fill='url(%23bg)' stroke='url(%23gold)' stroke-width='10'/%3E%3Cg clip-path='url(%23poleClip)'%3E%3Crect x='228' y='118' width='56' height='276' fill='%23f8fafc'/%3E%3Cpath d='M210 155 L300 105 L300 135 L210 185 Z' fill='%23dc2626'/%3E%3Cpath d='M210 215 L300 165 L300 195 L210 245 Z' fill='%232563eb'/%3E%3Cpath d='M210 275 L300 225 L300 255 L210 305 Z' fill='%23dc2626'/%3E%3Cpath d='M210 335 L300 285 L300 315 L210 365 Z' fill='%232563eb'/%3E%3Cpath d='M210 395 L300 345 L300 375 L210 425 Z' fill='%23dc2626'/%3E%3C/g%3E%3Crect x='220' y='98' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Crect x='220' y='390' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Cg transform='rotate(42 295 245)'%3E%3Crect x='255' y='175' width='125' height='42' rx='8' fill='url(%23gold)'/%3E%3Cpath d='M265 215 V242 M278 215 V242 M291 215 V242 M304 215 V242 M317 215 V242 M330 215 V242 M343 215 V242 M356 215 V242 M369 215 V242' stroke='%23c8a156' stroke-width='5' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(-38 256 256)'%3E%3Crect x='204' y='138' width='104' height='236' rx='36' fill='url(%23gold)' stroke='%2318181b' stroke-width='4'/%3E%3Crect x='218' y='152' width='76' height='208' rx='26' fill='%23181a1f'/%3E%3Crect x='212' y='118' width='88' height='24' rx='4' fill='url(%23steel)'/%3E%3Crect x='236' y='195' width='40' height='58' rx='14' fill='url(%23gold)'/%3E%3Crect x='251' y='290' width='10' height='36' rx='5' fill='%23f5df9c'/%3E%3C/g%3E%3Cg transform='rotate(45 256 256)'%3E%3Cpath d='M248 110 L262 110 L260 285 L250 285 Z' fill='url(%23steel)'/%3E%3Cpath d='M240 128 L254 128 L266 285 L254 285 Z' fill='%23e2e8f0'/%3E%3Ccircle cx='256' cy='256' r='6' fill='url(%23gold)'/%3E%3Ccircle cx='236' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3Ccircle cx='278' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3C/g%3E%3Cpath d='M122 252 L127 265 L140 270 L127 275 L122 288 L117 275 L104 270 L117 265 Z' fill='url(%23gold)'/%3E%3Cpath d='M388 268 L393 281 L406 286 L393 291 L388 304 L383 291 L370 286 L383 281 Z' fill='url(%23gold)'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2323272e'/%3E%3Cstop offset='100%25' stop-color='%23121418'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5df9c'/%3E%3Cstop offset='50%25' stop-color='%23c8a156'/%3E%3Cstop offset='100%25' stop-color='%238c6829'/%3E%3C/linearGradient%3E%3ClinearGradient id='steel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='50%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3CclipPath id='poleClip'%3E%3Crect x='228' y='118' width='56' height='276' rx='10'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='512' height='512' fill='%2314171c'/%3E%3Crect x='28' y='28' width='456' height='456' rx='96' fill='url(%23bg)' stroke='url(%23gold)' stroke-width='10'/%3E%3Cg clip-path='url(%23poleClip)'%3E%3Crect x='228' y='118' width='56' height='276' fill='%23f8fafc'/%3E%3Cpath d='M210 155 L300 105 L300 135 L210 185 Z' fill='%23dc2626'/%3E%3Cpath d='M210 215 L300 165 L300 195 L210 245 Z' fill='%232563eb'/%3E%3Cpath d='M210 275 L300 225 L300 255 L210 305 Z' fill='%23dc2626'/%3E%3Cpath d='M210 335 L300 285 L300 315 L210 365 Z' fill='%232563eb'/%3E%3Cpath d='M210 395 L300 345 L300 375 L210 425 Z' fill='%23dc2626'/%3E%3C/g%3E%3Crect x='220' y='98' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Crect x='220' y='390' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Cg transform='rotate(42 295 245)'%3E%3Crect x='255' y='175' width='125' height='42' rx='8' fill='url(%23gold)'/%3E%3Cpath d='M265 215 V242 M278 215 V242 M291 215 V242 M304 215 V242 M317 215 V242 M330 215 V242 M343 215 V242 M356 215 V242 M369 215 V242' stroke='%23c8a156' stroke-width='5' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(-38 256 256)'%3E%3Crect x='204' y='138' width='104' height='236' rx='36' fill='url(%23gold)' stroke='%2318181b' stroke-width='4'/%3E%3Crect x='218' y='152' width='76' height='208' rx='26' fill='%23181a1f'/%3E%3Crect x='212' y='118' width='88' height='24' rx='4' fill='url(%23steel)'/%3E%3Crect x='236' y='195' width='40' height='58' rx='14' fill='url(%23gold)'/%3E%3Crect x='251' y='290' width='10' height='36' rx='5' fill='%23f5df9c'/%3E%3C/g%3E%3Cg transform='rotate(45 256 256)'%3E%3Cpath d='M248 110 L262 110 L260 285 L250 285 Z' fill='url(%23steel)'/%3E%3Cpath d='M240 128 L254 128 L266 285 L254 285 Z' fill='%23e2e8f0'/%3E%3Ccircle cx='256' cy='256' r='6' fill='url(%23gold)'/%3E%3Ccircle cx='236' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3Ccircle cx='278' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3C/g%3E%3Cpath d='M122 252 L127 265 L140 270 L127 275 L122 288 L117 275 L104 270 L117 265 Z' fill='url(%23gold)'/%3E%3Cpath d='M388 268 L393 281 L406 286 L393 291 L388 304 L383 291 L370 286 L383 281 Z' fill='url(%23gold)'/%3E%3C/svg%3E" />
 
@@ -274,7 +279,7 @@
     .hour-chip.open { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
     .hour-chip.closed { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #f87171; text-decoration: line-through; }
 
-    /* PANTALLA DE ENTRADA REDISEÑADA */
+    /* PANTALLA DE ENTRADA */
     .welcome-screen {
       min-height: 100vh;
       width: 100%;
@@ -449,19 +454,30 @@
       background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.25);
       padding: 1px 6px; border-radius: 6px; margin-top: 3px;
     }
+    .discreet-discover-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px dashed #3f3f46;
+      background: rgba(23, 26, 33, 0.55);
+      color: #a1a1aa;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .discreet-discover-btn:hover {
+      border-color: #60a5fa;
+      color: #e4e4e7;
+    }
   </style>
 </head>
 <body>
-  <div id="app">
-    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
-      <div class="logo-box" style="width:62px;height:62px;border-radius:16px;margin-bottom:14px;">
-        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2323272e'/%3E%3Cstop offset='100%25' stop-color='%23121418'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5df9c'/%3E%3Cstop offset='50%25' stop-color='%23c8a156'/%3E%3Cstop offset='100%25' stop-color='%238c6829'/%3E%3C/linearGradient%3E%3ClinearGradient id='steel' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='50%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2364748b'/%3E%3C/linearGradient%3E%3CclipPath id='poleClip'%3E%3Crect x='228' y='118' width='56' height='276' rx='10'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23bg)'/%3E%3Cg clip-path='url(%23poleClip)'%3E%3Crect x='228' y='118' width='56' height='276' fill='%23f8fafc'/%3E%3Cpath d='M210 155 L300 105 L300 135 L210 185 Z' fill='%23dc2626'/%3E%3Cpath d='M210 215 L300 165 L300 195 L210 245 Z' fill='%232563eb'/%3E%3Cpath d='M210 275 L300 225 L300 255 L210 305 Z' fill='%23dc2626'/%3E%3Cpath d='M210 335 L300 285 L300 315 L210 365 Z' fill='%232563eb'/%3E%3Cpath d='M210 395 L300 345 L300 375 L210 425 Z' fill='%23dc2626'/%3E%3C/g%3E%3Crect x='220' y='98' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Crect x='220' y='390' width='72' height='24' rx='12' fill='url(%23steel)'/%3E%3Cg transform='rotate(42 295 245)'%3E%3Crect x='255' y='175' width='125' height='42' rx='8' fill='url(%23gold)'/%3E%3Cpath d='M265 215 V242 M278 215 V242 M291 215 V242 M304 215 V242 M317 215 V242 M330 215 V242 M343 215 V242 M356 215 V242 M369 215 V242' stroke='%23c8a156' stroke-width='5' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='rotate(-38 256 256)'%3E%3Crect x='204' y='138' width='104' height='236' rx='36' fill='url(%23gold)' stroke='%2318181b' stroke-width='4'/%3E%3Crect x='218' y='152' width='76' height='208' rx='26' fill='%23181a1f'/%3E%3Crect x='212' y='118' width='88' height='24' rx='4' fill='url(%23steel)'/%3E%3Crect x='236' y='195' width='40' height='58' rx='14' fill='url(%23gold)'/%3E%3Crect x='251' y='290' width='10' height='36' rx='5' fill='%23f5df9c'/%3E%3C/g%3E%3Cg transform='rotate(45 256 256)'%3E%3Cpath d='M248 110 L262 110 L260 285 L250 285 Z' fill='url(%23steel)'/%3E%3Cpath d='M240 128 L254 128 L266 285 L254 285 Z' fill='%23e2e8f0'/%3E%3Ccircle cx='256' cy='256' r='6' fill='url(%23gold)'/%3E%3Ccircle cx='236' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3Ccircle cx='278' cy='325' r='26' fill='none' stroke='url(%23steel)' stroke-width='12'/%3E%3C/g%3E%3Cpath d='M122 252 L127 265 L140 270 L127 275 L122 288 L117 275 L104 270 L117 265 Z' fill='url(%23gold)'/%3E%3Cpath d='M388 268 L393 281 L406 286 L393 291 L388 304 L383 291 L370 286 L383 281 Z' fill='url(%23gold)'/%3E%3C/svg%3E" alt="Logo" />
-      </div>
-      <h2 style="font-size:18px;font-weight:700;">Plataforma Barberías</h2>
-      <p style="font-size:13px;color:#a1a1aa;margin-top:6px;">Conectando agenda en tiempo real...</p>
-    </div>
-  </div>
-
+  <div id="app"></div>
   <div id="toast-container" class="toast-box"></div>
 
   <script>
@@ -518,6 +534,8 @@
     const PUSH_SHOPS_KEY = "patillos_push_shops_map_v1";
     const SESSION_KEY = "patillos_session_mode_v3";
     const FAVORITES_KEY = "patillos_favorite_shops_v2";
+    const SHOPS_CACHE_KEY = "patillos_shops_dir_cache_v1";
+    const SHOP_DATA_CACHE_PREFIX = "patillos_shop_snap_cache_v1_";
     const PENDING_INVITE_KEY = "patillos_pending_invite_shop_v1";
     const SUPER_HOST_PASS = "Eloncho00";
     const DEFAULT_WORKER_URL = "https://patillos-push.tripato24.workers.dev";
@@ -577,24 +595,46 @@
       try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
     })();
 
-    const initialAccountMode = savedSession?.accountMode || "WELCOME";
-    const initialActiveShopId = initialAccountMode === "BUSINESS" ? (savedSession?.activeShopId || null) : null;
+    const cachedShopsList = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SHOPS_CACHE_KEY));
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_SHOPS];
+      } catch { return [...DEFAULT_SHOPS]; }
+    })();
+
+    const initialFavoriteShopIds = (() => {
+      try {
+        const f = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+        const list = Array.isArray(f) ? [...f] : [];
+        if (urlInviteShopId && !list.includes(urlInviteShopId)) {
+          list.push(urlInviteShopId);
+          localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+        }
+        return list;
+      } catch { return urlInviteShopId ? [urlInviteShopId] : []; }
+    })();
+
+    // Si viene por enlace directo (?barberia=...), abrimos directamente esa barbería sin mostrar competencia
+    const initialAccountMode = urlInviteShopId
+      ? "CLIENT"
+      : (savedSession?.accountMode || "WELCOME");
+    const initialActiveShopId = urlInviteShopId
+      ? urlInviteShopId
+      : (initialAccountMode === "BUSINESS" ? (savedSession?.activeShopId || null) : null);
+    const initialClientSection = urlInviteShopId ? "SHOP" : "HUB";
 
     const state = {
       uid: null,
+      isSyncingCloud: true,
       accountMode: initialAccountMode,
       activeShopId: initialActiveShopId,
-      clientSection: "HUB",
+      clientSection: initialClientSection,
+      showDirectorySearch: false,
       hostTab: "BOOKINGS",
       selectedConfigDow: 1,
-      shops: [...DEFAULT_SHOPS],
+      shops: cachedShopsList,
       pendingInviteShopId: urlInviteShopId,
-      favoriteShopIds: (() => {
-        try {
-          const f = JSON.parse(localStorage.getItem(FAVORITES_KEY));
-          return Array.isArray(f) ? f : [];
-        } catch { return []; }
-      })(),
+      favoriteShopIds: initialFavoriteShopIds,
       shopSearchQuery: "",
       globalPushConfig: {
         pushWorkerUrl: DEFAULT_WORKER_URL,
@@ -660,6 +700,35 @@
     };
 
     let shopUnsubs = [];
+    let subscribedShopId = null;
+
+    function saveShopSnapshotCache(shopId) {
+      if (!shopId) return;
+      try {
+        localStorage.setItem(`${SHOP_DATA_CACHE_PREFIX}${shopId}`, JSON.stringify({
+          settings: state.settings,
+          services: state.services,
+          bookings: state.bookings,
+          waitlist: state.waitlist,
+          overrides: state.overrides
+        }));
+      } catch {}
+    }
+
+    function applyShopSnapshotCache(shopId) {
+      if (!shopId) return false;
+      try {
+        const raw = localStorage.getItem(`${SHOP_DATA_CACHE_PREFIX}${shopId}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+        if (Array.isArray(parsed.services) && parsed.services.length > 0) state.services = parsed.services;
+        if (Array.isArray(parsed.bookings)) state.bookings = parsed.bookings;
+        if (Array.isArray(parsed.waitlist)) state.waitlist = parsed.waitlist;
+        if (parsed.overrides) state.overrides = parsed.overrides;
+        return true;
+      } catch { return false; }
+    }
 
     function sortShopsAlphabetically(list) {
       return [...list].sort((a, b) =>
@@ -777,17 +846,21 @@
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "Quitar de favoritos" : "Guardar en favoritos"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
+            <button type="button" data-action="toggle-fav" data-id="${esc(s.id)}" title="${isFav ? "Quitar de Mis Barberías" : "Guardar en Mis Barberías"}" style="font-size:18px;color:${isFav ? "#facc15" : "#71717a"};padding:4px;">${isFav ? "★" : "☆"}</button>
             <button type="button" class="btn-entrar" data-action="enter-shop-client" data-id="${esc(s.id)}">Entrar</button>
           </div>
         </div>
       `;
     }
 
+    // OPCIÓN 1: No muestra la lista completa por defecto; solo al escribir mínimo 2 caracteres
     function getFilteredShopsHtml(sortedShops) {
       const q = normalizeSearchText(state.shopSearchQuery);
+      if (q.length < 2) {
+        return `<p class="subtitle" style="padding:10px 0 4px;">Escribe al menos <strong>2 letras</strong> del nombre de la barbería o de tu ciudad para buscar.</p>`;
+      }
+
       const filteredShops = sortedShops.filter((s) => {
-        if (!q) return true;
         const nameNorm = normalizeSearchText(s.name);
         const cityNorm = normalizeSearchText(s.city);
         const addrNorm = normalizeSearchText(s.address);
@@ -795,7 +868,7 @@
       });
 
       if (filteredShops.length === 0) {
-        return `<p class="subtitle" style="padding:10px 0;">No se encontró ninguna barbería por ese nombre o ciudad.</p>`;
+        return `<p class="subtitle" style="padding:10px 0 4px;">No se encontró ninguna barbería con "${esc(state.shopSearchQuery)}".</p>`;
       }
 
       return filteredShops.map((s) => renderShopDirectoryCard(s)).join("");
@@ -861,10 +934,10 @@
     function toggleFavoriteShop(shopId) {
       if (state.favoriteShopIds.includes(shopId)) {
         state.favoriteShopIds = state.favoriteShopIds.filter((id) => id !== shopId);
-        showToast("Quitada de favoritos", "Ya no aparecerá en tu acceso directo.");
+        showToast("Quitada de Mis Barberías", "Ya no aparecerá en tu acceso directo.");
       } else {
         state.favoriteShopIds = [...state.favoriteShopIds, shopId];
-        showToast("Añadida a favoritos ★", "Acceso rápido guardado en tu inicio.", "ok");
+        showToast("Guardada en Mis Barberías ★", "Acceso rápido guardado en tu inicio.", "ok");
       }
       persistFavorites();
       render();
@@ -1325,18 +1398,14 @@
       }
     }
 
-    async function subscribeToShop(shopId) {
-      shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
-      shopUnsubs = [];
+    function prepareShopStateInstant(shopId) {
+      const shopMeta = state.shops.find((s) => s.id === shopId) || DEFAULT_SHOPS.find((s) => s.id === shopId) || DEFAULT_SHOPS[0];
       state.activeShopId = shopId;
       state.bookings = [];
       state.waitlist = [];
       state.overrides = {};
       state.notifications = [];
       state.pushSubs = [];
-      persistSession();
-
-      const shopMeta = state.shops.find((s) => s.id === shopId) || DEFAULT_SHOPS[0];
       state.settings = {
         adminPin: shopMeta.pin || "8064",
         extraWeeksUnlocked: 0,
@@ -1353,72 +1422,80 @@
         pushWorkerUrl: getActiveWorkerUrl(),
         fcmVapidKey: getActiveVapidKey()
       };
+      applyShopSnapshotCache(shopId);
       state.closureUntilInput = state.settings.shopClosedUntil || toDateStr(addDays(new Date(), 7));
       state.closureReasonInput = state.settings.shopClosureReason || "";
+      persistSession();
+    }
 
-      if (!state.uid) return;
+    async function subscribeToShop(shopId) {
+      if (!shopId) return;
+      if (subscribedShopId === shopId && shopUnsubs.length > 0) return;
 
-      try {
-        const cfgRef = getShopDoc("config", "shopSettings", shopId);
-        const cfgSnap = await getDoc(cfgRef);
-        if (!cfgSnap.exists()) {
-          await setDoc(cfgRef, {
-            adminPin: shopMeta.pin || "8064",
-            extraWeeksUnlocked: 0,
-            shopName: shopMeta.name,
-            city: shopMeta.city || "",
-            address: shopMeta.address || "",
-            contactPhone: shopMeta.contactPhone || "",
-            photoUrl: shopMeta.photoUrl || "",
-            weeklySchedule: buildDefaultWeeklySchedule(),
-            suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
-            shopClosureMode: shopMeta.shopClosureMode || "OPEN",
-            shopClosedUntil: shopMeta.shopClosedUntil || "",
-            shopClosureReason: shopMeta.shopClosureReason || "",
-            pushWorkerUrl: getActiveWorkerUrl(),
-            fcmVapidKey: getActiveVapidKey(),
-            servicesSeeded: true
-          });
-          await setDoc(getShopDoc("services", "srv_corte", shopId), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
-          await setDoc(getShopDoc("services", "srv_corte_barba", shopId), { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
-        } else {
-          const data = cfgSnap.data();
-          if (!data.weeklySchedule) {
-            const migratedWeekly = buildDefaultWeeklySchedule(data.regularHours);
-            await setDoc(cfgRef, { weeklySchedule: migratedWeekly }, { merge: true });
-          }
-          if (!data.servicesSeeded) {
-            const s1 = getShopDoc("services", "srv_corte", shopId);
-            if (!(await getDoc(s1)).exists()) {
-              await setDoc(s1, { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+      shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
+      shopUnsubs = [];
+      subscribedShopId = shopId;
+      prepareShopStateInstant(shopId);
+
+      if (!state.uid) {
+        subscribedShopId = null;
+        return;
+      }
+
+      const shopMeta = state.shops.find((s) => s.id === shopId) || DEFAULT_SHOPS.find((s) => s.id === shopId) || DEFAULT_SHOPS[0];
+
+      // Inicialización en segundo plano sin bloquear el primer pintado
+      (async () => {
+        try {
+          const cfgRef = getShopDoc("config", "shopSettings", shopId);
+          const cfgSnap = await getDoc(cfgRef);
+          if (!cfgSnap.exists()) {
+            await setDoc(cfgRef, {
+              adminPin: shopMeta.pin || "8064",
+              extraWeeksUnlocked: 0,
+              shopName: shopMeta.name,
+              city: shopMeta.city || "",
+              address: shopMeta.address || "",
+              contactPhone: shopMeta.contactPhone || "",
+              photoUrl: shopMeta.photoUrl || "",
+              weeklySchedule: buildDefaultWeeklySchedule(),
+              suspendedBySuperHost: Boolean(shopMeta.suspendedBySuperHost),
+              shopClosureMode: shopMeta.shopClosureMode || "OPEN",
+              shopClosedUntil: shopMeta.shopClosedUntil || "",
+              shopClosureReason: shopMeta.shopClosureReason || "",
+              pushWorkerUrl: getActiveWorkerUrl(),
+              fcmVapidKey: getActiveVapidKey(),
+              servicesSeeded: true
+            });
+            await setDoc(getShopDoc("services", "srv_corte", shopId), { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+            await setDoc(getShopDoc("services", "srv_corte_barba", shopId), { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
+          } else {
+            const data = cfgSnap.data();
+            if (!data.weeklySchedule) {
+              await setDoc(cfgRef, { weeklySchedule: buildDefaultWeeklySchedule(data.regularHours) }, { merge: true });
             }
-            const s2 = getShopDoc("services", "srv_corte_barba", shopId);
-            if (!(await getDoc(s2)).exists()) {
-              await setDoc(s2, { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
+            if (!data.servicesSeeded) {
+              const s1 = getShopDoc("services", "srv_corte", shopId);
+              if (!(await getDoc(s1)).exists()) {
+                await setDoc(s1, { name: "Corte de pelo", price: 10, durationMinutes: 30, active: true, order: 1 });
+              }
+              const s2 = getShopDoc("services", "srv_corte_barba", shopId);
+              if (!(await getDoc(s2)).exists()) {
+                await setDoc(s2, { name: "Corte de pelo + barba", price: 10, durationMinutes: 30, active: true, order: 2 });
+              }
+              await setDoc(cfgRef, { servicesSeeded: true }, { merge: true });
             }
-            await setDoc(cfgRef, { servicesSeeded: true }, { merge: true });
+            if (data.fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
+              state.globalPushConfig.fcmVapidKey = data.fcmVapidKey;
+              state.globalPushConfig.pushWorkerUrl = data.pushWorkerUrl || DEFAULT_WORKER_URL;
+              await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
+            }
           }
-          if (data.fcmVapidKey && !state.globalPushConfig.fcmVapidKey) {
-            state.globalPushConfig.fcmVapidKey = data.fcmVapidKey;
-            state.globalPushConfig.pushWorkerUrl = data.pushWorkerUrl || DEFAULT_WORKER_URL;
-            await setDoc(getGlobalPushDoc(), state.globalPushConfig, { merge: true });
-          }
-          const syncDir = {};
-          if (data.photoUrl && !shopMeta.photoUrl) syncDir.photoUrl = data.photoUrl;
-          if (data.address && !shopMeta.address) syncDir.address = data.address;
-          if (data.contactPhone && !shopMeta.contactPhone) syncDir.contactPhone = data.contactPhone;
-          if (data.shopClosureMode && shopMeta.shopClosureMode !== data.shopClosureMode) {
-            syncDir.shopClosureMode = data.shopClosureMode;
-            syncDir.shopClosedUntil = data.shopClosedUntil || "";
-            syncDir.shopClosureReason = data.shopClosureReason || "";
-          }
-          if (Object.keys(syncDir).length > 0) {
-            await setDoc(getDirectoryDoc(shopId), syncDir, { merge: true });
-          }
-        }
-      } catch (e) { console.error(e); }
+        } catch (e) { console.error(e); }
+      })();
 
       shopUnsubs.push(onSnapshot(getShopDoc("config", "shopSettings", shopId), (snap) => {
+        state.isSyncingCloud = false;
         if (snap.exists()) {
           const incoming = snap.data();
           if (!incoming.weeklySchedule) {
@@ -1427,6 +1504,7 @@
           state.settings = { ...state.settings, ...incoming };
           if (state.settings.shopClosedUntil) state.closureUntilInput = state.settings.shopClosedUntil;
           if (typeof state.settings.shopClosureReason === "string") state.closureReasonInput = state.settings.shopClosureReason;
+          saveShopSnapshotCache(shopId);
         }
         if (isShopPushEnabled(shopId) && "Notification" in window && Notification.permission === "granted" && getActiveVapidKey()) {
           registerDevicePushToken(true, shopId);
@@ -1436,8 +1514,8 @@
 
       shopUnsubs.push(onSnapshot(getShopCol("services", shopId), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 99) - (b.order || 99));
-        state.services = list;
         if (list.length > 0) {
+          state.services = list;
           if (!list.some((s) => s.id === state.selectedServiceId)) {
             const defaultShort = list.find((s) => (s.durationMinutes || 30) <= 30) || list[0];
             state.selectedServiceId = defaultShort.id;
@@ -1446,18 +1524,22 @@
             const defaultShort = list.find((s) => (s.durationMinutes || 30) <= 30) || list[0];
             state.manualBookServiceId = defaultShort.id;
           }
+          saveShopSnapshotCache(shopId);
         }
         render();
       }));
 
       shopUnsubs.push(onSnapshot(getShopCol("bookings", shopId), (snap) => {
+        state.isSyncingCloud = false;
         state.bookings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveShopSnapshotCache(shopId);
         checkUpcomingReminders();
         render();
       }));
 
       shopUnsubs.push(onSnapshot(getShopCol("waitlist", shopId), (snap) => {
         state.waitlist = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        saveShopSnapshotCache(shopId);
         render();
       }));
 
@@ -1465,6 +1547,7 @@
         const m = {};
         snap.docs.forEach((d) => { m[d.id] = d.data(); });
         state.overrides = m;
+        saveShopSnapshotCache(shopId);
         render();
       }));
 
@@ -1562,7 +1645,6 @@
           }
         }
 
-        // Restablecer la tarifa seleccionada a una de 30 min para no ocultar tramos previos libres
         const shortSrv = state.services.find((s) => s.active !== false && (s.durationMinutes || 30) <= 30);
         if (shortSrv) state.selectedServiceId = shortSrv.id;
 
@@ -1687,7 +1769,7 @@
       const root = document.getElementById("app");
       const sortedShops = sortShopsAlphabetically(state.shops);
 
-      // 1. PANTALLA INICIAL DE ELECCIÓN REDISEÑADA: CLIENTE VS NEGOCIO / HOST
+      // 1. PANTALLA INICIAL DE ELECCIÓN: CLIENTE VS NEGOCIO / HOST
       if (state.accountMode === "WELCOME") {
         const invitedShop = state.pendingInviteShopId ? sortedShops.find((s) => s.id === state.pendingInviteShopId) : null;
         root.innerHTML = `
@@ -1715,8 +1797,8 @@
                     <div class="role-title">Soy Cliente</div>
                     <div class="role-sub">
                       ${invitedShop
-                        ? `Añade ${esc(invitedShop.name)} a tus favoritos y pide hora.`
-                        : "Busca tu barbería por nombre o ciudad y reserva tu turno."}
+                        ? `Entra directamente a ${esc(invitedShop.name)} y pide hora.`
+                        : "Accede a tus barberías o busca por nombre y ciudad."}
                     </div>
                   </div>
                   <div class="role-arrow client">→</div>
@@ -1856,9 +1938,9 @@
         return;
       }
 
-      // 3. HUB DEL CLIENTE (FAVORITOS, BUSCADOR POR NOMBRE O CIUDAD Y PERFIL / SALIR DE CUENTA)
+      // 3. HUB DEL CLIENTE (OPCIÓN 1: SOLO MIS BARBERÍAS POR ENLACE + BUSCADOR DISCRETO BAJO BOTÓN)
       if (state.accountMode === "CLIENT" && (state.clientSection === "HUB" || !state.activeShopId)) {
-        const favoriteShops = sortedShops.filter((s) => state.favoriteShopIds.includes(s.id));
+        const myShopsList = sortedShops.filter((s) => state.favoriteShopIds.includes(s.id));
 
         root.innerHTML = `
           <header>
@@ -1869,7 +1951,7 @@
                 </div>
                 <div>
                   <div class="title-row"><h1>Mis Barberías</h1><span class="live-pill"><span class="live-dot"></span>Cliente</span></div>
-                  <p class="subtitle">${state.clientProfile.name ? `Hola, ${esc(state.clientProfile.name)}` : "Acceso anónimo activo"}</p>
+                  <p class="subtitle">${state.clientProfile.name ? `Hola, ${esc(state.clientProfile.name)}` : "Acceso por invitación o búsqueda"}</p>
                 </div>
               </div>
               <div class="header-actions">
@@ -1890,22 +1972,33 @@
             ` : ""}
 
             <div class="card" style="border-color:rgba(59,130,246,0.35);">
-              <span class="step-label">Acceso Directo</span>
-              <h2 class="section-title">★ Mis Barberías Favoritas</h2>
-              ${favoriteShops.length === 0 ? `
-                <p class="subtitle" style="margin-top:8px;">Aún no tienes ninguna barbería en favoritos. Busca tu barbería abajo y pulsa en <strong>☆</strong> o entra desde el enlace que te comparta tu barbero.</p>
-              ` : favoriteShops.map((s) => renderShopDirectoryCard(s)).join("")}
+              <span class="step-label">Tus Barberías Guardadas</span>
+              <h2 class="section-title">💈 Mis Barberías (${myShopsList.length})</h2>
+              ${myShopsList.length === 0 ? `
+                <p class="subtitle" style="margin-top:8px;">Todavía no has entrado a ninguna barbería. Abre el <strong>enlace directo</strong> que te haya pasado tu barbero o usa el buscador de abajo.</p>
+              ` : myShopsList.map((s) => renderShopDirectoryCard(s)).join("")}
             </div>
 
-            <div class="card">
-              <span class="step-label">Explorar</span>
-              <h2 class="section-title">🔍 Buscar mi Barbería</h2>
-              <p class="subtitle" style="margin-top:2px;">Pulsa en <strong>ℹ️ Info</strong> para ver dirección y teléfono del local, o en <strong>Entrar</strong> para reservar.</p>
-              <input id="shop-search-input" class="input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Busca por nombre o ciudad (ej. Fuengirola)..." style="margin-top:10px;margin-bottom:6px;" />
-              <div id="shop-search-results">
-                ${getFilteredShopsHtml(sortedShops)}
+            ${!state.showDirectorySearch ? `
+              <button type="button" class="discreet-discover-btn" data-action="toggle-discover-search">
+                <span>🔍</span>
+                <span>Buscar otra barbería por nombre o ciudad</span>
+              </button>
+            ` : `
+              <div class="card">
+                <div class="row-between">
+                  <div>
+                    <span class="step-label">Búsqueda por Nombre o Ciudad</span>
+                    <h2 class="section-title">🔍 Encontrar Barbería</h2>
+                  </div>
+                  <button type="button" class="btn-dark" style="padding:5px 9px;font-size:11px;" data-action="toggle-discover-search">Cerrar</button>
+                </div>
+                <input id="shop-search-input" class="input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(state.shopSearchQuery)}" data-action="search-shop" placeholder="Escribe el nombre o tu ciudad (ej. Fuengirola)..." style="margin-top:10px;margin-bottom:6px;" />
+                <div id="shop-search-results">
+                  ${getFilteredShopsHtml(sortedShops)}
+                </div>
               </div>
-            </div>
+            `}
 
             <div class="card row-between">
               <div>
@@ -2000,7 +2093,7 @@
                   <h1>${esc(state.settings.shopName)}</h1>
                   ${shopClosure.isClosed
                     ? `<span class="closed-pill">🔒 ${esc(shopClosure.badge)}</span>`
-                    : `<span class="live-pill"><span class="live-dot"></span>En vivo</span>`}
+                    : `<span class="live-pill"><span class="live-dot"></span>${state.isSyncingCloud ? "Sincronizando..." : "En vivo"}</span>`}
                 </div>
                 <p class="subtitle">${esc(getOpenDaysHeaderLabel())}</p>
               </div>
@@ -2290,7 +2383,7 @@
         <div class="card" style="border-color:rgba(59,130,246,0.4);">
           <div class="row-between">
             <div style="min-width:0;flex:1;">
-              <span class="step-label">${isSuperHost ? "Super Host · Editando Barbería" : "Enlace Directo para tus Clientes"}</span>
+              <span class="step-label">${isSuperHost ? "Super Host · Editando Barbería" : "Enlace Directo Exclusivo para tus Clientes"}</span>
               <div class="subtitle" style="margin-top:3px;word-break:break-all;">${esc(shopInviteLink)}</div>
             </div>
             <button class="btn-amber" data-action="copy-link">Copiar Enlace</button>
@@ -2897,14 +2990,26 @@
 
       if (act === "choose-client") {
         state.accountMode = "CLIENT";
-        state.clientSection = "HUB";
-        state.activeShopId = null;
         if (state.pendingInviteShopId) {
-          addFavoriteShopSilent(state.pendingInviteShopId);
+          const invitedId = state.pendingInviteShopId;
+          addFavoriteShopSilent(invitedId);
           state.pendingInviteShopId = "";
+          state.clientSection = "SHOP";
+          subscribeToShop(invitedId);
+        } else {
+          state.clientSection = "HUB";
+          state.activeShopId = null;
+          persistSession();
         }
-        persistSession();
         render();
+      }
+      else if (act === "toggle-discover-search") {
+        state.showDirectorySearch = !state.showDirectorySearch;
+        state.shopSearchQuery = "";
+        render();
+        if (state.showDirectorySearch) {
+          setTimeout(() => document.getElementById("shop-search-input")?.focus(), 40);
+        }
       }
       else if (act === "open-biz-login") {
         state.modal = { type: "BIZ_LOGIN" };
@@ -2913,9 +3018,11 @@
       else if (act === "logout-account") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
+        subscribedShopId = null;
         state.accountMode = "WELCOME";
         state.activeShopId = null;
         state.clientSection = "HUB";
+        state.showDirectorySearch = false;
         state.modal = null;
         persistSession();
         render();
@@ -2927,28 +3034,32 @@
       }
       else if (act === "enter-shop-client") {
         const shopId = el.dataset.id;
+        addFavoriteShopSilent(shopId);
         state.modal = null;
         state.accountMode = "CLIENT";
         state.clientSection = "SHOP";
-        await subscribeToShop(shopId);
+        subscribeToShop(shopId);
         render();
       }
       else if (act === "back-to-hub") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
+        subscribedShopId = null;
         state.activeShopId = null;
         state.clientSection = "HUB";
+        state.showDirectorySearch = false;
         persistSession();
         render();
       }
       else if (act === "superhost-enter-shop") {
         state.hostTab = "BOOKINGS";
-        await subscribeToShop(el.dataset.id);
+        subscribeToShop(el.dataset.id);
         render();
       }
       else if (act === "back-to-superhost") {
         shopUnsubs.forEach((fn) => { try { fn(); } catch {} });
         shopUnsubs = [];
+        subscribedShopId = null;
         state.activeShopId = null;
         persistSession();
         render();
@@ -3054,7 +3165,7 @@
       else if (act === "copy-link") {
         const u = getShopShareLink(state.activeShopId);
         if (navigator.share) { try { await navigator.share({ title: state.settings.shopName, url: u }); return; } catch {} }
-        try { await navigator.clipboard.writeText(u); showToast("Enlace directo copiado", "Compártelo con tus clientes: al abrirlo se añadirá a sus favoritos.", "ok"); } catch {}
+        try { await navigator.clipboard.writeText(u); showToast("Enlace directo copiado", "Compártelo con tus clientes: entrarán directos a tu barbería sin ver otras.", "ok"); } catch {}
       }
       else if (act === "copy-global-link") {
         const u = getGlobalAppLink();
@@ -3219,7 +3330,7 @@
           state.accountMode = "BUSINESS";
           state.hostTab = "BOOKINGS";
           state.modal = null;
-          await subscribeToShop(sid);
+          subscribeToShop(sid);
           render();
           if (isSuspended) {
             showToast("Barbería suspendida", "Esta cuenta está cerrada por administración.", "err");
@@ -3300,31 +3411,21 @@
       }
     });
 
+    // Renderizado instantáneo desde el primer milisegundo (sin esperar a Firebase)
+    if (state.activeShopId) {
+      prepareShopStateInstant(state.activeShopId);
+    }
+    render();
+
     signInAnonymously(auth).catch((e) => console.error("Error auth:", e));
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) return;
       state.uid = user.uid;
 
-      try {
-        for (const s of DEFAULT_SHOPS) {
-          const ref = getDirectoryDoc(s.id);
-          const snap = await getDoc(ref);
-          if (!snap.exists()) {
-            await setDoc(ref, s);
-          } else {
-            const d = snap.data();
-            const patch = {};
-            if (d.suspendedBySuperHost === undefined) patch.suspendedBySuperHost = false;
-            if (!d.shopClosureMode) patch.shopClosureMode = "OPEN";
-            if (Object.keys(patch).length > 0) await setDoc(ref, patch, { merge: true });
-          }
-        }
-        const gpSnap = await getDoc(getGlobalPushDoc());
-        if (gpSnap.exists()) {
-          state.globalPushConfig = { ...state.globalPushConfig, ...gpSnap.data() };
-        }
-      } catch (e) { console.error(e); }
+      if (state.activeShopId) {
+        subscribeToShop(state.activeShopId);
+      }
 
       onSnapshot(getGlobalPushDoc(), (snap) => {
         if (snap.exists()) {
@@ -3332,20 +3433,33 @@
         }
       });
 
-      onSnapshot(getDirectoryCol(), async (snap) => {
+      onSnapshot(getDirectoryCol(), (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        if (list.length > 0) state.shops = list;
-
-        if (state.accountMode === "BUSINESS" && state.activeShopId && shopUnsubs.length === 0) {
-          await subscribeToShop(state.activeShopId);
+        if (list.length > 0) {
+          state.shops = list;
+          try { localStorage.setItem(SHOPS_CACHE_KEY, JSON.stringify(list)); } catch {}
         }
         render();
       });
 
-      if (state.accountMode === "BUSINESS" && state.activeShopId) {
-        await subscribeToShop(state.activeShopId);
-      }
-      render();
+      // Inicialización en segundo plano de barberías por defecto
+      (async () => {
+        try {
+          for (const s of DEFAULT_SHOPS) {
+            const ref = getDirectoryDoc(s.id);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+              await setDoc(ref, s);
+            } else {
+              const d = snap.data();
+              const patch = {};
+              if (d.suspendedBySuperHost === undefined) patch.suspendedBySuperHost = false;
+              if (!d.shopClosureMode) patch.shopClosureMode = "OPEN";
+              if (Object.keys(patch).length > 0) await setDoc(ref, patch, { merge: true });
+            }
+          }
+        } catch (e) { console.error(e); }
+      })();
     });
   </script>
 </body>
